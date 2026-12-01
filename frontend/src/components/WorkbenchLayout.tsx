@@ -1,8 +1,9 @@
 import type { ReactNode, RefObject } from 'react';
 import Icon from './Icon';
 import ThemeMorphIcon from './ThemeMorphIcon';
+import FluidNavTooltip from './FluidNavTooltip';
 import { useTheme } from '../lib/theme';
-import { navigationGroups, pageIcons, pageNames, type Page } from '../features/navigation/navigation';
+import { pageNames, type Page } from '../features/navigation/navigation';
 
 type Props = {
   page: Page; mobile: boolean; menuOpen: boolean; activeCount: number | null;
@@ -19,25 +20,13 @@ export default function WorkbenchLayout({ page, mobile, menuOpen, activeCount,
   children, overlays }: Props) {
   const { theme, toggleTheme } = useTheme();
   const running = activeCount ?? 0;
-  const navButton = (name: Page) => <button key={name}
-    className="nav-button" type="button" aria-current={page === name ? 'page' : undefined}
-    onClick={() => onNavigate(name, mobile)}><Icon name={pageIcons[name]} />{pageNames[name]}
-    {name === 'tasks' && running > 0 && <b className="nav-count">{running}<span className="sr-only"> 项进行中</span></b>}</button>;
   return <div className="modern-app">
     {menuOpen && <button className="nav-scrim" aria-label="关闭导航菜单" onClick={onCloseMenu} />}
     <aside ref={sidebarRef} className={'app-sidebar' + (menuOpen ? ' open' : '')}
       aria-label="主导航" inert={mobile && !menuOpen}
       role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined}>
       <div className="brand"><span className="brand-mark"><Icon name="clapperboard" /></span><div className="brand-copy"><strong>Video Parser</strong></div></div>
-      <nav className="sidebar-nav" aria-label="工作区导航">{navigationGroups.map(group => <div className="nav-group" key={group.id}
-        role="group" aria-labelledby={`nav-group-${group.id}`}>
-        <p className="nav-caption" id={`nav-group-${group.id}`}>{group.label}</p>
-        <div className="nav-group-items">{group.pages.map(navButton)}</div>
-      </div>)}</nav>
-      <nav className="sidebar-utility sidebar-settings" aria-label="账号与设置">
-        {navButton('accounts')}
-        {navButton('settings')}
-      </nav>
+      <FluidNavTooltip page={page} mobile={mobile} activeCount={running} onNavigate={onNavigate} />
     </aside>
     <div className="app-shell" inert={menuOpen}>
       <header className="app-topbar">

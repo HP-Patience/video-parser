@@ -72,7 +72,8 @@ body {
 
 .brand-mark .icon { width: 23px; height: 23px; }
 
-.sidebar-nav { gap: 25px; padding: 2px 1px 18px; }
+.fluid-nav-shell { position: relative; flex: 1 1 auto; min-height: 0; }
+.sidebar-nav { position: relative; z-index: 1; gap: 25px; padding: 2px 1px 18px; }
 .nav-group { gap: 7px; }
 .nav-caption {
   padding: 0 12px 5px;
@@ -85,6 +86,8 @@ body {
 .nav-group-items { gap: 5px; }
 
 .nav-button {
+  position: relative;
+  z-index: 1;
   min-height: 43px;
   gap: 11px;
   padding: 10px 12px;
@@ -93,6 +96,28 @@ body {
   font-size: var(--font-size-control);
 }
 
+.nav-button-label { transition: color .12s ease; }
+.fluid-nav-capsule {
+  position: absolute;
+  z-index: 0;
+  left: 1px;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 43px;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--color-fill-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 8px 18px rgb(45 42 34 / 0.12);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), opacity .12s ease;
+}
+.fluid-nav-capsule .icon { flex: 0 0 17px; width: 17px; height: 17px; }
+.fluid-nav-capsule span { overflow: hidden; text-overflow: ellipsis; }
 .modern-app .nav-button:hover:not(:disabled) {
   color: var(--color-text);
   background: var(--color-fill-hover);
@@ -111,9 +136,34 @@ body {
 .nav-count { border-radius: var(--radius-full); font-size: 11px; }
 
 .sidebar-utility {
+  position: relative;
+  z-index: 1;
   gap: 4px;
   padding-top: 13px;
   border-top-color: color-mix(in srgb, var(--color-border) 78%, transparent);
+}
+
+/* The capsule owns the selected and preview fills; the buttons keep the hit area and focus ring. */
+.modern-app .fluid-nav-shell .nav-button,
+.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled),
+.modern-app .fluid-nav-shell .nav-button[aria-current=page] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.modern-app .fluid-nav-shell .nav-button[aria-current=page] .nav-button-label,
+.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled) .nav-button-label,
+.modern-app .fluid-nav-shell .nav-button:focus-visible .nav-button-label { color: transparent; }
+.modern-app .fluid-nav-shell .nav-button[aria-current=page] .icon,
+.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled) .icon,
+.modern-app .fluid-nav-shell .nav-button:focus-visible .icon { opacity: 0; }
+
+@media (max-width: 760px) {
+  .fluid-nav-capsule { transition-duration: .28s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-nav-capsule, .nav-button-label { transition: none; }
 }
 
 .app-shell {
