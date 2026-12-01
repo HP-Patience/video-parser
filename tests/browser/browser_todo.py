@@ -46,17 +46,81 @@ def main():
                 expect(app.locator(f'.rail-item[title="{title}"]')).to_have_count(1)
             assert app.get_by_text('奖励', exact=True).count() == 0
 
+            app.locator('.p-more').first.dispatch_event('click')
+            assert app.get_by_text('经验倍率', exact=True).count() == 0
+            page.keyboard.press('Escape')
+
             title = '完整应用验证-' + uuid.uuid4().hex[:8]
             app.locator('#qa-input').fill(title)
             app.locator('#qa-input').press('Enter')
             expect(app.get_by_text(title, exact=True)).to_be_visible()
             expect(app.locator(f'.task-row:has-text("{title}")')).to_have_count(1)
 
+            drag_info = app.locator('body').evaluate("""() => {
+                const groups = [...document.querySelectorAll('.rows')];
+                const index = groups.findIndex((group) => group.querySelectorAll('.task-row').length >= 2);
+                const rows = [...groups[index].querySelectorAll('.task-row')].slice(0, 2);
+                return {
+                    groupIndex: index,
+                    ids: rows.map((row) => row.dataset.id),
+                    projectIds: rows.map((row) => window.DIDA.S.task(row.dataset.id).projectId)
+                };
+            }""")
+            drag_group = app.locator('.rows').nth(drag_info['groupIndex'])
+            drag_rows = drag_group.locator('.task-row')
+            first_box = drag_rows.nth(0).bounding_box()
+            second_box = drag_rows.nth(1).bounding_box()
+            page.mouse.move(first_box['x'] + first_box['width'] * 0.45, first_box['y'] + first_box['height'] / 2)
+            page.mouse.down()
+            page.mouse.move(
+                second_box['x'] + second_box['width'] * 0.45,
+                second_box['y'] + second_box['height'] * 0.8,
+                steps=12,
+            )
+            page.mouse.up()
+            page.wait_for_timeout(800)
+            reordered_ids = drag_group.locator('.task-row').evaluate_all(
+                '(rows) => rows.slice(0, 2).map((row) => row.dataset.id)'
+            )
+            drag_state = app.locator('body').evaluate("""() => ({
+                sortMode: window.DIDA.S.settings.sortMode,
+                dragSurface: !!document.querySelector('.task-drag-surface'),
+                slot: !!document.querySelector('.task-drag-slot'),
+                ghost: !!document.querySelector('.task-drag-ghost')
+            })""")
+            assert reordered_ids == [drag_info['ids'][1], drag_info['ids'][0]], {
+                'before': drag_info['ids'],
+                'after': reordered_ids,
+                **drag_state,
+            }
+
+            page.reload()
+            expect(iframe).to_be_visible()
+            app.locator('.task-row').first.wait_for()
+            persisted_ids = app.locator('.rows').nth(drag_info['groupIndex']).locator('.task-row').evaluate_all(
+                '(rows) => rows.slice(0, 2).map((row) => row.dataset.id)'
+            )
+            assert persisted_ids == reordered_ids
+
             app.locator('[data-act="more"]').click()
             app.locator('.menu-icons button').nth(1).click()
             expect(app.locator('.kb-col').first).to_be_visible()
             assert app.locator('.kb-col').count() >= 3
             expect(app.locator(f'.kb-card:has-text("{title}")')).to_have_count(1)
+
+            emptied_project = app.locator('body').evaluate("""async () => {
+                const S = window.DIDA.S;
+                const source = S.addProject(`空列验证-${Date.now()}`, '#4772FA');
+                const task = S.addTask({ title: `空列任务-${Date.now()}`, projectId: source.id });
+                S.moveToProject(task.id, S.inboxId());
+                await S.save();
+                window.DIDA.refreshAll();
+                return source.id;
+            }""")
+            emptied_column = app.locator(f'.kb-col[data-col="{emptied_project}"]')
+            expect(emptied_column).to_be_visible()
+            expect(emptied_column.locator('.cnt')).to_have_text('0')
+
             page.wait_for_timeout(100)
             addbar = app.locator('#addbar').evaluate('el => el.getBoundingClientRect().toJSON()')
             tools = app.locator('#view-tools').evaluate('el => el.getBoundingClientRect().toJSON()')
@@ -87,6 +151,9 @@ def main():
             state = page.request.get(urljoin(iframe_url, 'api/state')).json()
             saved = next(task for task in state['tasks'] if task['title'] == title)
             assert saved['status'] == 0
+            assert state['settings']['sortMode'] == 'manual'
+            saved_by_id = {task['id']: task for task in state['tasks']}
+            assert [saved_by_id[task_id]['projectId'] for task_id in drag_info['ids']] == drag_info['projectIds']
 
             for action in ('display', 'sort', 'more'):
                 expect(app.locator(f'[data-act="{action}"]').first).to_be_attached()

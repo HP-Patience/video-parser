@@ -65,7 +65,6 @@ function normalize(data) {
   for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
     if (!Array.isArray(out[key])) out[key] = [];
   }
-  for (const key of ['rewards', 'achievements', 'player', 'events']) delete out[key];
   if (!out.projects.some((p) => p.id === 'inbox')) out.projects.unshift(base.projects[0]);
   return out;
 }

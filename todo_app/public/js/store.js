@@ -406,6 +406,18 @@ export const S = {
     this.touch();
   },
 
+  reorderList(orderedIds) {
+    const tasks = orderedIds.map((id) => this.task(id)).filter(Boolean);
+    if (tasks.length < 2) return;
+    const orders = tasks.map((t) => Number(t.sortOrder) || 0).sort((a, b) => a - b);
+    const base = orders[0];
+    const now = Date.now();
+    tasks.forEach((task, i) => {
+      Object.assign(task, { sortOrder: base + i * 1000, modifiedTime: now });
+    });
+    this.touch();
+  },
+
   /* ------------------------------- 清单 ------------------------------- */
   addProject(name, color, opts = {}) {
     const maxOrder = this.state.projects.reduce((m, p) => Math.max(m, p.sortOrder || 0), 0);

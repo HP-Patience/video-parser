@@ -1364,284 +1364,6 @@ button.wk2-slot:hover, button.wk2-slot:focus-visible { background: var(--bg-hove
 .dc-x { display: none; }
 .detail-card.popover .dc-x { display: inline-flex; }
 
-/* ================================ RPG 角色 ================================ */
-/* 头像：多层精灵图绝对定位叠加，像素图不做插值 */
-/* 人物在 90×90 画布里画得偏右（左侧留给武器），整体左移 12% 让「人」视觉居中 */
-.rpg-avatar { position: relative; display: inline-block; flex: none; line-height: 0; transform: translateX(-12%); }
-.rpg-avatar img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-/* 坐骑 105×105、宠物 81×99，按 Habitica 原始尺寸放置，不做拉伸 */
-.rpg-avatar img.lay-mount { width: 100%; height: 100%; }
-.rpg-avatar img.lay-pet { width: 82%; height: 100%; top: auto; bottom: 0; left: 0; }
-
-/* 左侧导航头像：把原来的文字头像换成角色像素图 + 等级角标 */
-.rpg-rail-avatar { overflow: visible; background: transparent; padding: 0; }
-.rpg-rail-avatar .rpg-avatar { width: 30px; height: 30px; margin: 3px; }
-.rpg-rail-avatar .rpg-level { font-size: 9px; font-weight: 600; line-height: 1; }
-
-/* 顶栏徽章：等级 + 经验条 + 金币 */
-.rpg-chip {
-  display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px;
-  border-radius: 8px; color: var(--text-2); font-size: 12px;
-}
-.rpg-chip:hover { background: var(--bg-hover); color: var(--text); }
-.rpg-chip-lv { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-.rpg-chip-bar { width: 54px; height: 5px; border-radius: 3px; background: var(--bg-sel); overflow: hidden; }
-.rpg-chip-bar i { display: block; height: 100%; border-radius: 3px; background: #7f77dd; transition: width 0.35s var(--ease-in-out); }
-.rpg-chip-gold { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-.rpg-chip-gold em { width: 8px; height: 8px; border-radius: 50%; background: #f6d365; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
-
-/* 完成任务时的飘字 */
-.rpg-float {
-  position: fixed; z-index: 9999; pointer-events: none;
-  padding: 2px 8px; border-radius: 10px;
-  background: var(--card); box-shadow: var(--shadow);
-  font-size: 12.5px; font-weight: 600; color: var(--accent);
-  animation: rpgFloat 0.95s var(--ease-out-strong) forwards;
-}
-.rpg-float.gold { color: #c98a00; }
-@keyframes rpgFloat {
-  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
-  25% { opacity: 1; transform: translateY(0) scale(1); animation-timing-function: var(--ease-in); }
-  100% { opacity: 0; transform: translateY(-30px) scale(1); }
-}
-
-/* 角色页 */
-.rpg-page { padding: 0 24px 40px; max-width: 1120px; margin: 0 auto; }
-.rpg-hero { display: flex; gap: 26px; align-items: center; padding: 4px 0 10px; }
-.rpg-hero-art {
-  width: 200px; height: 200px; flex: none; border-radius: 16px;
-  background: var(--bg-input); display: flex; align-items: center; justify-content: center;
-}
-.rpg-hero-main { flex: 1; min-width: 0; }
-.rpg-hero-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.rpg-hero-head h2 { font-size: 26px; font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
-.rpg-klass { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
-.rpg-gold { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.rpg-power { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.rpg-bar-row { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 12px; color: var(--text-2); }
-.rpg-bar-label { width: 28px; flex: none; color: var(--text-3); }
-.rpg-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--bg-sel); overflow: hidden; }
-.rpg-bar i { display: block; height: 100%; border-radius: 4px; transition: width 0.35s var(--ease-in-out); }
-.rpg-bar i.xp { background: #7f77dd; }
-.rpg-bar i.hp.good { background: #1d9e75; }
-.rpg-bar i.hp.mid { background: #ef9f27; }
-.rpg-bar i.hp.low { background: #e24b4a; }
-.rpg-bar-num { width: 80px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
-.rpg-counters { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font-size: 12px; color: var(--text-3); }
-.rpg-counters b { color: var(--text); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
-
-.rpg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.rpg-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.rpg-card h3 { font-size: 13px; font-weight: 500; color: var(--text-2); margin: 0 0 12px; }
-.rpg-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.rpg-slot {
-  display: flex; align-items: center; gap: 8px; padding: 7px 9px;
-  border-radius: 8px; background: var(--bg-input); font-size: 12px; min-width: 0;
-}
-/* 图标占位固定 20px，空槽位也占位，让「名称」列始终对齐 */
-.rpg-slot-ico { width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; }
-.rpg-slot-ico img { width: 20px; height: 20px; display: block; image-rendering: pixelated; object-fit: contain; }
-.rpg-slot-label { color: var(--text-3); flex: none; white-space: nowrap; font-size: 11.5px; }
-.rpg-slot-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rpg-slot.empty .rpg-slot-name { color: var(--text-3); }
-.rpg-tip { font-size: 11.5px; color: var(--text-3); margin: 12px 0 0; line-height: 1.6; }
-
-.rpg-events { display: flex; flex-direction: column; }
-.rpg-event { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
-.rpg-event:last-child { border-bottom: none; }
-.rpg-event-time { width: 76px; flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.rpg-event-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rpg-event-delta { flex: none; }
-.rpg-event-delta .gain { color: #1d9e75; font-weight: 500; }
-.rpg-event-delta .loss { color: #e24b4a; font-weight: 500; }
-.rpg-empty { font-size: 12.5px; color: var(--text-3); padding: 10px 0; }
-
-.rpg-rules { margin-top: 14px; }
-.rpg-rule-list { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12.5px; color: var(--text-2); }
-.rpg-rule-list b { color: var(--text); font-weight: 600; }
-
-@media (max-width: 900px) {
-  .rpg-cols { grid-template-columns: 1fr; }
-  .rpg-hero { gap: 16px; }
-  .rpg-hero-art { width: 150px; height: 150px; }
-}
-
-/* ---------------------------- RPG 装备 / 外观 / 商店 ---------------------------- */
-/* 装备槽是可点按钮 */
-.rpg-slot {
-  width: 100%; border: none; text-align: left; font: inherit; color: inherit; cursor: pointer;
-  transition: background 150ms var(--ease-out);
-}
-.rpg-slot:hover { background: var(--bg-sel); }
-.rpg-slot.empty { opacity: 0.9; }
-
-/* 外观：一行一个维度，点开选择器 */
-.rpg-appear-list { display: flex; flex-direction: column; gap: 6px; }
-.rpg-appear {
-  display: flex; align-items: center; gap: 8px; width: 100%;
-  padding: 7px 10px; border-radius: 8px; background: var(--bg-input);
-  border: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  transition: background 150ms var(--ease-out);
-}
-.rpg-appear:hover { background: var(--bg-sel); }
-.rpg-appear-label { color: var(--text-3); flex: none; width: 34px; font-size: 12px; }
-.rpg-appear-value { flex: 1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rpg-appear-count { flex: none; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-
-/* 商店 */
-.rpg-page > section { margin-top: 14px; }
-.rpg-page > section:first-of-type { margin-top: 0; }
-.rpg-shop { margin-top: 14px; }
-.rpg-shop h3 { display: flex; align-items: center; gap: 8px; }
-.rpg-shop-gold { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.rpg-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
-.rpg-tab {
-  height: 26px; padding: 0 10px; border-radius: 7px; border: none;
-  background: var(--bg-input); color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer;
-}
-.rpg-tab:hover { background: var(--bg-sel); color: var(--text); }
-.rpg-tab.on { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
-.rpg-shop-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 8px; max-height: 320px; overflow-y: auto; padding-right: 4px;
-}
-.rpg-shop-card {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 4px 6px; border-radius: 10px; border: 1px solid transparent;
-  background: var(--bg-input); cursor: pointer; transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
-}
-.rpg-shop-card:hover { border-color: var(--accent); background: var(--bg-hover); }
-.rpg-shop-card.owned { background: transparent; border-color: var(--border); }
-.rpg-shop-card.on { border-color: var(--accent); background: var(--accent-soft); }
-.rpg-shop-art { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
-.rpg-shop-name {
-  font-size: 11px; color: var(--text-2); max-width: 100%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.rpg-shop-price { font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.rpg-shop-card.owned .rpg-shop-price { color: var(--text-3); }
-.rpg-shop-price.short { color: #e24b4a; }
-
-/* 选择器弹窗 */
-.rpg-pick-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 6px; max-height: 420px; overflow-y: auto;
-}
-.rpg-pick {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 6px 2px; border-radius: 8px; border: 1px solid transparent;
-  background: var(--bg-input); cursor: pointer; font: inherit; color: var(--text-2);
-}
-.rpg-pick:hover { border-color: var(--border-strong); }
-.rpg-pick.on { border-color: var(--accent); background: var(--accent-soft); }
-.rpg-pick-art { width: 48px; height: 48px; display: grid; place-items: center; }
-.rpg-pick-art img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.rpg-pick-label { font-size: 10.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* -------------------------------- RPG 宠物 -------------------------------- */
-.rpg-pets { margin-top: 0; }
-.rpg-pets h3 { display: flex; align-items: center; gap: 8px; }
-.rpg-link {
-  margin-left: 4px; height: 24px; padding: 0 10px; border-radius: 7px;
-  border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
-  font: inherit; font-size: 12px; cursor: pointer;
-}
-.rpg-link:hover { background: var(--bg-hover); color: var(--text); border-color: var(--accent); }
-.rpg-pet-mount { font-size: 12px; color: var(--text-3); margin: -6px 0 10px; }
-.rpg-pet-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.rpg-pet {
-  width: 46px; height: 46px; padding: 0; border-radius: 9px; border: 1px solid transparent;
-  background: var(--bg-input); cursor: pointer; display: grid; place-items: center;
-  transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
-}
-.rpg-pet:hover { border-color: var(--border-strong); }
-.rpg-pet.on { border-color: var(--accent); background: var(--accent-soft); }
-.rpg-pet img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
-
-/* 领养弹窗 */
-.rpg-adopt-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.rpg-search {
-  flex: 1; height: 32px; padding: 0 12px; border-radius: 8px;
-  border: 1px solid var(--border-strong); background: var(--bg-input);
-  font: inherit; font-size: 13px; color: var(--text);
-}
-.rpg-search:focus { outline: none; border-color: var(--accent); background: var(--bg); }
-.rpg-adopt-tip { flex: none; font-size: 12px; color: var(--text-3); }
-.rpg-pet-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px; max-height: 460px; overflow-y: auto;
-}
-.rpg-adopt {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 4px 6px; border-radius: 10px; border: 1px solid transparent;
-  background: var(--bg-input); cursor: pointer; font: inherit; color: var(--text-2);
-  transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
-}
-.rpg-adopt:hover { border-color: var(--accent); background: var(--bg-hover); }
-.rpg-adopt img { width: 54px; height: 54px; object-fit: contain; image-rendering: pixelated; }
-.rpg-adopt-name {
-  font-size: 10.5px; max-width: 100%; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap;
-}
-.rpg-adopt-price { font-size: 10.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
-
-/* -------------------------------- 奖励页面 -------------------------------- */
-.reward-page { padding: 0 24px 40px; max-width: 1120px; margin: 0 auto; }
-.reward-head { display: flex; align-items: center; gap: 16px; padding: 6px 0 18px; }
-.reward-head h2 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
-.reward-sub { font-size: 12.5px; color: var(--text-3); margin: 0; }
-.reward-sub b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.reward-head .btn { margin-left: auto; flex: none; }
-.reward-hint { font-size: 11.5px; color: var(--text-3); margin: 18px 0 0; line-height: 1.6; }
-
-.reward-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 10px; }
-.reward-card {
-  position: relative; display: flex; align-items: center; gap: 12px;
-  padding: 14px; border: 1px solid var(--border); border-radius: 12px;
-  transition: border-color 150ms var(--ease-out), background 150ms var(--ease-out);
-}
-.reward-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
-.reward-emoji {
-  width: 42px; height: 42px; flex: none; border-radius: 10px; background: var(--bg-input);
-  display: grid; place-items: center; font-size: 22px;
-}
-.reward-main { flex: 1; min-width: 0; }
-.reward-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reward-note { font-size: 12px; color: var(--text-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reward-times { font-size: 11px; color: var(--text-3); margin-top: 3px; }
-.reward-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.reward-price { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.reward-btn { height: 26px; padding: 0 12px; font-size: 12.5px; }
-.reward-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.reward-more {
-  width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
-  color: var(--text-3); opacity: 0; transition: opacity 150ms var(--ease-out);
-}
-.reward-card:hover .reward-more { opacity: 1; }
-.reward-more:hover { background: var(--bg-sel); color: var(--text); }
-
-/* 空状态与推荐 */
-.reward-empty { padding: 34px 20px; text-align: center; border: 1px dashed var(--border-strong); border-radius: 12px; }
-.reward-empty-title { font-size: 14px; font-weight: 500; margin: 0 0 4px; }
-.reward-empty-sub { font-size: 12.5px; color: var(--text-3); margin: 0 0 16px; }
-.reward-suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
-.reward-chip {
-  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
-  border-radius: 15px; border: 1px solid var(--border-strong); background: var(--bg);
-  font: inherit; font-size: 12.5px; color: var(--text-2); cursor: pointer;
-}
-.reward-chip:hover { border-color: var(--accent); color: var(--text); }
-.reward-chip em { font-style: normal; color: var(--accent); font-variant-numeric: tabular-nums; }
-
-/* 奖励表单 */
-.reward-form { display: flex; flex-direction: column; gap: 12px; }
-.reward-form label { display: flex; flex-direction: column; gap: 5px; }
-.reward-form label span { font-size: 12px; color: var(--text-3); }
-
-/* 详情面板里的「完成可得」提示 */
-.dc-rpg { color: var(--accent); }
-.dc-rpg::before { content: '★ '; opacity: 0.7; }
-
 /* -------------------------------- 统计 · 回顾 -------------------------------- */
 .review-wrap { display: flex; flex-direction: column; gap: 12px; }
 .review-periods { display: flex; }
@@ -1668,7 +1390,6 @@ button.wk2-slot:hover, button.wk2-slot:focus-visible { background: var(--bg-hove
 
 .review-tops { display: flex; flex-direction: column; gap: 7px; }
 .review-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
-.rt-xp { flex: none; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; width: 62px; }
 .rt-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt-diff { flex: none; font-size: 11px; color: var(--text-3); }
 
@@ -1704,38 +1425,9 @@ button.wk2-slot:hover, button.wk2-slot:focus-visible { background: var(--bg-hove
 .rd-col.prev i { background: var(--border-strong); }
 .rd-num em { font-style: normal; color: var(--text-3); margin-left: 4px; font-size: 10px; }
 
-/* -------------------------------- RPG 成就 -------------------------------- */
-.rpg-ach { margin-top: 0; }
-.rpg-ach h3 { display: flex; align-items: center; gap: 8px; }
-.ach-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.ach-chip {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
-  border-radius: 13px; background: var(--bg-input); font-size: 12px; color: var(--text-2);
-}
-.ach-chip i { font-style: normal; font-size: 13px; }
-.ach-next { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.ach-prog { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-3); }
-.ach-prog-name { width: 116px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ach-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--bg-input); overflow: hidden; }
-.ach-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
-.ach-num { flex: none; width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
-
-.ach-grid { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow-y: auto; }
-.ach-item {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border-radius: 10px; background: var(--bg-input);
-}
-.ach-item.locked { opacity: 0.62; }
-.ach-emoji { width: 28px; flex: none; text-align: center; font-size: 18px; }
-.ach-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ach-name { font-size: 13px; font-weight: 500; color: var(--text); }
-.ach-desc { font-size: 11.5px; color: var(--text-3); }
-.ach-when { font-size: 11px; color: var(--accent); }
-.ach-check { flex: none; color: #1d9e75; font-weight: 600; }
-
 /* 超宽屏：给内容更多宽度，避免两侧留白过多 */
 @media (min-width: 1800px) {
-  .tb-inner, .content-inner, .rpg-page, .reward-page, .stats-wrap, .cd-wrap { max-width: 1280px; }
+  .tb-inner, .content-inner, .stats-wrap, .cd-wrap { max-width: 1280px; }
 }
 
 /* 画布类页面（日历/四象限/习惯/番茄/看板/时间线）：顶栏不套内容列，跟随页面自身的左右内边距 */
@@ -1832,18 +1524,12 @@ body.view-matrix .tb-inner { padding: 0; }
     animation-duration: 150ms;
   }
   .toast.leaving { animation-name: fadeOut; }
-  .rpg-float { animation-name: rpgFade; }
   .check svg { transition-property: opacity; }
   .section-head .caret, .mx-ghead .mx-caret, .switch::after,
-  .pomo-ring .prog, .rpg-chip-bar i, .rpg-bar i, .boss-hp i { transition: none; }
+  .pomo-ring .prog { transition: none; }
   .flip-card.flip > span { animation: none; }
 }
 @keyframes fadeOut { to { opacity: 0; } }
-@keyframes rpgFade {
-  0%, 100% { opacity: 0; }
-  25% { opacity: 1; animation-timing-function: var(--ease-in); }
-}
-
 /* 下方状态文字：极小极暗 */
 .imm-hint {
   margin: 0; max-width: 70vw;
@@ -1877,43 +1563,6 @@ body.view-matrix .tb-inner { padding: 0; }
 }
 .qa-date:hover { background: var(--bg-sel); color: var(--text); }
 .qa-date.on { background: var(--accent-soft); color: var(--accent); }
-
-/* 装备槽战力分 + 宠物羁绊文案 */
-.rpg-slot-pow { flex: none; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.rpg-pet-bond { font-size: 12px; color: var(--text-2); margin: -4px 0 10px; }
-
-/* Boss 挑战 */
-.rpg-boss .rpg-tip { margin: 0 0 12px; }
-.boss-list { display: flex; flex-direction: column; gap: 10px; }
-.boss-row { padding: 10px 12px; border-radius: 9px; background: var(--bg-input); }
-.boss-row.cleared { opacity: 0.62; }
-.boss-head { display: flex; align-items: center; gap: 8px; }
-.boss-name { font-size: 13px; font-weight: 500; }
-.boss-tag { font-size: 11px; color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
-.boss-tag.ok { color: var(--accent); border-color: var(--accent); }
-.boss-tag.done { color: var(--green); border-color: var(--green); }
-.boss-head .spacer, .boss-foot .spacer { flex: 1; }
-.boss-cost { font-size: 11.5px; color: var(--text-3); }
-.boss-desc { margin: 5px 0 8px; font-size: 12px; color: var(--text-2); }
-.boss-hp { height: 7px; border-radius: 4px; background: var(--bg-sel); overflow: hidden; }
-.boss-hp i { display: block; height: 100%; background: var(--p1); border-radius: 4px; transition: width 0.3s var(--ease-in-out); }
-.boss-row.cleared .boss-hp i { background: var(--green); }
-.boss-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.boss-hpnum { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.boss-foot .btn { height: 28px; padding: 0 14px; font-size: 12.5px; }
-.boss-foot .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
-
-/* 角色头像 · 换形象入口 */
-.rpg-hero-art { position: relative; cursor: pointer; }
-.rpg-hero-art:hover { background: var(--bg-hover); }
-.rpg-hero-edit {
-  position: absolute; right: 8px; bottom: 8px; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center; color: var(--text-2);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); transition: color 150ms var(--ease-out);
-}
-.rpg-hero-art:hover .rpg-hero-edit { color: var(--accent); }
-.rpg-sheet-tip { margin: 0 0 10px; font-size: 12px; color: var(--text-3); }
 
 /* 习惯：本周 / 近 30 天切换 */
 .habit-range { display: flex; justify-content: flex-end; padding: 0 4px 10px; }

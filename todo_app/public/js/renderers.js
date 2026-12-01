@@ -128,9 +128,10 @@ export function bindRows(root, ctx, opts = {}) {
   });
   if (opts.draggable !== false) bindTaskDrag(root, {
     item: '.task-row', zone: '.rows', list: rows => rows,
-    commit(id, zone, source, target, after) {
-      if (!target) return;
-      S.reorder(id, target, after);
+    commit(id, zone, source, target, after, orderedIds) {
+      if (!target || !orderedIds?.length) return;
+      S.settings.sortMode = 'manual';
+      S.reorderList(orderedIds);
       ctx.refresh();
     }
   });

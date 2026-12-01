@@ -1316,20 +1316,6 @@ function openProjectMenu(pid, anchor) {
   if (!p) return;
   menu(anchor, [
     { label: '编辑', icon: 'edit', onClick: () => projectDialog(p) },
-    {
-      label: '经验倍率',
-      icon: 'starBadge',
-      hint: `${Number(p.xpWeight) || 1}x`,
-      sub: [1, 1.5, 2, 2.5, 3].map((w) => ({
-        label: `${w}x${w === 1 ? '（默认）' : ''}`,
-        checked: (Number(p.xpWeight) || 1) === w,
-        onClick: () => {
-          S.updateProject(p.id, { xpWeight: w });
-          refreshAll();
-          toast(`「${p.name}」里的任务经验 ${w}x`);
-        }
-      }))
-    },
     { label: '置顶', icon: 'arrowUp', onClick: () => { S.updateProject(p.id, { pinnedTime: p.pinnedTime ? null : Date.now() }); refreshAll(); } },
     { label: '复制', icon: 'note', onClick: () => {
       const np = S.addProject(p.name + '（副本）', p.color, { viewMode: p.viewMode });
@@ -1572,7 +1558,6 @@ function notifyTask(t) {
   }
 }
 
-/* ------------------------------ RPG 即时反馈 ------------------------------ */
 /* -------------------------------- 启动 -------------------------------- */
 async function boot() {
   await S.init();

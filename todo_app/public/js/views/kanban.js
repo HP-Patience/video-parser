@@ -23,8 +23,7 @@ export function renderKanban(container, ctx) {
   if (groupBy === 'project') {
     const projects = S.projects().filter((p) => !p.closed);
     cols = projects
-      .map((p) => ({ key: p.id, name: p.name, color: p.color || '#4772FA', tasks: tasks.filter((t) => t.projectId === p.id) }))
-      .filter((c) => c.tasks.length || (view.type === 'project' && view.id === c.key));
+      .map((p) => ({ key: p.id, name: p.name, color: p.color || '#4772FA', tasks: tasks.filter((t) => t.projectId === p.id) }));
   } else if (groupBy === 'priority') {
     const defs = [
       { key: 3, name: '高优先级', color: 'var(--p1)' },

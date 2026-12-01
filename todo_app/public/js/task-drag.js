@@ -101,6 +101,11 @@ export function bindTaskDrag(surface, { item, zone, list, commit }) {
     if (!ghost) return;
     cancelAnimationFrame(d.frame);
     const siblings = [...(slot?.parentElement.children || [])];
+    const orderedIds = slot?.parentElement
+      ? [...slot.parentElement.children]
+          .flatMap(el => (el === slot ? [card] : el !== card && el.matches(item) ? [el] : []))
+          .map(el => el.dataset.id)
+      : [];
     const index = siblings.indexOf(slot);
     const isPeer = el => el !== card && el.matches(item);
     const next = siblings.slice(index + 1).find(isPeer);
@@ -111,7 +116,7 @@ export function bindTaskDrag(surface, { item, zone, list, commit }) {
     if (!list) d.zone?.classList.remove('drop');
     if (!surface.isConnected) { ghost.remove(); return; }
     const id = card.dataset.id;
-    if (drop && d.zone) commit(id, d.zone, d.source, (next || prev)?.dataset.id, !!prev);
+    if (drop && d.zone) commit(id, d.zone, d.source, (next || prev)?.dataset.id, !!prev, orderedIds);
     const dest = root.querySelector(`:is(${item})[data-id="${CSS.escape(id)}"]`);
     const end = dest?.getBoundingClientRect();
     if (before) {
