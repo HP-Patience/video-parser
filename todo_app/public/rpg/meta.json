@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-11-21T18:06:34.463Z",
+  "habiticaVersion": "5.53.1",
+  "counts": {
+    "gear": 1885,
+    "hair": 1110,
+    "shirts": 34,
+    "skins": 62,
+    "eggs": 71,
+    "potions": 69,
+    "pets": 2490,
+    "mounts": 1175
+  },
+  "layers": [
+    "back",
+    "skin",
+    "shirt",
+    "headBase",
+    "armor",
+    "backCollar",
+    "hairBangs",
+    "hairBase",
+    "hairMustache",
+    "hairBeard",
+    "body",
+    "eyewear",
+    "head",
+    "headAccessory",
+    "shield",
+    "weapon"
+  ],
+  "spriteRoot": "public/assets/rpg/"
+}

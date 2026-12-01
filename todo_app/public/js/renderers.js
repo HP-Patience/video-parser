@@ -1,0 +1,224 @@
+// 任务行等可复用片段
+import { icon, checkIcon } from './icons.js';
+import { esc, startOfDay, addDays, fmtTime, WEEK_CN } from './util.js';
+import { S, repeatText } from './store.js';
+import { bindTaskDrag } from './task-drag.js';
+
+export function dateLabel(task) {
+  if (!task.dueDate) return null;
+  const completed = task.status === 2;
+  const d = new Date(task.dueDate);
+  const diff = Math.round((startOfDay(d) - startOfDay()) / 86400000);
+  let text;
+  if (diff === 0) text = '今天';
+  else if (diff === 1) text = '明天';
+  else if (diff === 2) text = '后天';
+  else if (diff === -1) text = '昨天';
+  else if ((diff > 2 && diff < 7) || (diff < -1 && diff > -7)) text = `周${WEEK_CN[d.getDay()]} · ${d.getMonth() + 1}月${d.getDate()}日`;
+  else if (d.getFullYear() === new Date().getFullYear()) text = `${d.getMonth() + 1}月${d.getDate()}日`;
+  else text = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  if (!task.allDay) text += ' ' + fmtTime(d);
+  let cls = 'date';
+  if (!completed) {
+    if (diff < 0) cls += ' overdue';
+    else if (diff === 0) cls += ' today';
+    else if (diff === 1) cls += ' tomorrow';
+  }
+  return { text, cls };
+}
+
+export function metaHtml(task, opts = {}) {
+  const pinned = task.pinnedTime ? `<span class="meta-chip">${icon('star', 13)}</span>` : '';
+  const repeat = task.repeat ? `<span class="meta-chip">${icon('repeat', 13)}</span>` : '';
+  const dl = dateLabel(task);
+  const proj = opts.showList ? S.project(task.projectId) : null;
+  const list = proj ? esc(String(proj.name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '')) : '';
+  const note = task.content && task.content.trim() ? `<span class="meta-chip">${icon('note', 13)}</span>` : '';
+  const flag = task.priority ? `<span class="prio-flag p${task.priority}">${icon('flag', 13)}</span>` : '';
+  if (opts.aligned) {
+    const date = dl ? `<span class="meta-chip ${dl.cls}"${dl.cls.endsWith(' overdue') ? ' title="已过期"' : ''}><span>${esc(dl.text)}</span></span>` : '';
+    return `<span class="task-meta-date">${date}</span>
+      <span class="meta-chip task-meta-list" title="${list}">${list}</span>
+      <span class="task-meta-icons">${pinned}${repeat}${note}${flag}</span>`;
+  }
+  const date = dl ? `<span class="meta-chip ${dl.cls}">${esc(dl.text)}</span>` : '';
+  return pinned + repeat + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + note + flag;
+}
+
+export function sublineHtml(task) {
+  const kids = S.children(task.id);
+  if (!kids.length) return '';
+  const done = kids.filter((k) => k.status === 2).length;
+  const pct = Math.round((done / kids.length) * 100);
+  return `<div class="task-sub"><span class="sub-count">${icon('list', 11)}<span>${done}/${kids.length}</span>
+    <span class="bar"><i style="width:${pct}%"></i></span></span></div>
+    <div class="task-children"><div>
+      ${kids.map((kid) => `<label class="sub-item${kid.status === 2 ? ' done' : ''}">
+        <input type="checkbox" data-child-check="${esc(kid.id)}"${kid.status === 2 ? ' checked' : ''}>
+        <span class="sub-title">${esc(kid.title)}</span>
+      </label>`).join('')}
+    </div></div>`;
+}
+
+export function taskRowHtml(task, opts = {}) {
+  const done = task.status === 2;
+  return `<div class="task-row${done ? ' done' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
+    <div class="check${task.priority ? ' p' + task.priority : ''}" data-check>${checkIcon(11)}</div>
+    <div class="task-main">
+      <div class="task-line">
+        <div class="task-title">${highlight(task.title, opts.highlight)}</div>
+        <div class="task-meta">${metaHtml(task, { ...opts, aligned: true })}</div>
+        ${opts.noMore ? '' : `<button class="row-more" data-more>${icon('more', 15)}</button>`}
+      </div>
+      ${sublineHtml(task)}
+    </div>
+  </div>`;
+}
+
+export function highlight(text, q) {
+  const safe = esc(text || '');
+  if (!q) return safe;
+  try {
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return safe.replace(re, '<span class="hl">$1</span>');
+  } catch (_) {
+    return safe;
+  }
+}
+
+/* -------------------------- 行交互（列表通用） -------------------------- */
+export function bindRows(root, ctx, opts = {}) {
+  root.querySelectorAll('.task-row').forEach((row) => {
+    const id = row.dataset.id;
+
+    // 左键：在右侧面板打开详情；右键：弹出上下文菜单
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('[data-check]')) return;
+      if (e.target.closest('[data-more]')) return;
+      if (e.target.closest('.task-children')) return;
+      ctx.openTask(id);
+    });
+
+    row.querySelector('.task-children')?.addEventListener('change', (e) => {
+      S.toggleTask(e.target.dataset.childCheck);
+      ctx.refresh();
+    });
+
+    row.querySelector('[data-check]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const res = ctx.toggleTask(id);
+      if (res && res.repeated) {
+        ctx.toast('已完成，下次：' + new Date(res.next).toLocaleDateString('zh-CN'));
+      }
+    });
+
+    row.querySelector('[data-more]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ctx.taskMenu(id, row.querySelector('[data-more]'));
+    });
+
+    // 右键：选中该行并弹出上下文菜单（点空白处关闭）
+    row.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (ctx.selectedTaskId !== id) ctx.openTask(id);
+      ctx.taskMenu(id, { getBoundingClientRect: () => new DOMRect(e.clientX, e.clientY, 0, 0) });
+    });
+
+  });
+  if (opts.draggable !== false) bindTaskDrag(root, {
+    item: '.task-row', zone: '.rows', list: rows => rows,
+    commit(id, zone, source, target, after) {
+      if (!target) return;
+      S.reorder(id, target, after);
+      ctx.refresh();
+    }
+  });
+}
+
+const FLAG_COLOR = { 3: '#e13e39', 2: '#f5a623', 1: '#4772fa' };
+
+export function taskMenuItems(id, ctx) {
+  const t = S.task(id);
+  if (!t) return [];
+  const items = [];
+  const today = startOfDay();
+  const mk = (n) => addDays(today, n).getTime();
+  const dueDiff = t.dueDate ? Math.round((startOfDay(new Date(t.dueDate)) - today) / 86400000) : null;
+
+  /* 日期：四个快捷图标（今天上午 / 明天 / 下周 / 打开选择器） */
+  items.push({ label2: '日期' });
+  items.push({
+    icons: [
+      { ico: 'sunOutline', title: '今天', active: dueDiff === 0, run: () => { S.updateTask(id, { dueDate: startOfDay().getTime(), allDay: true }); ctx.refresh(); } },
+      { ico: 'sunRise', title: '明天上午', active: dueDiff === 1, run: () => { const d = addDays(today, 1); d.setHours(9, 0, 0, 0); S.updateTask(id, { dueDate: d.getTime(), allDay: false }); ctx.refresh(); } },
+      { ico: 'calendarArrow', title: '下周', active: dueDiff === 7, run: () => { S.updateTask(id, { dueDate: mk(7), allDay: true }); ctx.refresh(); } },
+      { ico: 'calendar', title: '选择日期…', active: false, run: () => ctx.pickDateFor(id) }
+    ]
+  });
+
+  /* 优先级：四个旗子色块 */
+  items.push({ label2: '优先级' });
+  items.push({
+    icons: [3, 2, 1, 0].map((p) => ({
+      ico: 'flag',
+      title: p ? ['', '低优先级', '中优先级', '高优先级'][p] : '无优先级',
+      color: p ? FLAG_COLOR[p] : 'var(--text-3)',
+      bg: true,
+      active: (t.priority || 0) === p,
+      run: () => { S.updateTask(id, { priority: p }); ctx.refresh(); }
+    }))
+  });
+
+  items.push({ sep: true });
+  items.push({ label: '添加子任务', icon: 'subtask', onClick: () => ctx.openTask(id, { focusSub: true }) });
+  items.push({
+    label: t.pinnedTime ? '取消置顶' : '置顶',
+    icon: 'pinUp',
+    onClick: () => { S.updateTask(id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refresh(); }
+  });
+  items.push({
+    label: '放弃',
+    icon: 'abandon',
+    onClick: () => ctx.exitTask(id, 'blocks', () => S.updateTask(id, { status: 2, abandoned: true, completedTime: Date.now() }))
+  });
+  items.push({ label: '移动到', icon: 'moveTo', sub: (a) => S.projects().map((p) => ({
+    label: p.name, icon: 'folder', checked: p.id === t.projectId,
+    onClick: () => { S.moveToProject(id, p.id); ctx.refresh(); }
+  })), onClick: null });
+  items.push({ label: '标签', icon: 'tag', sub: (a) => ctx.tagMenuItems(id), onClick: null });
+
+  items.push({ sep: true });
+  items.push({
+    label: '开始专注',
+    icon: 'focus',
+    sub: () => [
+      { label: '番茄计时 25 分钟', icon: 'timer', onClick: () => ctx.startFocus(id, 25) },
+      { label: '番茄计时 45 分钟', icon: 'timer', onClick: () => ctx.startFocus(id, 45) },
+      { label: '正计时', icon: 'play', onClick: () => ctx.startFocus(id, 0) }
+    ],
+    onClick: null
+  });
+
+  items.push({ sep: true });
+  items.push({ label: '创建副本', icon: 'note', onClick: () => ctx.duplicateTask(id) });
+  items.push({ label: '复制链接', icon: 'link2', onClick: () => ctx.copyLink(id) });
+
+  items.push({ sep: true });
+  items.push({ label: '打开便签', icon: 'sticky', onClick: () => ctx.openSticky(id) });
+  items.push({ label: '转换为笔记', icon: 'noteTo', onClick: () => ctx.convertToNote(id) });
+
+  if (t.deleted) {
+    items.push({ sep: true });
+    items.push({ label: '恢复', icon: 'reset', onClick: () => ctx.restoreTask(id) });
+    items.push({ label: '永久删除', icon: 'trash', danger: true, onClick: () => ctx.purgeTask(id) });
+  } else {
+    items.push({ sep: true });
+    items.push({ label: '删除', icon: 'trash', danger: true, onClick: () => ctx.deleteTask(id) });
+  }
+  return items;
+}
+
+export function repeatLabel(t) {
+  return t.repeat ? repeatText(t.repeat) : '';
+}

@@ -1,0 +1,5780 @@
+{
+  "hair": [
+    {
+      "file": "customize/hair/hair_bangs_1_TRUred.png",
+      "name": "hair_bangs_1_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_aurora.png",
+      "name": "hair_bangs_1_aurora"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_black.png",
+      "name": "hair_bangs_1_black"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_blond.png",
+      "name": "hair_bangs_1_blond"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_blue.png",
+      "name": "hair_bangs_1_blue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_brown.png",
+      "name": "hair_bangs_1_brown"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_candycane.png",
+      "name": "hair_bangs_1_candycane"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_candycorn.png",
+      "name": "hair_bangs_1_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_festive.png",
+      "name": "hair_bangs_1_festive"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_frost.png",
+      "name": "hair_bangs_1_frost"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_ghostwhite.png",
+      "name": "hair_bangs_1_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_green.png",
+      "name": "hair_bangs_1_green"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_halloween.png",
+      "name": "hair_bangs_1_halloween"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_holly.png",
+      "name": "hair_bangs_1_holly"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_hollygreen.png",
+      "name": "hair_bangs_1_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_lava.png",
+      "name": "hair_bangs_1_lava"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_midnight.png",
+      "name": "hair_bangs_1_midnight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_orchid.png",
+      "name": "hair_bangs_1_orchid"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pblue.png",
+      "name": "hair_bangs_1_pblue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pblue2.png",
+      "name": "hair_bangs_1_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_peppermint.png",
+      "name": "hair_bangs_1_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pgreen.png",
+      "name": "hair_bangs_1_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pgreen2.png",
+      "name": "hair_bangs_1_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_porange.png",
+      "name": "hair_bangs_1_porange"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_porange2.png",
+      "name": "hair_bangs_1_porange2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_ppink.png",
+      "name": "hair_bangs_1_ppink"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_ppink2.png",
+      "name": "hair_bangs_1_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_ppurple.png",
+      "name": "hair_bangs_1_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_ppurple2.png",
+      "name": "hair_bangs_1_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pumpkin.png",
+      "name": "hair_bangs_1_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_purple.png",
+      "name": "hair_bangs_1_purple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pyellow.png",
+      "name": "hair_bangs_1_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_pyellow2.png",
+      "name": "hair_bangs_1_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_rainbow.png",
+      "name": "hair_bangs_1_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_red.png",
+      "name": "hair_bangs_1_red"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_sandnsea.png",
+      "name": "hair_bangs_1_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_seasprite.png",
+      "name": "hair_bangs_1_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_snowy.png",
+      "name": "hair_bangs_1_snowy"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_sunlitwaves.png",
+      "name": "hair_bangs_1_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_sunset.png",
+      "name": "hair_bangs_1_sunset"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_white.png",
+      "name": "hair_bangs_1_white"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_winternight.png",
+      "name": "hair_bangs_1_winternight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_winterstar.png",
+      "name": "hair_bangs_1_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_yellow.png",
+      "name": "hair_bangs_1_yellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_1_zombie.png",
+      "name": "hair_bangs_1_zombie"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_TRUred.png",
+      "name": "hair_bangs_2_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_aurora.png",
+      "name": "hair_bangs_2_aurora"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_black.png",
+      "name": "hair_bangs_2_black"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_blond.png",
+      "name": "hair_bangs_2_blond"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_blue.png",
+      "name": "hair_bangs_2_blue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_brown.png",
+      "name": "hair_bangs_2_brown"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_candycane.png",
+      "name": "hair_bangs_2_candycane"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_candycorn.png",
+      "name": "hair_bangs_2_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_festive.png",
+      "name": "hair_bangs_2_festive"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_frost.png",
+      "name": "hair_bangs_2_frost"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_ghostwhite.png",
+      "name": "hair_bangs_2_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_green.png",
+      "name": "hair_bangs_2_green"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_halloween.png",
+      "name": "hair_bangs_2_halloween"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_holly.png",
+      "name": "hair_bangs_2_holly"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_hollygreen.png",
+      "name": "hair_bangs_2_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_lava.png",
+      "name": "hair_bangs_2_lava"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_midnight.png",
+      "name": "hair_bangs_2_midnight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_orchid.png",
+      "name": "hair_bangs_2_orchid"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pblue.png",
+      "name": "hair_bangs_2_pblue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pblue2.png",
+      "name": "hair_bangs_2_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_peppermint.png",
+      "name": "hair_bangs_2_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pgreen.png",
+      "name": "hair_bangs_2_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pgreen2.png",
+      "name": "hair_bangs_2_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_porange.png",
+      "name": "hair_bangs_2_porange"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_porange2.png",
+      "name": "hair_bangs_2_porange2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_ppink.png",
+      "name": "hair_bangs_2_ppink"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_ppink2.png",
+      "name": "hair_bangs_2_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_ppurple.png",
+      "name": "hair_bangs_2_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_ppurple2.png",
+      "name": "hair_bangs_2_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pumpkin.png",
+      "name": "hair_bangs_2_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_purple.png",
+      "name": "hair_bangs_2_purple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pyellow.png",
+      "name": "hair_bangs_2_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_pyellow2.png",
+      "name": "hair_bangs_2_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_rainbow.png",
+      "name": "hair_bangs_2_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_red.png",
+      "name": "hair_bangs_2_red"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_sandnsea.png",
+      "name": "hair_bangs_2_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_seasprite.png",
+      "name": "hair_bangs_2_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_snowy.png",
+      "name": "hair_bangs_2_snowy"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_sunlitwaves.png",
+      "name": "hair_bangs_2_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_sunset.png",
+      "name": "hair_bangs_2_sunset"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_white.png",
+      "name": "hair_bangs_2_white"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_winternight.png",
+      "name": "hair_bangs_2_winternight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_winterstar.png",
+      "name": "hair_bangs_2_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_yellow.png",
+      "name": "hair_bangs_2_yellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_2_zombie.png",
+      "name": "hair_bangs_2_zombie"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_TRUred.png",
+      "name": "hair_bangs_3_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_aurora.png",
+      "name": "hair_bangs_3_aurora"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_black.png",
+      "name": "hair_bangs_3_black"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_blond.png",
+      "name": "hair_bangs_3_blond"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_blue.png",
+      "name": "hair_bangs_3_blue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_brown.png",
+      "name": "hair_bangs_3_brown"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_candycane.png",
+      "name": "hair_bangs_3_candycane"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_candycorn.png",
+      "name": "hair_bangs_3_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_festive.png",
+      "name": "hair_bangs_3_festive"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_frost.png",
+      "name": "hair_bangs_3_frost"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_ghostwhite.png",
+      "name": "hair_bangs_3_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_green.png",
+      "name": "hair_bangs_3_green"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_halloween.png",
+      "name": "hair_bangs_3_halloween"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_holly.png",
+      "name": "hair_bangs_3_holly"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_hollygreen.png",
+      "name": "hair_bangs_3_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_lava.png",
+      "name": "hair_bangs_3_lava"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_midnight.png",
+      "name": "hair_bangs_3_midnight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_orchid.png",
+      "name": "hair_bangs_3_orchid"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pblue.png",
+      "name": "hair_bangs_3_pblue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pblue2.png",
+      "name": "hair_bangs_3_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_peppermint.png",
+      "name": "hair_bangs_3_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pgreen.png",
+      "name": "hair_bangs_3_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pgreen2.png",
+      "name": "hair_bangs_3_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_porange.png",
+      "name": "hair_bangs_3_porange"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_porange2.png",
+      "name": "hair_bangs_3_porange2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_ppink.png",
+      "name": "hair_bangs_3_ppink"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_ppink2.png",
+      "name": "hair_bangs_3_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_ppurple.png",
+      "name": "hair_bangs_3_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_ppurple2.png",
+      "name": "hair_bangs_3_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pumpkin.png",
+      "name": "hair_bangs_3_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_purple.png",
+      "name": "hair_bangs_3_purple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pyellow.png",
+      "name": "hair_bangs_3_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_pyellow2.png",
+      "name": "hair_bangs_3_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_rainbow.png",
+      "name": "hair_bangs_3_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_red.png",
+      "name": "hair_bangs_3_red"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_sandnsea.png",
+      "name": "hair_bangs_3_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_seasprite.png",
+      "name": "hair_bangs_3_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_snowy.png",
+      "name": "hair_bangs_3_snowy"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_sunlitwaves.png",
+      "name": "hair_bangs_3_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_sunset.png",
+      "name": "hair_bangs_3_sunset"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_white.png",
+      "name": "hair_bangs_3_white"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_winternight.png",
+      "name": "hair_bangs_3_winternight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_winterstar.png",
+      "name": "hair_bangs_3_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_yellow.png",
+      "name": "hair_bangs_3_yellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_3_zombie.png",
+      "name": "hair_bangs_3_zombie"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_TRUred.png",
+      "name": "hair_bangs_4_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_aurora.png",
+      "name": "hair_bangs_4_aurora"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_black.png",
+      "name": "hair_bangs_4_black"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_blond.png",
+      "name": "hair_bangs_4_blond"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_blue.png",
+      "name": "hair_bangs_4_blue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_brown.png",
+      "name": "hair_bangs_4_brown"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_candycane.png",
+      "name": "hair_bangs_4_candycane"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_candycorn.png",
+      "name": "hair_bangs_4_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_festive.png",
+      "name": "hair_bangs_4_festive"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_frost.png",
+      "name": "hair_bangs_4_frost"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_ghostwhite.png",
+      "name": "hair_bangs_4_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_green.png",
+      "name": "hair_bangs_4_green"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_halloween.png",
+      "name": "hair_bangs_4_halloween"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_holly.png",
+      "name": "hair_bangs_4_holly"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_hollygreen.png",
+      "name": "hair_bangs_4_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_lava.png",
+      "name": "hair_bangs_4_lava"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_midnight.png",
+      "name": "hair_bangs_4_midnight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_orchid.png",
+      "name": "hair_bangs_4_orchid"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pblue.png",
+      "name": "hair_bangs_4_pblue"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pblue2.png",
+      "name": "hair_bangs_4_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_peppermint.png",
+      "name": "hair_bangs_4_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pgreen.png",
+      "name": "hair_bangs_4_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pgreen2.png",
+      "name": "hair_bangs_4_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_porange.png",
+      "name": "hair_bangs_4_porange"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_porange2.png",
+      "name": "hair_bangs_4_porange2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_ppink.png",
+      "name": "hair_bangs_4_ppink"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_ppink2.png",
+      "name": "hair_bangs_4_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_ppurple.png",
+      "name": "hair_bangs_4_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_ppurple2.png",
+      "name": "hair_bangs_4_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pumpkin.png",
+      "name": "hair_bangs_4_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_purple.png",
+      "name": "hair_bangs_4_purple"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pyellow.png",
+      "name": "hair_bangs_4_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_pyellow2.png",
+      "name": "hair_bangs_4_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_rainbow.png",
+      "name": "hair_bangs_4_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_red.png",
+      "name": "hair_bangs_4_red"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_sandnsea.png",
+      "name": "hair_bangs_4_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_seasprite.png",
+      "name": "hair_bangs_4_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_snowy.png",
+      "name": "hair_bangs_4_snowy"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_sunlitwaves.png",
+      "name": "hair_bangs_4_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_sunset.png",
+      "name": "hair_bangs_4_sunset"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_white.png",
+      "name": "hair_bangs_4_white"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_winternight.png",
+      "name": "hair_bangs_4_winternight"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_winterstar.png",
+      "name": "hair_bangs_4_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_yellow.png",
+      "name": "hair_bangs_4_yellow"
+    },
+    {
+      "file": "customize/hair/hair_bangs_4_zombie.png",
+      "name": "hair_bangs_4_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_10_TRUred.png",
+      "name": "hair_base_10_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_10_aurora.png",
+      "name": "hair_base_10_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_10_black.png",
+      "name": "hair_base_10_black"
+    },
+    {
+      "file": "customize/hair/hair_base_10_blond.png",
+      "name": "hair_base_10_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_10_blue.png",
+      "name": "hair_base_10_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_10_brown.png",
+      "name": "hair_base_10_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_10_candycane.png",
+      "name": "hair_base_10_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_10_candycorn.png",
+      "name": "hair_base_10_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_10_festive.png",
+      "name": "hair_base_10_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_10_frost.png",
+      "name": "hair_base_10_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_10_ghostwhite.png",
+      "name": "hair_base_10_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_10_green.png",
+      "name": "hair_base_10_green"
+    },
+    {
+      "file": "customize/hair/hair_base_10_halloween.png",
+      "name": "hair_base_10_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_10_holly.png",
+      "name": "hair_base_10_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_10_hollygreen.png",
+      "name": "hair_base_10_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_10_lava.png",
+      "name": "hair_base_10_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_10_midnight.png",
+      "name": "hair_base_10_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_10_orchid.png",
+      "name": "hair_base_10_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pblue.png",
+      "name": "hair_base_10_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pblue2.png",
+      "name": "hair_base_10_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_peppermint.png",
+      "name": "hair_base_10_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pgreen.png",
+      "name": "hair_base_10_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pgreen2.png",
+      "name": "hair_base_10_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_porange.png",
+      "name": "hair_base_10_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_10_porange2.png",
+      "name": "hair_base_10_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_ppink.png",
+      "name": "hair_base_10_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_10_ppink2.png",
+      "name": "hair_base_10_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_ppurple.png",
+      "name": "hair_base_10_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_10_ppurple2.png",
+      "name": "hair_base_10_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pumpkin.png",
+      "name": "hair_base_10_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_10_purple.png",
+      "name": "hair_base_10_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pyellow.png",
+      "name": "hair_base_10_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_10_pyellow2.png",
+      "name": "hair_base_10_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_10_rainbow.png",
+      "name": "hair_base_10_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_10_red.png",
+      "name": "hair_base_10_red"
+    },
+    {
+      "file": "customize/hair/hair_base_10_sandnsea.png",
+      "name": "hair_base_10_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_10_seasprite.png",
+      "name": "hair_base_10_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_10_snowy.png",
+      "name": "hair_base_10_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_10_sunlitwaves.png",
+      "name": "hair_base_10_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_10_sunset.png",
+      "name": "hair_base_10_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_10_white.png",
+      "name": "hair_base_10_white"
+    },
+    {
+      "file": "customize/hair/hair_base_10_winternight.png",
+      "name": "hair_base_10_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_10_winterstar.png",
+      "name": "hair_base_10_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_10_yellow.png",
+      "name": "hair_base_10_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_10_zombie.png",
+      "name": "hair_base_10_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_11_TRUred.png",
+      "name": "hair_base_11_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_11_aurora.png",
+      "name": "hair_base_11_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_11_black.png",
+      "name": "hair_base_11_black"
+    },
+    {
+      "file": "customize/hair/hair_base_11_blond.png",
+      "name": "hair_base_11_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_11_blue.png",
+      "name": "hair_base_11_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_11_brown.png",
+      "name": "hair_base_11_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_11_candycane.png",
+      "name": "hair_base_11_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_11_candycorn.png",
+      "name": "hair_base_11_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_11_festive.png",
+      "name": "hair_base_11_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_11_frost.png",
+      "name": "hair_base_11_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_11_ghostwhite.png",
+      "name": "hair_base_11_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_11_green.png",
+      "name": "hair_base_11_green"
+    },
+    {
+      "file": "customize/hair/hair_base_11_halloween.png",
+      "name": "hair_base_11_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_11_holly.png",
+      "name": "hair_base_11_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_11_hollygreen.png",
+      "name": "hair_base_11_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_11_lava.png",
+      "name": "hair_base_11_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_11_midnight.png",
+      "name": "hair_base_11_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_11_orchid.png",
+      "name": "hair_base_11_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pblue.png",
+      "name": "hair_base_11_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pblue2.png",
+      "name": "hair_base_11_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_peppermint.png",
+      "name": "hair_base_11_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pgreen.png",
+      "name": "hair_base_11_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pgreen2.png",
+      "name": "hair_base_11_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_porange.png",
+      "name": "hair_base_11_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_11_porange2.png",
+      "name": "hair_base_11_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_ppink.png",
+      "name": "hair_base_11_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_11_ppink2.png",
+      "name": "hair_base_11_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_ppurple.png",
+      "name": "hair_base_11_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_11_ppurple2.png",
+      "name": "hair_base_11_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pumpkin.png",
+      "name": "hair_base_11_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_11_purple.png",
+      "name": "hair_base_11_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pyellow.png",
+      "name": "hair_base_11_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_11_pyellow2.png",
+      "name": "hair_base_11_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_11_rainbow.png",
+      "name": "hair_base_11_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_11_red.png",
+      "name": "hair_base_11_red"
+    },
+    {
+      "file": "customize/hair/hair_base_11_sandnsea.png",
+      "name": "hair_base_11_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_11_seasprite.png",
+      "name": "hair_base_11_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_11_snowy.png",
+      "name": "hair_base_11_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_11_sunlitwaves.png",
+      "name": "hair_base_11_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_11_sunset.png",
+      "name": "hair_base_11_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_11_white.png",
+      "name": "hair_base_11_white"
+    },
+    {
+      "file": "customize/hair/hair_base_11_winternight.png",
+      "name": "hair_base_11_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_11_winterstar.png",
+      "name": "hair_base_11_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_11_yellow.png",
+      "name": "hair_base_11_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_11_zombie.png",
+      "name": "hair_base_11_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_12_TRUred.png",
+      "name": "hair_base_12_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_12_aurora.png",
+      "name": "hair_base_12_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_12_black.png",
+      "name": "hair_base_12_black"
+    },
+    {
+      "file": "customize/hair/hair_base_12_blond.png",
+      "name": "hair_base_12_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_12_blue.png",
+      "name": "hair_base_12_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_12_brown.png",
+      "name": "hair_base_12_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_12_candycane.png",
+      "name": "hair_base_12_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_12_candycorn.png",
+      "name": "hair_base_12_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_12_festive.png",
+      "name": "hair_base_12_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_12_frost.png",
+      "name": "hair_base_12_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_12_ghostwhite.png",
+      "name": "hair_base_12_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_12_green.png",
+      "name": "hair_base_12_green"
+    },
+    {
+      "file": "customize/hair/hair_base_12_halloween.png",
+      "name": "hair_base_12_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_12_holly.png",
+      "name": "hair_base_12_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_12_hollygreen.png",
+      "name": "hair_base_12_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_12_lava.png",
+      "name": "hair_base_12_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_12_midnight.png",
+      "name": "hair_base_12_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_12_orchid.png",
+      "name": "hair_base_12_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pblue.png",
+      "name": "hair_base_12_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pblue2.png",
+      "name": "hair_base_12_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_peppermint.png",
+      "name": "hair_base_12_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pgreen.png",
+      "name": "hair_base_12_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pgreen2.png",
+      "name": "hair_base_12_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_porange.png",
+      "name": "hair_base_12_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_12_porange2.png",
+      "name": "hair_base_12_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_ppink.png",
+      "name": "hair_base_12_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_12_ppink2.png",
+      "name": "hair_base_12_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_ppurple.png",
+      "name": "hair_base_12_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_12_ppurple2.png",
+      "name": "hair_base_12_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pumpkin.png",
+      "name": "hair_base_12_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_12_purple.png",
+      "name": "hair_base_12_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pyellow.png",
+      "name": "hair_base_12_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_12_pyellow2.png",
+      "name": "hair_base_12_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_12_rainbow.png",
+      "name": "hair_base_12_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_12_red.png",
+      "name": "hair_base_12_red"
+    },
+    {
+      "file": "customize/hair/hair_base_12_sandnsea.png",
+      "name": "hair_base_12_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_12_seasprite.png",
+      "name": "hair_base_12_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_12_snowy.png",
+      "name": "hair_base_12_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_12_sunlitwaves.png",
+      "name": "hair_base_12_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_12_sunset.png",
+      "name": "hair_base_12_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_12_white.png",
+      "name": "hair_base_12_white"
+    },
+    {
+      "file": "customize/hair/hair_base_12_winternight.png",
+      "name": "hair_base_12_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_12_winterstar.png",
+      "name": "hair_base_12_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_12_yellow.png",
+      "name": "hair_base_12_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_12_zombie.png",
+      "name": "hair_base_12_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_13_TRUred.png",
+      "name": "hair_base_13_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_13_aurora.png",
+      "name": "hair_base_13_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_13_black.png",
+      "name": "hair_base_13_black"
+    },
+    {
+      "file": "customize/hair/hair_base_13_blond.png",
+      "name": "hair_base_13_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_13_blue.png",
+      "name": "hair_base_13_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_13_brown.png",
+      "name": "hair_base_13_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_13_candycane.png",
+      "name": "hair_base_13_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_13_candycorn.png",
+      "name": "hair_base_13_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_13_festive.png",
+      "name": "hair_base_13_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_13_frost.png",
+      "name": "hair_base_13_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_13_ghostwhite.png",
+      "name": "hair_base_13_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_13_green.png",
+      "name": "hair_base_13_green"
+    },
+    {
+      "file": "customize/hair/hair_base_13_halloween.png",
+      "name": "hair_base_13_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_13_holly.png",
+      "name": "hair_base_13_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_13_hollygreen.png",
+      "name": "hair_base_13_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_13_lava.png",
+      "name": "hair_base_13_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_13_midnight.png",
+      "name": "hair_base_13_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_13_orchid.png",
+      "name": "hair_base_13_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pblue.png",
+      "name": "hair_base_13_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pblue2.png",
+      "name": "hair_base_13_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_peppermint.png",
+      "name": "hair_base_13_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pgreen.png",
+      "name": "hair_base_13_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pgreen2.png",
+      "name": "hair_base_13_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_porange.png",
+      "name": "hair_base_13_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_13_porange2.png",
+      "name": "hair_base_13_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_ppink.png",
+      "name": "hair_base_13_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_13_ppink2.png",
+      "name": "hair_base_13_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_ppurple.png",
+      "name": "hair_base_13_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_13_ppurple2.png",
+      "name": "hair_base_13_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pumpkin.png",
+      "name": "hair_base_13_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_13_purple.png",
+      "name": "hair_base_13_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pyellow.png",
+      "name": "hair_base_13_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_13_pyellow2.png",
+      "name": "hair_base_13_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_13_rainbow.png",
+      "name": "hair_base_13_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_13_red.png",
+      "name": "hair_base_13_red"
+    },
+    {
+      "file": "customize/hair/hair_base_13_sandnsea.png",
+      "name": "hair_base_13_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_13_seasprite.png",
+      "name": "hair_base_13_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_13_snowy.png",
+      "name": "hair_base_13_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_13_sunlitwaves.png",
+      "name": "hair_base_13_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_13_sunset.png",
+      "name": "hair_base_13_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_13_white.png",
+      "name": "hair_base_13_white"
+    },
+    {
+      "file": "customize/hair/hair_base_13_winternight.png",
+      "name": "hair_base_13_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_13_winterstar.png",
+      "name": "hair_base_13_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_13_yellow.png",
+      "name": "hair_base_13_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_13_zombie.png",
+      "name": "hair_base_13_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_14_TRUred.png",
+      "name": "hair_base_14_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_14_aurora.png",
+      "name": "hair_base_14_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_14_black.png",
+      "name": "hair_base_14_black"
+    },
+    {
+      "file": "customize/hair/hair_base_14_blond.png",
+      "name": "hair_base_14_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_14_blue.png",
+      "name": "hair_base_14_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_14_brown.png",
+      "name": "hair_base_14_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_14_candycane.png",
+      "name": "hair_base_14_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_14_candycorn.png",
+      "name": "hair_base_14_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_14_festive.png",
+      "name": "hair_base_14_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_14_frost.png",
+      "name": "hair_base_14_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_14_ghostwhite.png",
+      "name": "hair_base_14_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_14_green.png",
+      "name": "hair_base_14_green"
+    },
+    {
+      "file": "customize/hair/hair_base_14_halloween.png",
+      "name": "hair_base_14_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_14_holly.png",
+      "name": "hair_base_14_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_14_hollygreen.png",
+      "name": "hair_base_14_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_14_lava.png",
+      "name": "hair_base_14_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_14_midnight.png",
+      "name": "hair_base_14_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_14_orchid.png",
+      "name": "hair_base_14_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pblue.png",
+      "name": "hair_base_14_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pblue2.png",
+      "name": "hair_base_14_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_peppermint.png",
+      "name": "hair_base_14_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pgreen.png",
+      "name": "hair_base_14_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pgreen2.png",
+      "name": "hair_base_14_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_porange.png",
+      "name": "hair_base_14_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_14_porange2.png",
+      "name": "hair_base_14_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_ppink.png",
+      "name": "hair_base_14_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_14_ppink2.png",
+      "name": "hair_base_14_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_ppurple.png",
+      "name": "hair_base_14_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_14_ppurple2.png",
+      "name": "hair_base_14_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pumpkin.png",
+      "name": "hair_base_14_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_14_purple.png",
+      "name": "hair_base_14_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pyellow.png",
+      "name": "hair_base_14_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_14_pyellow2.png",
+      "name": "hair_base_14_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_14_rainbow.png",
+      "name": "hair_base_14_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_14_red.png",
+      "name": "hair_base_14_red"
+    },
+    {
+      "file": "customize/hair/hair_base_14_sandnsea.png",
+      "name": "hair_base_14_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_14_seasprite.png",
+      "name": "hair_base_14_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_14_snowy.png",
+      "name": "hair_base_14_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_14_sunlitwaves.png",
+      "name": "hair_base_14_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_14_sunset.png",
+      "name": "hair_base_14_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_14_white.png",
+      "name": "hair_base_14_white"
+    },
+    {
+      "file": "customize/hair/hair_base_14_winternight.png",
+      "name": "hair_base_14_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_14_winterstar.png",
+      "name": "hair_base_14_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_14_yellow.png",
+      "name": "hair_base_14_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_14_zombie.png",
+      "name": "hair_base_14_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_15_TRUred.png",
+      "name": "hair_base_15_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_15_aurora.png",
+      "name": "hair_base_15_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_15_black.png",
+      "name": "hair_base_15_black"
+    },
+    {
+      "file": "customize/hair/hair_base_15_blond.png",
+      "name": "hair_base_15_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_15_blue.png",
+      "name": "hair_base_15_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_15_brown.png",
+      "name": "hair_base_15_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_15_candycane.png",
+      "name": "hair_base_15_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_15_candycorn.png",
+      "name": "hair_base_15_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_15_festive.png",
+      "name": "hair_base_15_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_15_frost.png",
+      "name": "hair_base_15_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_15_ghostwhite.png",
+      "name": "hair_base_15_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_15_green.png",
+      "name": "hair_base_15_green"
+    },
+    {
+      "file": "customize/hair/hair_base_15_halloween.png",
+      "name": "hair_base_15_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_15_holly.png",
+      "name": "hair_base_15_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_15_hollygreen.png",
+      "name": "hair_base_15_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_15_lava.png",
+      "name": "hair_base_15_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_15_midnight.png",
+      "name": "hair_base_15_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_15_orchid.png",
+      "name": "hair_base_15_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pblue.png",
+      "name": "hair_base_15_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pblue2.png",
+      "name": "hair_base_15_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_peppermint.png",
+      "name": "hair_base_15_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pgreen.png",
+      "name": "hair_base_15_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pgreen2.png",
+      "name": "hair_base_15_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_porange.png",
+      "name": "hair_base_15_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_15_porange2.png",
+      "name": "hair_base_15_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_ppink.png",
+      "name": "hair_base_15_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_15_ppink2.png",
+      "name": "hair_base_15_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_ppurple.png",
+      "name": "hair_base_15_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_15_ppurple2.png",
+      "name": "hair_base_15_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pumpkin.png",
+      "name": "hair_base_15_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_15_purple.png",
+      "name": "hair_base_15_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pyellow.png",
+      "name": "hair_base_15_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_15_pyellow2.png",
+      "name": "hair_base_15_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_15_rainbow.png",
+      "name": "hair_base_15_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_15_red.png",
+      "name": "hair_base_15_red"
+    },
+    {
+      "file": "customize/hair/hair_base_15_sandnsea.png",
+      "name": "hair_base_15_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_15_seasprite.png",
+      "name": "hair_base_15_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_15_snowy.png",
+      "name": "hair_base_15_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_15_sunlitwaves.png",
+      "name": "hair_base_15_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_15_sunset.png",
+      "name": "hair_base_15_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_15_white.png",
+      "name": "hair_base_15_white"
+    },
+    {
+      "file": "customize/hair/hair_base_15_winternight.png",
+      "name": "hair_base_15_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_15_winterstar.png",
+      "name": "hair_base_15_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_15_yellow.png",
+      "name": "hair_base_15_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_15_zombie.png",
+      "name": "hair_base_15_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_16_TRUred.png",
+      "name": "hair_base_16_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_16_aurora.png",
+      "name": "hair_base_16_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_16_black.png",
+      "name": "hair_base_16_black"
+    },
+    {
+      "file": "customize/hair/hair_base_16_blond.png",
+      "name": "hair_base_16_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_16_blue.png",
+      "name": "hair_base_16_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_16_brown.png",
+      "name": "hair_base_16_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_16_candycane.png",
+      "name": "hair_base_16_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_16_candycorn.png",
+      "name": "hair_base_16_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_16_festive.png",
+      "name": "hair_base_16_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_16_frost.png",
+      "name": "hair_base_16_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_16_ghostwhite.png",
+      "name": "hair_base_16_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_16_green.png",
+      "name": "hair_base_16_green"
+    },
+    {
+      "file": "customize/hair/hair_base_16_halloween.png",
+      "name": "hair_base_16_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_16_holly.png",
+      "name": "hair_base_16_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_16_hollygreen.png",
+      "name": "hair_base_16_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_16_lava.png",
+      "name": "hair_base_16_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_16_midnight.png",
+      "name": "hair_base_16_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_16_orchid.png",
+      "name": "hair_base_16_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pblue.png",
+      "name": "hair_base_16_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pblue2.png",
+      "name": "hair_base_16_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_peppermint.png",
+      "name": "hair_base_16_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pgreen.png",
+      "name": "hair_base_16_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pgreen2.png",
+      "name": "hair_base_16_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_porange.png",
+      "name": "hair_base_16_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_16_porange2.png",
+      "name": "hair_base_16_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_ppink.png",
+      "name": "hair_base_16_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_16_ppink2.png",
+      "name": "hair_base_16_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_ppurple.png",
+      "name": "hair_base_16_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_16_ppurple2.png",
+      "name": "hair_base_16_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pumpkin.png",
+      "name": "hair_base_16_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_16_purple.png",
+      "name": "hair_base_16_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pyellow.png",
+      "name": "hair_base_16_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_16_pyellow2.png",
+      "name": "hair_base_16_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_16_rainbow.png",
+      "name": "hair_base_16_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_16_red.png",
+      "name": "hair_base_16_red"
+    },
+    {
+      "file": "customize/hair/hair_base_16_sandnsea.png",
+      "name": "hair_base_16_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_16_seasprite.png",
+      "name": "hair_base_16_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_16_snowy.png",
+      "name": "hair_base_16_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_16_sunlitwaves.png",
+      "name": "hair_base_16_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_16_sunset.png",
+      "name": "hair_base_16_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_16_white.png",
+      "name": "hair_base_16_white"
+    },
+    {
+      "file": "customize/hair/hair_base_16_winternight.png",
+      "name": "hair_base_16_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_16_winterstar.png",
+      "name": "hair_base_16_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_16_yellow.png",
+      "name": "hair_base_16_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_16_zombie.png",
+      "name": "hair_base_16_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_17_TRUred.png",
+      "name": "hair_base_17_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_17_aurora.png",
+      "name": "hair_base_17_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_17_black.png",
+      "name": "hair_base_17_black"
+    },
+    {
+      "file": "customize/hair/hair_base_17_blond.png",
+      "name": "hair_base_17_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_17_blue.png",
+      "name": "hair_base_17_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_17_brown.png",
+      "name": "hair_base_17_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_17_candycane.png",
+      "name": "hair_base_17_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_17_candycorn.png",
+      "name": "hair_base_17_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_17_festive.png",
+      "name": "hair_base_17_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_17_frost.png",
+      "name": "hair_base_17_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_17_ghostwhite.png",
+      "name": "hair_base_17_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_17_green.png",
+      "name": "hair_base_17_green"
+    },
+    {
+      "file": "customize/hair/hair_base_17_halloween.png",
+      "name": "hair_base_17_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_17_holly.png",
+      "name": "hair_base_17_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_17_hollygreen.png",
+      "name": "hair_base_17_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_17_lava.png",
+      "name": "hair_base_17_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_17_midnight.png",
+      "name": "hair_base_17_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_17_orchid.png",
+      "name": "hair_base_17_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pblue.png",
+      "name": "hair_base_17_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pblue2.png",
+      "name": "hair_base_17_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_peppermint.png",
+      "name": "hair_base_17_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pgreen.png",
+      "name": "hair_base_17_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pgreen2.png",
+      "name": "hair_base_17_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_porange.png",
+      "name": "hair_base_17_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_17_porange2.png",
+      "name": "hair_base_17_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_ppink.png",
+      "name": "hair_base_17_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_17_ppink2.png",
+      "name": "hair_base_17_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_ppurple.png",
+      "name": "hair_base_17_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_17_ppurple2.png",
+      "name": "hair_base_17_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pumpkin.png",
+      "name": "hair_base_17_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_17_purple.png",
+      "name": "hair_base_17_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pyellow.png",
+      "name": "hair_base_17_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_17_pyellow2.png",
+      "name": "hair_base_17_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_17_rainbow.png",
+      "name": "hair_base_17_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_17_red.png",
+      "name": "hair_base_17_red"
+    },
+    {
+      "file": "customize/hair/hair_base_17_sandnsea.png",
+      "name": "hair_base_17_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_17_seasprite.png",
+      "name": "hair_base_17_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_17_snowy.png",
+      "name": "hair_base_17_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_17_sunlitwaves.png",
+      "name": "hair_base_17_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_17_sunset.png",
+      "name": "hair_base_17_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_17_white.png",
+      "name": "hair_base_17_white"
+    },
+    {
+      "file": "customize/hair/hair_base_17_winternight.png",
+      "name": "hair_base_17_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_17_winterstar.png",
+      "name": "hair_base_17_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_17_yellow.png",
+      "name": "hair_base_17_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_17_zombie.png",
+      "name": "hair_base_17_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_18_TRUred.png",
+      "name": "hair_base_18_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_18_aurora.png",
+      "name": "hair_base_18_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_18_black.png",
+      "name": "hair_base_18_black"
+    },
+    {
+      "file": "customize/hair/hair_base_18_blond.png",
+      "name": "hair_base_18_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_18_blue.png",
+      "name": "hair_base_18_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_18_brown.png",
+      "name": "hair_base_18_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_18_candycane.png",
+      "name": "hair_base_18_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_18_candycorn.png",
+      "name": "hair_base_18_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_18_festive.png",
+      "name": "hair_base_18_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_18_frost.png",
+      "name": "hair_base_18_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_18_ghostwhite.png",
+      "name": "hair_base_18_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_18_green.png",
+      "name": "hair_base_18_green"
+    },
+    {
+      "file": "customize/hair/hair_base_18_halloween.png",
+      "name": "hair_base_18_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_18_holly.png",
+      "name": "hair_base_18_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_18_hollygreen.png",
+      "name": "hair_base_18_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_18_lava.png",
+      "name": "hair_base_18_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_18_midnight.png",
+      "name": "hair_base_18_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_18_orchid.png",
+      "name": "hair_base_18_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pblue.png",
+      "name": "hair_base_18_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pblue2.png",
+      "name": "hair_base_18_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_peppermint.png",
+      "name": "hair_base_18_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pgreen.png",
+      "name": "hair_base_18_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pgreen2.png",
+      "name": "hair_base_18_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_porange.png",
+      "name": "hair_base_18_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_18_porange2.png",
+      "name": "hair_base_18_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_ppink.png",
+      "name": "hair_base_18_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_18_ppink2.png",
+      "name": "hair_base_18_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_ppurple.png",
+      "name": "hair_base_18_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_18_ppurple2.png",
+      "name": "hair_base_18_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pumpkin.png",
+      "name": "hair_base_18_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_18_purple.png",
+      "name": "hair_base_18_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pyellow.png",
+      "name": "hair_base_18_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_18_pyellow2.png",
+      "name": "hair_base_18_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_18_rainbow.png",
+      "name": "hair_base_18_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_18_red.png",
+      "name": "hair_base_18_red"
+    },
+    {
+      "file": "customize/hair/hair_base_18_sandnsea.png",
+      "name": "hair_base_18_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_18_seasprite.png",
+      "name": "hair_base_18_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_18_snowy.png",
+      "name": "hair_base_18_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_18_sunlitwaves.png",
+      "name": "hair_base_18_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_18_sunset.png",
+      "name": "hair_base_18_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_18_white.png",
+      "name": "hair_base_18_white"
+    },
+    {
+      "file": "customize/hair/hair_base_18_winternight.png",
+      "name": "hair_base_18_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_18_winterstar.png",
+      "name": "hair_base_18_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_18_yellow.png",
+      "name": "hair_base_18_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_18_zombie.png",
+      "name": "hair_base_18_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_19_TRUred.png",
+      "name": "hair_base_19_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_19_aurora.png",
+      "name": "hair_base_19_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_19_black.png",
+      "name": "hair_base_19_black"
+    },
+    {
+      "file": "customize/hair/hair_base_19_blond.png",
+      "name": "hair_base_19_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_19_blue.png",
+      "name": "hair_base_19_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_19_brown.png",
+      "name": "hair_base_19_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_19_candycane.png",
+      "name": "hair_base_19_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_19_candycorn.png",
+      "name": "hair_base_19_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_19_festive.png",
+      "name": "hair_base_19_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_19_frost.png",
+      "name": "hair_base_19_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_19_ghostwhite.png",
+      "name": "hair_base_19_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_19_green.png",
+      "name": "hair_base_19_green"
+    },
+    {
+      "file": "customize/hair/hair_base_19_halloween.png",
+      "name": "hair_base_19_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_19_holly.png",
+      "name": "hair_base_19_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_19_hollygreen.png",
+      "name": "hair_base_19_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_19_lava.png",
+      "name": "hair_base_19_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_19_midnight.png",
+      "name": "hair_base_19_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_19_orchid.png",
+      "name": "hair_base_19_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pblue.png",
+      "name": "hair_base_19_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pblue2.png",
+      "name": "hair_base_19_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_peppermint.png",
+      "name": "hair_base_19_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pgreen.png",
+      "name": "hair_base_19_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pgreen2.png",
+      "name": "hair_base_19_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_porange.png",
+      "name": "hair_base_19_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_19_porange2.png",
+      "name": "hair_base_19_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_ppink.png",
+      "name": "hair_base_19_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_19_ppink2.png",
+      "name": "hair_base_19_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_ppurple.png",
+      "name": "hair_base_19_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_19_ppurple2.png",
+      "name": "hair_base_19_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pumpkin.png",
+      "name": "hair_base_19_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_19_purple.png",
+      "name": "hair_base_19_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pyellow.png",
+      "name": "hair_base_19_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_19_pyellow2.png",
+      "name": "hair_base_19_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_19_rainbow.png",
+      "name": "hair_base_19_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_19_red.png",
+      "name": "hair_base_19_red"
+    },
+    {
+      "file": "customize/hair/hair_base_19_sandnsea.png",
+      "name": "hair_base_19_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_19_seasprite.png",
+      "name": "hair_base_19_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_19_snowy.png",
+      "name": "hair_base_19_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_19_sunlitwaves.png",
+      "name": "hair_base_19_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_19_sunset.png",
+      "name": "hair_base_19_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_19_white.png",
+      "name": "hair_base_19_white"
+    },
+    {
+      "file": "customize/hair/hair_base_19_winternight.png",
+      "name": "hair_base_19_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_19_winterstar.png",
+      "name": "hair_base_19_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_19_yellow.png",
+      "name": "hair_base_19_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_19_zombie.png",
+      "name": "hair_base_19_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_1_TRUred.png",
+      "name": "hair_base_1_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_1_aurora.png",
+      "name": "hair_base_1_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_1_black.png",
+      "name": "hair_base_1_black"
+    },
+    {
+      "file": "customize/hair/hair_base_1_blond.png",
+      "name": "hair_base_1_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_1_blue.png",
+      "name": "hair_base_1_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_1_brown.png",
+      "name": "hair_base_1_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_1_candycane.png",
+      "name": "hair_base_1_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_1_candycorn.png",
+      "name": "hair_base_1_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_1_festive.png",
+      "name": "hair_base_1_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_1_frost.png",
+      "name": "hair_base_1_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_1_ghostwhite.png",
+      "name": "hair_base_1_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_1_green.png",
+      "name": "hair_base_1_green"
+    },
+    {
+      "file": "customize/hair/hair_base_1_halloween.png",
+      "name": "hair_base_1_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_1_holly.png",
+      "name": "hair_base_1_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_1_hollygreen.png",
+      "name": "hair_base_1_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_1_lava.png",
+      "name": "hair_base_1_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_1_midnight.png",
+      "name": "hair_base_1_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_1_orchid.png",
+      "name": "hair_base_1_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pblue.png",
+      "name": "hair_base_1_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pblue2.png",
+      "name": "hair_base_1_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_peppermint.png",
+      "name": "hair_base_1_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pgreen.png",
+      "name": "hair_base_1_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pgreen2.png",
+      "name": "hair_base_1_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_porange.png",
+      "name": "hair_base_1_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_1_porange2.png",
+      "name": "hair_base_1_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_ppink.png",
+      "name": "hair_base_1_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_1_ppink2.png",
+      "name": "hair_base_1_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_ppurple.png",
+      "name": "hair_base_1_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_1_ppurple2.png",
+      "name": "hair_base_1_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pumpkin.png",
+      "name": "hair_base_1_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_1_purple.png",
+      "name": "hair_base_1_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pyellow.png",
+      "name": "hair_base_1_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_1_pyellow2.png",
+      "name": "hair_base_1_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_1_rainbow.png",
+      "name": "hair_base_1_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_1_red.png",
+      "name": "hair_base_1_red"
+    },
+    {
+      "file": "customize/hair/hair_base_1_sandnsea.png",
+      "name": "hair_base_1_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_1_seasprite.png",
+      "name": "hair_base_1_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_1_snowy.png",
+      "name": "hair_base_1_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_1_sunlitwaves.png",
+      "name": "hair_base_1_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_1_sunset.png",
+      "name": "hair_base_1_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_1_white.png",
+      "name": "hair_base_1_white"
+    },
+    {
+      "file": "customize/hair/hair_base_1_winternight.png",
+      "name": "hair_base_1_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_1_winterstar.png",
+      "name": "hair_base_1_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_1_yellow.png",
+      "name": "hair_base_1_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_1_zombie.png",
+      "name": "hair_base_1_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_20_TRUred.png",
+      "name": "hair_base_20_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_20_aurora.png",
+      "name": "hair_base_20_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_20_black.png",
+      "name": "hair_base_20_black"
+    },
+    {
+      "file": "customize/hair/hair_base_20_blond.png",
+      "name": "hair_base_20_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_20_blue.png",
+      "name": "hair_base_20_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_20_brown.png",
+      "name": "hair_base_20_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_20_candycane.png",
+      "name": "hair_base_20_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_20_candycorn.png",
+      "name": "hair_base_20_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_20_festive.png",
+      "name": "hair_base_20_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_20_frost.png",
+      "name": "hair_base_20_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_20_ghostwhite.png",
+      "name": "hair_base_20_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_20_green.png",
+      "name": "hair_base_20_green"
+    },
+    {
+      "file": "customize/hair/hair_base_20_halloween.png",
+      "name": "hair_base_20_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_20_holly.png",
+      "name": "hair_base_20_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_20_hollygreen.png",
+      "name": "hair_base_20_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_20_lava.png",
+      "name": "hair_base_20_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_20_midnight.png",
+      "name": "hair_base_20_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_20_orchid.png",
+      "name": "hair_base_20_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pblue.png",
+      "name": "hair_base_20_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pblue2.png",
+      "name": "hair_base_20_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_peppermint.png",
+      "name": "hair_base_20_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pgreen.png",
+      "name": "hair_base_20_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pgreen2.png",
+      "name": "hair_base_20_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_porange.png",
+      "name": "hair_base_20_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_20_porange2.png",
+      "name": "hair_base_20_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_ppink.png",
+      "name": "hair_base_20_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_20_ppink2.png",
+      "name": "hair_base_20_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_ppurple.png",
+      "name": "hair_base_20_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_20_ppurple2.png",
+      "name": "hair_base_20_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pumpkin.png",
+      "name": "hair_base_20_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_20_purple.png",
+      "name": "hair_base_20_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pyellow.png",
+      "name": "hair_base_20_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_20_pyellow2.png",
+      "name": "hair_base_20_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_20_rainbow.png",
+      "name": "hair_base_20_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_20_red.png",
+      "name": "hair_base_20_red"
+    },
+    {
+      "file": "customize/hair/hair_base_20_sandnsea.png",
+      "name": "hair_base_20_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_20_seasprite.png",
+      "name": "hair_base_20_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_20_snowy.png",
+      "name": "hair_base_20_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_20_sunlitwaves.png",
+      "name": "hair_base_20_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_20_sunset.png",
+      "name": "hair_base_20_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_20_white.png",
+      "name": "hair_base_20_white"
+    },
+    {
+      "file": "customize/hair/hair_base_20_winternight.png",
+      "name": "hair_base_20_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_20_winterstar.png",
+      "name": "hair_base_20_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_20_yellow.png",
+      "name": "hair_base_20_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_20_zombie.png",
+      "name": "hair_base_20_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_2_TRUred.png",
+      "name": "hair_base_2_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_2_aurora.png",
+      "name": "hair_base_2_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_2_black.png",
+      "name": "hair_base_2_black"
+    },
+    {
+      "file": "customize/hair/hair_base_2_blond.png",
+      "name": "hair_base_2_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_2_blue.png",
+      "name": "hair_base_2_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_2_brown.png",
+      "name": "hair_base_2_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_2_candycane.png",
+      "name": "hair_base_2_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_2_candycorn.png",
+      "name": "hair_base_2_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_2_festive.png",
+      "name": "hair_base_2_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_2_frost.png",
+      "name": "hair_base_2_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_2_ghostwhite.png",
+      "name": "hair_base_2_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_2_green.png",
+      "name": "hair_base_2_green"
+    },
+    {
+      "file": "customize/hair/hair_base_2_halloween.png",
+      "name": "hair_base_2_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_2_holly.png",
+      "name": "hair_base_2_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_2_hollygreen.png",
+      "name": "hair_base_2_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_2_lava.png",
+      "name": "hair_base_2_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_2_midnight.png",
+      "name": "hair_base_2_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_2_orchid.png",
+      "name": "hair_base_2_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pblue.png",
+      "name": "hair_base_2_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pblue2.png",
+      "name": "hair_base_2_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_peppermint.png",
+      "name": "hair_base_2_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pgreen.png",
+      "name": "hair_base_2_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pgreen2.png",
+      "name": "hair_base_2_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_porange.png",
+      "name": "hair_base_2_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_2_porange2.png",
+      "name": "hair_base_2_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_ppink.png",
+      "name": "hair_base_2_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_2_ppink2.png",
+      "name": "hair_base_2_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_ppurple.png",
+      "name": "hair_base_2_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_2_ppurple2.png",
+      "name": "hair_base_2_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pumpkin.png",
+      "name": "hair_base_2_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_2_purple.png",
+      "name": "hair_base_2_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pyellow.png",
+      "name": "hair_base_2_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_2_pyellow2.png",
+      "name": "hair_base_2_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_2_rainbow.png",
+      "name": "hair_base_2_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_2_red.png",
+      "name": "hair_base_2_red"
+    },
+    {
+      "file": "customize/hair/hair_base_2_sandnsea.png",
+      "name": "hair_base_2_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_2_seasprite.png",
+      "name": "hair_base_2_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_2_snowy.png",
+      "name": "hair_base_2_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_2_sunlitwaves.png",
+      "name": "hair_base_2_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_2_sunset.png",
+      "name": "hair_base_2_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_2_white.png",
+      "name": "hair_base_2_white"
+    },
+    {
+      "file": "customize/hair/hair_base_2_winternight.png",
+      "name": "hair_base_2_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_2_winterstar.png",
+      "name": "hair_base_2_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_2_yellow.png",
+      "name": "hair_base_2_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_2_zombie.png",
+      "name": "hair_base_2_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_3_TRUred.png",
+      "name": "hair_base_3_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_3_aurora.png",
+      "name": "hair_base_3_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_3_black.png",
+      "name": "hair_base_3_black"
+    },
+    {
+      "file": "customize/hair/hair_base_3_blond.png",
+      "name": "hair_base_3_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_3_blue.png",
+      "name": "hair_base_3_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_3_brown.png",
+      "name": "hair_base_3_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_3_candycane.png",
+      "name": "hair_base_3_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_3_candycorn.png",
+      "name": "hair_base_3_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_3_festive.png",
+      "name": "hair_base_3_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_3_frost.png",
+      "name": "hair_base_3_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_3_ghostwhite.png",
+      "name": "hair_base_3_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_3_green.png",
+      "name": "hair_base_3_green"
+    },
+    {
+      "file": "customize/hair/hair_base_3_halloween.png",
+      "name": "hair_base_3_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_3_holly.png",
+      "name": "hair_base_3_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_3_hollygreen.png",
+      "name": "hair_base_3_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_3_lava.png",
+      "name": "hair_base_3_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_3_midnight.png",
+      "name": "hair_base_3_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_3_orchid.png",
+      "name": "hair_base_3_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pblue.png",
+      "name": "hair_base_3_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pblue2.png",
+      "name": "hair_base_3_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_peppermint.png",
+      "name": "hair_base_3_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pgreen.png",
+      "name": "hair_base_3_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pgreen2.png",
+      "name": "hair_base_3_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_porange.png",
+      "name": "hair_base_3_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_3_porange2.png",
+      "name": "hair_base_3_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_ppink.png",
+      "name": "hair_base_3_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_3_ppink2.png",
+      "name": "hair_base_3_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_ppurple.png",
+      "name": "hair_base_3_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_3_ppurple2.png",
+      "name": "hair_base_3_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pumpkin.png",
+      "name": "hair_base_3_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_3_purple.png",
+      "name": "hair_base_3_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pyellow.png",
+      "name": "hair_base_3_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_3_pyellow2.png",
+      "name": "hair_base_3_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_3_rainbow.png",
+      "name": "hair_base_3_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_3_red.png",
+      "name": "hair_base_3_red"
+    },
+    {
+      "file": "customize/hair/hair_base_3_sandnsea.png",
+      "name": "hair_base_3_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_3_seasprite.png",
+      "name": "hair_base_3_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_3_snowy.png",
+      "name": "hair_base_3_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_3_sunlitwaves.png",
+      "name": "hair_base_3_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_3_sunset.png",
+      "name": "hair_base_3_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_3_white.png",
+      "name": "hair_base_3_white"
+    },
+    {
+      "file": "customize/hair/hair_base_3_winternight.png",
+      "name": "hair_base_3_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_3_winterstar.png",
+      "name": "hair_base_3_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_3_yellow.png",
+      "name": "hair_base_3_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_3_zombie.png",
+      "name": "hair_base_3_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_4_TRUred.png",
+      "name": "hair_base_4_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_4_aurora.png",
+      "name": "hair_base_4_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_4_black.png",
+      "name": "hair_base_4_black"
+    },
+    {
+      "file": "customize/hair/hair_base_4_blond.png",
+      "name": "hair_base_4_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_4_blue.png",
+      "name": "hair_base_4_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_4_brown.png",
+      "name": "hair_base_4_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_4_candycane.png",
+      "name": "hair_base_4_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_4_candycorn.png",
+      "name": "hair_base_4_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_4_festive.png",
+      "name": "hair_base_4_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_4_frost.png",
+      "name": "hair_base_4_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_4_ghostwhite.png",
+      "name": "hair_base_4_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_4_green.png",
+      "name": "hair_base_4_green"
+    },
+    {
+      "file": "customize/hair/hair_base_4_halloween.png",
+      "name": "hair_base_4_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_4_holly.png",
+      "name": "hair_base_4_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_4_hollygreen.png",
+      "name": "hair_base_4_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_4_lava.png",
+      "name": "hair_base_4_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_4_midnight.png",
+      "name": "hair_base_4_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_4_orchid.png",
+      "name": "hair_base_4_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pblue.png",
+      "name": "hair_base_4_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pblue2.png",
+      "name": "hair_base_4_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_peppermint.png",
+      "name": "hair_base_4_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pgreen.png",
+      "name": "hair_base_4_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pgreen2.png",
+      "name": "hair_base_4_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_porange.png",
+      "name": "hair_base_4_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_4_porange2.png",
+      "name": "hair_base_4_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_ppink.png",
+      "name": "hair_base_4_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_4_ppink2.png",
+      "name": "hair_base_4_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_ppurple.png",
+      "name": "hair_base_4_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_4_ppurple2.png",
+      "name": "hair_base_4_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pumpkin.png",
+      "name": "hair_base_4_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_4_purple.png",
+      "name": "hair_base_4_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pyellow.png",
+      "name": "hair_base_4_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_4_pyellow2.png",
+      "name": "hair_base_4_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_4_rainbow.png",
+      "name": "hair_base_4_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_4_red.png",
+      "name": "hair_base_4_red"
+    },
+    {
+      "file": "customize/hair/hair_base_4_sandnsea.png",
+      "name": "hair_base_4_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_4_seasprite.png",
+      "name": "hair_base_4_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_4_snowy.png",
+      "name": "hair_base_4_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_4_sunlitwaves.png",
+      "name": "hair_base_4_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_4_sunset.png",
+      "name": "hair_base_4_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_4_white.png",
+      "name": "hair_base_4_white"
+    },
+    {
+      "file": "customize/hair/hair_base_4_winternight.png",
+      "name": "hair_base_4_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_4_winterstar.png",
+      "name": "hair_base_4_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_4_yellow.png",
+      "name": "hair_base_4_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_4_zombie.png",
+      "name": "hair_base_4_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_5_TRUred.png",
+      "name": "hair_base_5_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_5_aurora.png",
+      "name": "hair_base_5_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_5_black.png",
+      "name": "hair_base_5_black"
+    },
+    {
+      "file": "customize/hair/hair_base_5_blond.png",
+      "name": "hair_base_5_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_5_blue.png",
+      "name": "hair_base_5_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_5_brown.png",
+      "name": "hair_base_5_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_5_candycane.png",
+      "name": "hair_base_5_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_5_candycorn.png",
+      "name": "hair_base_5_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_5_festive.png",
+      "name": "hair_base_5_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_5_frost.png",
+      "name": "hair_base_5_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_5_ghostwhite.png",
+      "name": "hair_base_5_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_5_green.png",
+      "name": "hair_base_5_green"
+    },
+    {
+      "file": "customize/hair/hair_base_5_halloween.png",
+      "name": "hair_base_5_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_5_holly.png",
+      "name": "hair_base_5_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_5_hollygreen.png",
+      "name": "hair_base_5_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_5_lava.png",
+      "name": "hair_base_5_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_5_midnight.png",
+      "name": "hair_base_5_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_5_orchid.png",
+      "name": "hair_base_5_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pblue.png",
+      "name": "hair_base_5_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pblue2.png",
+      "name": "hair_base_5_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_peppermint.png",
+      "name": "hair_base_5_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pgreen.png",
+      "name": "hair_base_5_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pgreen2.png",
+      "name": "hair_base_5_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_porange.png",
+      "name": "hair_base_5_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_5_porange2.png",
+      "name": "hair_base_5_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_ppink.png",
+      "name": "hair_base_5_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_5_ppink2.png",
+      "name": "hair_base_5_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_ppurple.png",
+      "name": "hair_base_5_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_5_ppurple2.png",
+      "name": "hair_base_5_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pumpkin.png",
+      "name": "hair_base_5_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_5_purple.png",
+      "name": "hair_base_5_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pyellow.png",
+      "name": "hair_base_5_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_5_pyellow2.png",
+      "name": "hair_base_5_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_5_rainbow.png",
+      "name": "hair_base_5_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_5_red.png",
+      "name": "hair_base_5_red"
+    },
+    {
+      "file": "customize/hair/hair_base_5_sandnsea.png",
+      "name": "hair_base_5_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_5_seasprite.png",
+      "name": "hair_base_5_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_5_snowy.png",
+      "name": "hair_base_5_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_5_sunlitwaves.png",
+      "name": "hair_base_5_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_5_sunset.png",
+      "name": "hair_base_5_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_5_white.png",
+      "name": "hair_base_5_white"
+    },
+    {
+      "file": "customize/hair/hair_base_5_winternight.png",
+      "name": "hair_base_5_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_5_winterstar.png",
+      "name": "hair_base_5_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_5_yellow.png",
+      "name": "hair_base_5_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_5_zombie.png",
+      "name": "hair_base_5_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_6_TRUred.png",
+      "name": "hair_base_6_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_6_aurora.png",
+      "name": "hair_base_6_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_6_black.png",
+      "name": "hair_base_6_black"
+    },
+    {
+      "file": "customize/hair/hair_base_6_blond.png",
+      "name": "hair_base_6_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_6_blue.png",
+      "name": "hair_base_6_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_6_brown.png",
+      "name": "hair_base_6_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_6_candycane.png",
+      "name": "hair_base_6_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_6_candycorn.png",
+      "name": "hair_base_6_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_6_festive.png",
+      "name": "hair_base_6_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_6_frost.png",
+      "name": "hair_base_6_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_6_ghostwhite.png",
+      "name": "hair_base_6_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_6_green.png",
+      "name": "hair_base_6_green"
+    },
+    {
+      "file": "customize/hair/hair_base_6_halloween.png",
+      "name": "hair_base_6_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_6_holly.png",
+      "name": "hair_base_6_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_6_hollygreen.png",
+      "name": "hair_base_6_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_6_lava.png",
+      "name": "hair_base_6_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_6_midnight.png",
+      "name": "hair_base_6_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_6_orchid.png",
+      "name": "hair_base_6_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pblue.png",
+      "name": "hair_base_6_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pblue2.png",
+      "name": "hair_base_6_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_peppermint.png",
+      "name": "hair_base_6_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pgreen.png",
+      "name": "hair_base_6_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pgreen2.png",
+      "name": "hair_base_6_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_porange.png",
+      "name": "hair_base_6_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_6_porange2.png",
+      "name": "hair_base_6_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_ppink.png",
+      "name": "hair_base_6_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_6_ppink2.png",
+      "name": "hair_base_6_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_ppurple.png",
+      "name": "hair_base_6_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_6_ppurple2.png",
+      "name": "hair_base_6_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pumpkin.png",
+      "name": "hair_base_6_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_6_purple.png",
+      "name": "hair_base_6_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pyellow.png",
+      "name": "hair_base_6_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_6_pyellow2.png",
+      "name": "hair_base_6_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_6_rainbow.png",
+      "name": "hair_base_6_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_6_red.png",
+      "name": "hair_base_6_red"
+    },
+    {
+      "file": "customize/hair/hair_base_6_sandnsea.png",
+      "name": "hair_base_6_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_6_seasprite.png",
+      "name": "hair_base_6_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_6_snowy.png",
+      "name": "hair_base_6_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_6_sunlitwaves.png",
+      "name": "hair_base_6_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_6_sunset.png",
+      "name": "hair_base_6_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_6_white.png",
+      "name": "hair_base_6_white"
+    },
+    {
+      "file": "customize/hair/hair_base_6_winternight.png",
+      "name": "hair_base_6_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_6_winterstar.png",
+      "name": "hair_base_6_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_6_yellow.png",
+      "name": "hair_base_6_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_6_zombie.png",
+      "name": "hair_base_6_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_7_TRUred.png",
+      "name": "hair_base_7_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_7_aurora.png",
+      "name": "hair_base_7_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_7_black.png",
+      "name": "hair_base_7_black"
+    },
+    {
+      "file": "customize/hair/hair_base_7_blond.png",
+      "name": "hair_base_7_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_7_blue.png",
+      "name": "hair_base_7_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_7_brown.png",
+      "name": "hair_base_7_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_7_candycane.png",
+      "name": "hair_base_7_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_7_candycorn.png",
+      "name": "hair_base_7_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_7_festive.png",
+      "name": "hair_base_7_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_7_frost.png",
+      "name": "hair_base_7_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_7_ghostwhite.png",
+      "name": "hair_base_7_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_7_green.png",
+      "name": "hair_base_7_green"
+    },
+    {
+      "file": "customize/hair/hair_base_7_halloween.png",
+      "name": "hair_base_7_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_7_holly.png",
+      "name": "hair_base_7_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_7_hollygreen.png",
+      "name": "hair_base_7_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_7_lava.png",
+      "name": "hair_base_7_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_7_midnight.png",
+      "name": "hair_base_7_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_7_orchid.png",
+      "name": "hair_base_7_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pblue.png",
+      "name": "hair_base_7_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pblue2.png",
+      "name": "hair_base_7_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_peppermint.png",
+      "name": "hair_base_7_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pgreen.png",
+      "name": "hair_base_7_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pgreen2.png",
+      "name": "hair_base_7_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_porange.png",
+      "name": "hair_base_7_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_7_porange2.png",
+      "name": "hair_base_7_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_ppink.png",
+      "name": "hair_base_7_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_7_ppink2.png",
+      "name": "hair_base_7_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_ppurple.png",
+      "name": "hair_base_7_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_7_ppurple2.png",
+      "name": "hair_base_7_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pumpkin.png",
+      "name": "hair_base_7_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_7_purple.png",
+      "name": "hair_base_7_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pyellow.png",
+      "name": "hair_base_7_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_7_pyellow2.png",
+      "name": "hair_base_7_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_7_rainbow.png",
+      "name": "hair_base_7_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_7_red.png",
+      "name": "hair_base_7_red"
+    },
+    {
+      "file": "customize/hair/hair_base_7_sandnsea.png",
+      "name": "hair_base_7_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_7_seasprite.png",
+      "name": "hair_base_7_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_7_snowy.png",
+      "name": "hair_base_7_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_7_sunlitwaves.png",
+      "name": "hair_base_7_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_7_sunset.png",
+      "name": "hair_base_7_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_7_white.png",
+      "name": "hair_base_7_white"
+    },
+    {
+      "file": "customize/hair/hair_base_7_winternight.png",
+      "name": "hair_base_7_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_7_winterstar.png",
+      "name": "hair_base_7_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_7_yellow.png",
+      "name": "hair_base_7_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_7_zombie.png",
+      "name": "hair_base_7_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_8_TRUred.png",
+      "name": "hair_base_8_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_8_aurora.png",
+      "name": "hair_base_8_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_8_black.png",
+      "name": "hair_base_8_black"
+    },
+    {
+      "file": "customize/hair/hair_base_8_blond.png",
+      "name": "hair_base_8_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_8_blue.png",
+      "name": "hair_base_8_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_8_brown.png",
+      "name": "hair_base_8_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_8_candycane.png",
+      "name": "hair_base_8_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_8_candycorn.png",
+      "name": "hair_base_8_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_8_festive.png",
+      "name": "hair_base_8_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_8_frost.png",
+      "name": "hair_base_8_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_8_ghostwhite.png",
+      "name": "hair_base_8_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_8_green.png",
+      "name": "hair_base_8_green"
+    },
+    {
+      "file": "customize/hair/hair_base_8_halloween.png",
+      "name": "hair_base_8_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_8_holly.png",
+      "name": "hair_base_8_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_8_hollygreen.png",
+      "name": "hair_base_8_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_8_lava.png",
+      "name": "hair_base_8_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_8_midnight.png",
+      "name": "hair_base_8_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_8_orchid.png",
+      "name": "hair_base_8_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pblue.png",
+      "name": "hair_base_8_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pblue2.png",
+      "name": "hair_base_8_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_peppermint.png",
+      "name": "hair_base_8_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pgreen.png",
+      "name": "hair_base_8_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pgreen2.png",
+      "name": "hair_base_8_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_porange.png",
+      "name": "hair_base_8_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_8_porange2.png",
+      "name": "hair_base_8_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_ppink.png",
+      "name": "hair_base_8_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_8_ppink2.png",
+      "name": "hair_base_8_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_ppurple.png",
+      "name": "hair_base_8_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_8_ppurple2.png",
+      "name": "hair_base_8_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pumpkin.png",
+      "name": "hair_base_8_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_8_purple.png",
+      "name": "hair_base_8_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pyellow.png",
+      "name": "hair_base_8_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_8_pyellow2.png",
+      "name": "hair_base_8_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_8_rainbow.png",
+      "name": "hair_base_8_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_8_red.png",
+      "name": "hair_base_8_red"
+    },
+    {
+      "file": "customize/hair/hair_base_8_sandnsea.png",
+      "name": "hair_base_8_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_8_seasprite.png",
+      "name": "hair_base_8_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_8_snowy.png",
+      "name": "hair_base_8_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_8_sunlitwaves.png",
+      "name": "hair_base_8_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_8_sunset.png",
+      "name": "hair_base_8_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_8_white.png",
+      "name": "hair_base_8_white"
+    },
+    {
+      "file": "customize/hair/hair_base_8_winternight.png",
+      "name": "hair_base_8_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_8_winterstar.png",
+      "name": "hair_base_8_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_8_yellow.png",
+      "name": "hair_base_8_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_8_zombie.png",
+      "name": "hair_base_8_zombie"
+    },
+    {
+      "file": "customize/hair/hair_base_9_TRUred.png",
+      "name": "hair_base_9_TRUred"
+    },
+    {
+      "file": "customize/hair/hair_base_9_aurora.png",
+      "name": "hair_base_9_aurora"
+    },
+    {
+      "file": "customize/hair/hair_base_9_black.png",
+      "name": "hair_base_9_black"
+    },
+    {
+      "file": "customize/hair/hair_base_9_blond.png",
+      "name": "hair_base_9_blond"
+    },
+    {
+      "file": "customize/hair/hair_base_9_blue.png",
+      "name": "hair_base_9_blue"
+    },
+    {
+      "file": "customize/hair/hair_base_9_brown.png",
+      "name": "hair_base_9_brown"
+    },
+    {
+      "file": "customize/hair/hair_base_9_candycane.png",
+      "name": "hair_base_9_candycane"
+    },
+    {
+      "file": "customize/hair/hair_base_9_candycorn.png",
+      "name": "hair_base_9_candycorn"
+    },
+    {
+      "file": "customize/hair/hair_base_9_festive.png",
+      "name": "hair_base_9_festive"
+    },
+    {
+      "file": "customize/hair/hair_base_9_frost.png",
+      "name": "hair_base_9_frost"
+    },
+    {
+      "file": "customize/hair/hair_base_9_ghostwhite.png",
+      "name": "hair_base_9_ghostwhite"
+    },
+    {
+      "file": "customize/hair/hair_base_9_green.png",
+      "name": "hair_base_9_green"
+    },
+    {
+      "file": "customize/hair/hair_base_9_halloween.png",
+      "name": "hair_base_9_halloween"
+    },
+    {
+      "file": "customize/hair/hair_base_9_holly.png",
+      "name": "hair_base_9_holly"
+    },
+    {
+      "file": "customize/hair/hair_base_9_hollygreen.png",
+      "name": "hair_base_9_hollygreen"
+    },
+    {
+      "file": "customize/hair/hair_base_9_lava.png",
+      "name": "hair_base_9_lava"
+    },
+    {
+      "file": "customize/hair/hair_base_9_midnight.png",
+      "name": "hair_base_9_midnight"
+    },
+    {
+      "file": "customize/hair/hair_base_9_orchid.png",
+      "name": "hair_base_9_orchid"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pblue.png",
+      "name": "hair_base_9_pblue"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pblue2.png",
+      "name": "hair_base_9_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_peppermint.png",
+      "name": "hair_base_9_peppermint"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pgreen.png",
+      "name": "hair_base_9_pgreen"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pgreen2.png",
+      "name": "hair_base_9_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_porange.png",
+      "name": "hair_base_9_porange"
+    },
+    {
+      "file": "customize/hair/hair_base_9_porange2.png",
+      "name": "hair_base_9_porange2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_ppink.png",
+      "name": "hair_base_9_ppink"
+    },
+    {
+      "file": "customize/hair/hair_base_9_ppink2.png",
+      "name": "hair_base_9_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_ppurple.png",
+      "name": "hair_base_9_ppurple"
+    },
+    {
+      "file": "customize/hair/hair_base_9_ppurple2.png",
+      "name": "hair_base_9_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pumpkin.png",
+      "name": "hair_base_9_pumpkin"
+    },
+    {
+      "file": "customize/hair/hair_base_9_purple.png",
+      "name": "hair_base_9_purple"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pyellow.png",
+      "name": "hair_base_9_pyellow"
+    },
+    {
+      "file": "customize/hair/hair_base_9_pyellow2.png",
+      "name": "hair_base_9_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_base_9_rainbow.png",
+      "name": "hair_base_9_rainbow"
+    },
+    {
+      "file": "customize/hair/hair_base_9_red.png",
+      "name": "hair_base_9_red"
+    },
+    {
+      "file": "customize/hair/hair_base_9_sandnsea.png",
+      "name": "hair_base_9_sandnsea"
+    },
+    {
+      "file": "customize/hair/hair_base_9_seasprite.png",
+      "name": "hair_base_9_seasprite"
+    },
+    {
+      "file": "customize/hair/hair_base_9_snowy.png",
+      "name": "hair_base_9_snowy"
+    },
+    {
+      "file": "customize/hair/hair_base_9_sunlitwaves.png",
+      "name": "hair_base_9_sunlitwaves"
+    },
+    {
+      "file": "customize/hair/hair_base_9_sunset.png",
+      "name": "hair_base_9_sunset"
+    },
+    {
+      "file": "customize/hair/hair_base_9_white.png",
+      "name": "hair_base_9_white"
+    },
+    {
+      "file": "customize/hair/hair_base_9_winternight.png",
+      "name": "hair_base_9_winternight"
+    },
+    {
+      "file": "customize/hair/hair_base_9_winterstar.png",
+      "name": "hair_base_9_winterstar"
+    },
+    {
+      "file": "customize/hair/hair_base_9_yellow.png",
+      "name": "hair_base_9_yellow"
+    },
+    {
+      "file": "customize/hair/hair_base_9_zombie.png",
+      "name": "hair_base_9_zombie"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_pblue2.png",
+      "name": "hair_beard_1_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_pgreen2.png",
+      "name": "hair_beard_1_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_porange2.png",
+      "name": "hair_beard_1_porange2"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_ppink2.png",
+      "name": "hair_beard_1_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_ppurple2.png",
+      "name": "hair_beard_1_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_beard_1_pyellow2.png",
+      "name": "hair_beard_1_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_pblue2.png",
+      "name": "hair_beard_2_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_pgreen2.png",
+      "name": "hair_beard_2_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_porange2.png",
+      "name": "hair_beard_2_porange2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_ppink2.png",
+      "name": "hair_beard_2_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_ppurple2.png",
+      "name": "hair_beard_2_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_beard_2_pyellow2.png",
+      "name": "hair_beard_2_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_pblue2.png",
+      "name": "hair_beard_3_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_pgreen2.png",
+      "name": "hair_beard_3_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_porange2.png",
+      "name": "hair_beard_3_porange2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_ppink2.png",
+      "name": "hair_beard_3_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_ppurple2.png",
+      "name": "hair_beard_3_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_beard_3_pyellow2.png",
+      "name": "hair_beard_3_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_pblue2.png",
+      "name": "hair_mustache_1_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_pgreen2.png",
+      "name": "hair_mustache_1_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_porange2.png",
+      "name": "hair_mustache_1_porange2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_ppink2.png",
+      "name": "hair_mustache_1_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_ppurple2.png",
+      "name": "hair_mustache_1_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_1_pyellow2.png",
+      "name": "hair_mustache_1_pyellow2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_pblue2.png",
+      "name": "hair_mustache_2_pblue2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_pgreen2.png",
+      "name": "hair_mustache_2_pgreen2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_porange2.png",
+      "name": "hair_mustache_2_porange2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_ppink2.png",
+      "name": "hair_mustache_2_ppink2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_ppurple2.png",
+      "name": "hair_mustache_2_ppurple2"
+    },
+    {
+      "file": "customize/hair/hair_mustache_2_pyellow2.png",
+      "name": "hair_mustache_2_pyellow2"
+    }
+  ],
+  "flowers": [],
+  "shirts": [
+    {
+      "file": "customize/shirts/broad_shirt_black.png",
+      "name": "broad_shirt_black"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_blue.png",
+      "name": "broad_shirt_blue"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_convict.png",
+      "name": "broad_shirt_convict"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_cross.png",
+      "name": "broad_shirt_cross"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_fire.png",
+      "name": "broad_shirt_fire"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_green.png",
+      "name": "broad_shirt_green"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_horizon.png",
+      "name": "broad_shirt_horizon"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_ocean.png",
+      "name": "broad_shirt_ocean"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_pink.png",
+      "name": "broad_shirt_pink"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_purple.png",
+      "name": "broad_shirt_purple"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_rainbow.png",
+      "name": "broad_shirt_rainbow"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_redblue.png",
+      "name": "broad_shirt_redblue"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_thunder.png",
+      "name": "broad_shirt_thunder"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_tropical.png",
+      "name": "broad_shirt_tropical"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_white.png",
+      "name": "broad_shirt_white"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_yellow.png",
+      "name": "broad_shirt_yellow"
+    },
+    {
+      "file": "customize/shirts/broad_shirt_zombie.png",
+      "name": "broad_shirt_zombie"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_black.png",
+      "name": "slim_shirt_black"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_blue.png",
+      "name": "slim_shirt_blue"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_convict.png",
+      "name": "slim_shirt_convict"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_cross.png",
+      "name": "slim_shirt_cross"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_fire.png",
+      "name": "slim_shirt_fire"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_green.png",
+      "name": "slim_shirt_green"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_horizon.png",
+      "name": "slim_shirt_horizon"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_ocean.png",
+      "name": "slim_shirt_ocean"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_pink.png",
+      "name": "slim_shirt_pink"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_purple.png",
+      "name": "slim_shirt_purple"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_rainbow.png",
+      "name": "slim_shirt_rainbow"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_redblue.png",
+      "name": "slim_shirt_redblue"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_thunder.png",
+      "name": "slim_shirt_thunder"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_tropical.png",
+      "name": "slim_shirt_tropical"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_white.png",
+      "name": "slim_shirt_white"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_yellow.png",
+      "name": "slim_shirt_yellow"
+    },
+    {
+      "file": "customize/shirts/slim_shirt_zombie.png",
+      "name": "slim_shirt_zombie"
+    }
+  ],
+  "skins": [
+    {
+      "file": "customize/skin/skin_0ff591.png",
+      "name": "skin_0ff591"
+    },
+    {
+      "file": "customize/skin/skin_2b43f6.png",
+      "name": "skin_2b43f6"
+    },
+    {
+      "file": "customize/skin/skin_6bd049.png",
+      "name": "skin_6bd049"
+    },
+    {
+      "file": "customize/skin/skin_800ed0.png",
+      "name": "skin_800ed0"
+    },
+    {
+      "file": "customize/skin/skin_915533.png",
+      "name": "skin_915533"
+    },
+    {
+      "file": "customize/skin/skin_98461a.png",
+      "name": "skin_98461a"
+    },
+    {
+      "file": "customize/skin/skin_aurora.png",
+      "name": "skin_aurora"
+    },
+    {
+      "file": "customize/skin/skin_bear.png",
+      "name": "skin_bear"
+    },
+    {
+      "file": "customize/skin/skin_c06534.png",
+      "name": "skin_c06534"
+    },
+    {
+      "file": "customize/skin/skin_c3e1dc.png",
+      "name": "skin_c3e1dc"
+    },
+    {
+      "file": "customize/skin/skin_cactus.png",
+      "name": "skin_cactus"
+    },
+    {
+      "file": "customize/skin/skin_candycorn.png",
+      "name": "skin_candycorn"
+    },
+    {
+      "file": "customize/skin/skin_clownfish.png",
+      "name": "skin_clownfish"
+    },
+    {
+      "file": "customize/skin/skin_d7a9f7.png",
+      "name": "skin_d7a9f7"
+    },
+    {
+      "file": "customize/skin/skin_dapper.png",
+      "name": "skin_dapper"
+    },
+    {
+      "file": "customize/skin/skin_ddc994.png",
+      "name": "skin_ddc994"
+    },
+    {
+      "file": "customize/skin/skin_deepocean.png",
+      "name": "skin_deepocean"
+    },
+    {
+      "file": "customize/skin/skin_ea8349.png",
+      "name": "skin_ea8349"
+    },
+    {
+      "file": "customize/skin/skin_eb052b.png",
+      "name": "skin_eb052b"
+    },
+    {
+      "file": "customize/skin/skin_f5a76e.png",
+      "name": "skin_f5a76e"
+    },
+    {
+      "file": "customize/skin/skin_f5d70f.png",
+      "name": "skin_f5d70f"
+    },
+    {
+      "file": "customize/skin/skin_f69922.png",
+      "name": "skin_f69922"
+    },
+    {
+      "file": "customize/skin/skin_festive.png",
+      "name": "skin_festive"
+    },
+    {
+      "file": "customize/skin/skin_fox.png",
+      "name": "skin_fox"
+    },
+    {
+      "file": "customize/skin/skin_ghost.png",
+      "name": "skin_ghost"
+    },
+    {
+      "file": "customize/skin/skin_holly.png",
+      "name": "skin_holly"
+    },
+    {
+      "file": "customize/skin/skin_lion.png",
+      "name": "skin_lion"
+    },
+    {
+      "file": "customize/skin/skin_merblue.png",
+      "name": "skin_merblue"
+    },
+    {
+      "file": "customize/skin/skin_mergold.png",
+      "name": "skin_mergold"
+    },
+    {
+      "file": "customize/skin/skin_mergreen.png",
+      "name": "skin_mergreen"
+    },
+    {
+      "file": "customize/skin/skin_merruby.png",
+      "name": "skin_merruby"
+    },
+    {
+      "file": "customize/skin/skin_monster.png",
+      "name": "skin_monster"
+    },
+    {
+      "file": "customize/skin/skin_ogre.png",
+      "name": "skin_ogre"
+    },
+    {
+      "file": "customize/skin/skin_panda.png",
+      "name": "skin_panda"
+    },
+    {
+      "file": "customize/skin/skin_pastelBlue.png",
+      "name": "skin_pastelBlue"
+    },
+    {
+      "file": "customize/skin/skin_pastelGreen.png",
+      "name": "skin_pastelGreen"
+    },
+    {
+      "file": "customize/skin/skin_pastelOrange.png",
+      "name": "skin_pastelOrange"
+    },
+    {
+      "file": "customize/skin/skin_pastelPink.png",
+      "name": "skin_pastelPink"
+    },
+    {
+      "file": "customize/skin/skin_pastelPurple.png",
+      "name": "skin_pastelPurple"
+    },
+    {
+      "file": "customize/skin/skin_pastelRainbowChevron.png",
+      "name": "skin_pastelRainbowChevron"
+    },
+    {
+      "file": "customize/skin/skin_pastelRainbowDiagonal.png",
+      "name": "skin_pastelRainbowDiagonal"
+    },
+    {
+      "file": "customize/skin/skin_pastelYellow.png",
+      "name": "skin_pastelYellow"
+    },
+    {
+      "file": "customize/skin/skin_pig.png",
+      "name": "skin_pig"
+    },
+    {
+      "file": "customize/skin/skin_polar.png",
+      "name": "skin_polar"
+    },
+    {
+      "file": "customize/skin/skin_pumpkin.png",
+      "name": "skin_pumpkin"
+    },
+    {
+      "file": "customize/skin/skin_pumpkin2.png",
+      "name": "skin_pumpkin2"
+    },
+    {
+      "file": "customize/skin/skin_rainbow.png",
+      "name": "skin_rainbow"
+    },
+    {
+      "file": "customize/skin/skin_reptile.png",
+      "name": "skin_reptile"
+    },
+    {
+      "file": "customize/skin/skin_shadow.png",
+      "name": "skin_shadow"
+    },
+    {
+      "file": "customize/skin/skin_shadow2.png",
+      "name": "skin_shadow2"
+    },
+    {
+      "file": "customize/skin/skin_shark.png",
+      "name": "skin_shark"
+    },
+    {
+      "file": "customize/skin/skin_skeleton.png",
+      "name": "skin_skeleton"
+    },
+    {
+      "file": "customize/skin/skin_skeleton2.png",
+      "name": "skin_skeleton2"
+    },
+    {
+      "file": "customize/skin/skin_snowy.png",
+      "name": "skin_snowy"
+    },
+    {
+      "file": "customize/skin/skin_sugar.png",
+      "name": "skin_sugar"
+    },
+    {
+      "file": "customize/skin/skin_tiger.png",
+      "name": "skin_tiger"
+    },
+    {
+      "file": "customize/skin/skin_transparent.png",
+      "name": "skin_transparent"
+    },
+    {
+      "file": "customize/skin/skin_tropicalwater.png",
+      "name": "skin_tropicalwater"
+    },
+    {
+      "file": "customize/skin/skin_winterstar.png",
+      "name": "skin_winterstar"
+    },
+    {
+      "file": "customize/skin/skin_wolf.png",
+      "name": "skin_wolf"
+    },
+    {
+      "file": "customize/skin/skin_zombie.png",
+      "name": "skin_zombie"
+    },
+    {
+      "file": "customize/skin/skin_zombie2.png",
+      "name": "skin_zombie2"
+    }
+  ],
+  "beards": [
+    {
+      "file": "customize/beards/hair_beard_1_TRUred.png",
+      "name": "hair_beard_1_TRUred"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_aurora.png",
+      "name": "hair_beard_1_aurora"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_black.png",
+      "name": "hair_beard_1_black"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_blond.png",
+      "name": "hair_beard_1_blond"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_blue.png",
+      "name": "hair_beard_1_blue"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_brown.png",
+      "name": "hair_beard_1_brown"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_candycane.png",
+      "name": "hair_beard_1_candycane"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_candycorn.png",
+      "name": "hair_beard_1_candycorn"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_festive.png",
+      "name": "hair_beard_1_festive"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_frost.png",
+      "name": "hair_beard_1_frost"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_ghostwhite.png",
+      "name": "hair_beard_1_ghostwhite"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_green.png",
+      "name": "hair_beard_1_green"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_halloween.png",
+      "name": "hair_beard_1_halloween"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_holly.png",
+      "name": "hair_beard_1_holly"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_hollygreen.png",
+      "name": "hair_beard_1_hollygreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_lava.png",
+      "name": "hair_beard_1_lava"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_midnight.png",
+      "name": "hair_beard_1_midnight"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_orchid.png",
+      "name": "hair_beard_1_orchid"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_pblue.png",
+      "name": "hair_beard_1_pblue"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_peppermint.png",
+      "name": "hair_beard_1_peppermint"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_pgreen.png",
+      "name": "hair_beard_1_pgreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_porange.png",
+      "name": "hair_beard_1_porange"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_ppink.png",
+      "name": "hair_beard_1_ppink"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_ppurple.png",
+      "name": "hair_beard_1_ppurple"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_pumpkin.png",
+      "name": "hair_beard_1_pumpkin"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_purple.png",
+      "name": "hair_beard_1_purple"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_pyellow.png",
+      "name": "hair_beard_1_pyellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_rainbow.png",
+      "name": "hair_beard_1_rainbow"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_red.png",
+      "name": "hair_beard_1_red"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_sandnsea.png",
+      "name": "hair_beard_1_sandnsea"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_seasprite.png",
+      "name": "hair_beard_1_seasprite"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_snowy.png",
+      "name": "hair_beard_1_snowy"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_sunlitwaves.png",
+      "name": "hair_beard_1_sunlitwaves"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_sunset.png",
+      "name": "hair_beard_1_sunset"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_white.png",
+      "name": "hair_beard_1_white"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_winternight.png",
+      "name": "hair_beard_1_winternight"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_winterstar.png",
+      "name": "hair_beard_1_winterstar"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_yellow.png",
+      "name": "hair_beard_1_yellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_1_zombie.png",
+      "name": "hair_beard_1_zombie"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_TRUred.png",
+      "name": "hair_beard_2_TRUred"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_aurora.png",
+      "name": "hair_beard_2_aurora"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_black.png",
+      "name": "hair_beard_2_black"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_blond.png",
+      "name": "hair_beard_2_blond"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_blue.png",
+      "name": "hair_beard_2_blue"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_brown.png",
+      "name": "hair_beard_2_brown"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_candycane.png",
+      "name": "hair_beard_2_candycane"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_candycorn.png",
+      "name": "hair_beard_2_candycorn"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_festive.png",
+      "name": "hair_beard_2_festive"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_frost.png",
+      "name": "hair_beard_2_frost"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_ghostwhite.png",
+      "name": "hair_beard_2_ghostwhite"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_green.png",
+      "name": "hair_beard_2_green"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_halloween.png",
+      "name": "hair_beard_2_halloween"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_holly.png",
+      "name": "hair_beard_2_holly"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_hollygreen.png",
+      "name": "hair_beard_2_hollygreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_lava.png",
+      "name": "hair_beard_2_lava"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_midnight.png",
+      "name": "hair_beard_2_midnight"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_orchid.png",
+      "name": "hair_beard_2_orchid"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_pblue.png",
+      "name": "hair_beard_2_pblue"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_peppermint.png",
+      "name": "hair_beard_2_peppermint"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_pgreen.png",
+      "name": "hair_beard_2_pgreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_porange.png",
+      "name": "hair_beard_2_porange"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_ppink.png",
+      "name": "hair_beard_2_ppink"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_ppurple.png",
+      "name": "hair_beard_2_ppurple"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_pumpkin.png",
+      "name": "hair_beard_2_pumpkin"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_purple.png",
+      "name": "hair_beard_2_purple"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_pyellow.png",
+      "name": "hair_beard_2_pyellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_rainbow.png",
+      "name": "hair_beard_2_rainbow"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_red.png",
+      "name": "hair_beard_2_red"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_sandnsea.png",
+      "name": "hair_beard_2_sandnsea"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_seasprite.png",
+      "name": "hair_beard_2_seasprite"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_snowy.png",
+      "name": "hair_beard_2_snowy"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_sunlitwaves.png",
+      "name": "hair_beard_2_sunlitwaves"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_sunset.png",
+      "name": "hair_beard_2_sunset"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_white.png",
+      "name": "hair_beard_2_white"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_winternight.png",
+      "name": "hair_beard_2_winternight"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_winterstar.png",
+      "name": "hair_beard_2_winterstar"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_yellow.png",
+      "name": "hair_beard_2_yellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_2_zombie.png",
+      "name": "hair_beard_2_zombie"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_TRUred.png",
+      "name": "hair_beard_3_TRUred"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_aurora.png",
+      "name": "hair_beard_3_aurora"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_black.png",
+      "name": "hair_beard_3_black"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_blond.png",
+      "name": "hair_beard_3_blond"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_blue.png",
+      "name": "hair_beard_3_blue"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_brown.png",
+      "name": "hair_beard_3_brown"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_candycane.png",
+      "name": "hair_beard_3_candycane"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_candycorn.png",
+      "name": "hair_beard_3_candycorn"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_festive.png",
+      "name": "hair_beard_3_festive"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_frost.png",
+      "name": "hair_beard_3_frost"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_ghostwhite.png",
+      "name": "hair_beard_3_ghostwhite"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_green.png",
+      "name": "hair_beard_3_green"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_halloween.png",
+      "name": "hair_beard_3_halloween"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_holly.png",
+      "name": "hair_beard_3_holly"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_hollygreen.png",
+      "name": "hair_beard_3_hollygreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_lava.png",
+      "name": "hair_beard_3_lava"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_midnight.png",
+      "name": "hair_beard_3_midnight"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_orchid.png",
+      "name": "hair_beard_3_orchid"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_pblue.png",
+      "name": "hair_beard_3_pblue"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_peppermint.png",
+      "name": "hair_beard_3_peppermint"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_pgreen.png",
+      "name": "hair_beard_3_pgreen"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_porange.png",
+      "name": "hair_beard_3_porange"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_ppink.png",
+      "name": "hair_beard_3_ppink"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_ppurple.png",
+      "name": "hair_beard_3_ppurple"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_pumpkin.png",
+      "name": "hair_beard_3_pumpkin"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_purple.png",
+      "name": "hair_beard_3_purple"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_pyellow.png",
+      "name": "hair_beard_3_pyellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_rainbow.png",
+      "name": "hair_beard_3_rainbow"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_red.png",
+      "name": "hair_beard_3_red"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_sandnsea.png",
+      "name": "hair_beard_3_sandnsea"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_seasprite.png",
+      "name": "hair_beard_3_seasprite"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_snowy.png",
+      "name": "hair_beard_3_snowy"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_sunlitwaves.png",
+      "name": "hair_beard_3_sunlitwaves"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_sunset.png",
+      "name": "hair_beard_3_sunset"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_white.png",
+      "name": "hair_beard_3_white"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_winternight.png",
+      "name": "hair_beard_3_winternight"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_winterstar.png",
+      "name": "hair_beard_3_winterstar"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_yellow.png",
+      "name": "hair_beard_3_yellow"
+    },
+    {
+      "file": "customize/beards/hair_beard_3_zombie.png",
+      "name": "hair_beard_3_zombie"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_TRUred.png",
+      "name": "hair_mustache_1_TRUred"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_aurora.png",
+      "name": "hair_mustache_1_aurora"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_black.png",
+      "name": "hair_mustache_1_black"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_blond.png",
+      "name": "hair_mustache_1_blond"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_blue.png",
+      "name": "hair_mustache_1_blue"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_brown.png",
+      "name": "hair_mustache_1_brown"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_candycane.png",
+      "name": "hair_mustache_1_candycane"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_candycorn.png",
+      "name": "hair_mustache_1_candycorn"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_festive.png",
+      "name": "hair_mustache_1_festive"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_frost.png",
+      "name": "hair_mustache_1_frost"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_ghostwhite.png",
+      "name": "hair_mustache_1_ghostwhite"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_green.png",
+      "name": "hair_mustache_1_green"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_halloween.png",
+      "name": "hair_mustache_1_halloween"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_holly.png",
+      "name": "hair_mustache_1_holly"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_hollygreen.png",
+      "name": "hair_mustache_1_hollygreen"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_lava.png",
+      "name": "hair_mustache_1_lava"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_midnight.png",
+      "name": "hair_mustache_1_midnight"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_orchid.png",
+      "name": "hair_mustache_1_orchid"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_pblue.png",
+      "name": "hair_mustache_1_pblue"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_peppermint.png",
+      "name": "hair_mustache_1_peppermint"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_pgreen.png",
+      "name": "hair_mustache_1_pgreen"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_porange.png",
+      "name": "hair_mustache_1_porange"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_ppink.png",
+      "name": "hair_mustache_1_ppink"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_ppurple.png",
+      "name": "hair_mustache_1_ppurple"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_pumpkin.png",
+      "name": "hair_mustache_1_pumpkin"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_purple.png",
+      "name": "hair_mustache_1_purple"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_pyellow.png",
+      "name": "hair_mustache_1_pyellow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_rainbow.png",
+      "name": "hair_mustache_1_rainbow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_red.png",
+      "name": "hair_mustache_1_red"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_sandnsea.png",
+      "name": "hair_mustache_1_sandnsea"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_seasprite.png",
+      "name": "hair_mustache_1_seasprite"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_snowy.png",
+      "name": "hair_mustache_1_snowy"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_sunlitwaves.png",
+      "name": "hair_mustache_1_sunlitwaves"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_sunset.png",
+      "name": "hair_mustache_1_sunset"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_white.png",
+      "name": "hair_mustache_1_white"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_winternight.png",
+      "name": "hair_mustache_1_winternight"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_winterstar.png",
+      "name": "hair_mustache_1_winterstar"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_yellow.png",
+      "name": "hair_mustache_1_yellow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_1_zombie.png",
+      "name": "hair_mustache_1_zombie"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_TRUred.png",
+      "name": "hair_mustache_2_TRUred"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_aurora.png",
+      "name": "hair_mustache_2_aurora"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_black.png",
+      "name": "hair_mustache_2_black"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_blond.png",
+      "name": "hair_mustache_2_blond"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_blue.png",
+      "name": "hair_mustache_2_blue"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_brown.png",
+      "name": "hair_mustache_2_brown"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_candycane.png",
+      "name": "hair_mustache_2_candycane"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_candycorn.png",
+      "name": "hair_mustache_2_candycorn"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_festive.png",
+      "name": "hair_mustache_2_festive"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_frost.png",
+      "name": "hair_mustache_2_frost"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_ghostwhite.png",
+      "name": "hair_mustache_2_ghostwhite"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_green.png",
+      "name": "hair_mustache_2_green"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_halloween.png",
+      "name": "hair_mustache_2_halloween"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_holly.png",
+      "name": "hair_mustache_2_holly"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_hollygreen.png",
+      "name": "hair_mustache_2_hollygreen"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_lava.png",
+      "name": "hair_mustache_2_lava"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_midnight.png",
+      "name": "hair_mustache_2_midnight"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_orchid.png",
+      "name": "hair_mustache_2_orchid"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_pblue.png",
+      "name": "hair_mustache_2_pblue"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_peppermint.png",
+      "name": "hair_mustache_2_peppermint"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_pgreen.png",
+      "name": "hair_mustache_2_pgreen"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_porange.png",
+      "name": "hair_mustache_2_porange"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_ppink.png",
+      "name": "hair_mustache_2_ppink"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_ppurple.png",
+      "name": "hair_mustache_2_ppurple"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_pumpkin.png",
+      "name": "hair_mustache_2_pumpkin"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_purple.png",
+      "name": "hair_mustache_2_purple"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_pyellow.png",
+      "name": "hair_mustache_2_pyellow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_rainbow.png",
+      "name": "hair_mustache_2_rainbow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_red.png",
+      "name": "hair_mustache_2_red"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_sandnsea.png",
+      "name": "hair_mustache_2_sandnsea"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_seasprite.png",
+      "name": "hair_mustache_2_seasprite"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_snowy.png",
+      "name": "hair_mustache_2_snowy"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_sunlitwaves.png",
+      "name": "hair_mustache_2_sunlitwaves"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_sunset.png",
+      "name": "hair_mustache_2_sunset"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_white.png",
+      "name": "hair_mustache_2_white"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_winternight.png",
+      "name": "hair_mustache_2_winternight"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_winterstar.png",
+      "name": "hair_mustache_2_winterstar"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_yellow.png",
+      "name": "hair_mustache_2_yellow"
+    },
+    {
+      "file": "customize/beards/hair_mustache_2_zombie.png",
+      "name": "hair_mustache_2_zombie"
+    }
+  ],
+  "sizes": [
+    "broad",
+    "slim"
+  ],
+  "hairStyles": [
+    "bangs_1",
+    "bangs_2",
+    "bangs_3",
+    "bangs_4",
+    "base_1",
+    "base_10",
+    "base_11",
+    "base_12",
+    "base_13",
+    "base_14",
+    "base_15",
+    "base_16",
+    "base_17",
+    "base_18",
+    "base_19",
+    "base_2",
+    "base_20",
+    "base_3",
+    "base_4",
+    "base_5",
+    "base_6",
+    "base_7",
+    "base_8",
+    "base_9",
+    "beard_1",
+    "beard_2",
+    "beard_3",
+    "mustache_1",
+    "mustache_2"
+  ],
+  "hairColors": [
+    "TRUred",
+    "aurora",
+    "black",
+    "blond",
+    "blue",
+    "brown",
+    "candycane",
+    "candycorn",
+    "festive",
+    "frost",
+    "ghostwhite",
+    "green",
+    "halloween",
+    "holly",
+    "hollygreen",
+    "lava",
+    "midnight",
+    "orchid",
+    "pblue",
+    "pblue2",
+    "peppermint",
+    "pgreen",
+    "pgreen2",
+    "porange",
+    "porange2",
+    "ppink",
+    "ppink2",
+    "ppurple",
+    "ppurple2",
+    "pumpkin",
+    "purple",
+    "pyellow",
+    "pyellow2",
+    "rainbow",
+    "red",
+    "sandnsea",
+    "seasprite",
+    "snowy",
+    "sunlitwaves",
+    "sunset",
+    "white",
+    "winternight",
+    "winterstar",
+    "yellow",
+    "zombie"
+  ],
+  "shirtColors": [
+    "black",
+    "blue",
+    "convict",
+    "cross",
+    "fire",
+    "green",
+    "horizon",
+    "ocean",
+    "pink",
+    "purple",
+    "rainbow",
+    "redblue",
+    "thunder",
+    "tropical",
+    "white",
+    "yellow",
+    "zombie"
+  ],
+  "skinTones": [
+    "0ff591",
+    "2b43f6",
+    "6bd049",
+    "800ed0",
+    "915533",
+    "98461a",
+    "aurora",
+    "bear",
+    "c06534",
+    "c3e1dc",
+    "cactus",
+    "candycorn",
+    "clownfish",
+    "d7a9f7",
+    "dapper",
+    "ddc994",
+    "deepocean",
+    "ea8349",
+    "eb052b",
+    "f5a76e",
+    "f5d70f",
+    "f69922",
+    "festive",
+    "fox",
+    "ghost",
+    "holly",
+    "lion",
+    "merblue",
+    "mergold",
+    "mergreen",
+    "merruby",
+    "monster",
+    "ogre",
+    "panda",
+    "pastelBlue",
+    "pastelGreen",
+    "pastelOrange",
+    "pastelPink",
+    "pastelPurple",
+    "pastelRainbowChevron",
+    "pastelRainbowDiagonal",
+    "pastelYellow",
+    "pig",
+    "polar",
+    "pumpkin",
+    "pumpkin2",
+    "rainbow",
+    "reptile",
+    "shadow",
+    "shadow2",
+    "shark",
+    "skeleton",
+    "skeleton2",
+    "snowy",
+    "sugar",
+    "tiger",
+    "transparent",
+    "tropicalwater",
+    "winterstar",
+    "wolf",
+    "zombie",
+    "zombie2"
+  ]
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>滴答清单 · 今天</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="css/app.css" />
+<script>if (new URLSearchParams(location.search).get('mode') === 'quick-add') document.documentElement.dataset.quickMode = '1';</script>
+</head>
+<body data-theme="light">
+  <div id="app">
+    <nav id="rail">
+      <div class="rail-top" id="rail-top"></div>
+      <div class="rail-main" id="rail-main"></div>
+      <div class="rail-foot" id="rail-foot"></div>
+    </nav>
+
+    <aside id="panel">
+      <div class="panel-scroll" id="panel-nav"></div>
+      <div class="panel-foot" id="panel-foot"></div>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <div class="tb-inner">
+          <div class="tb-title">
+            <h1 id="tb-name">今天</h1>
+            <span class="tb-count" id="tb-count"></span>
+          </div>
+          <div class="tb-actions" id="tb-actions"></div>
+        </div>
+      </header>
+      <div id="addbar-wrap">
+        <div class="addbar" id="addbar">
+          <span class="qa-plus"></span>
+          <input id="qa-input" type="text" autocomplete="off" spellcheck="false" placeholder="添加任务" />
+          <button class="qa-date" id="qa-date" type="button" title="设置日期"></button>
+          <div class="qa-hint" id="qa-hint"></div>
+        </div>
+      </div>
+      <div id="content"></div>
+    </main>
+
+    <aside id="detail-card" class="detail-card hidden"></aside>
+  </div>
+  <div id="overlay" class="overlay hidden"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <div id="palette" class="palette hidden"></div>
+
+  <section id="quick-add-app" aria-label="快速添加任务">
+    <div class="quick-add-frame">
+      <div class="quick-add-shell">
+        <span class="qa-plus"></span>
+        <input id="quick-input" type="text" autocomplete="off" spellcheck="false" placeholder="输入任务，例如：明天下午3点开会 #工作 !!" />
+        <div id="quick-hint" class="qa-hint"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

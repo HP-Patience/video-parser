@@ -22,6 +22,7 @@ import PlaybackResume from './features/learning/PlaybackResume';
 import StudySidebar from './features/learning/StudySidebar';
 import StudySplitter from './features/learning/StudySplitter';
 import TaskSemanticSearch from './features/tasks/TaskSemanticSearch';
+import TodoPage from './features/todo/TodoPage';
 import LearningProjectPicker from './features/learning/LearningProjectPicker';
 import SubtitleNaming from './features/naming/SubtitleNaming';
 import type { NamingJob } from './features/naming/types';
@@ -862,7 +863,9 @@ export default function App() {
           }} />
           <TaskCenter onActivityChange={setActiveCount} onOpenWorkspace={() => navigate('workspace', true)} />
           </WorkbenchPage>
-        <WorkbenchPage page="todo" activePage={page}>{null}</WorkbenchPage>
+        <WorkbenchPage page="todo" activePage={page}>
+          {page === 'todo' && <TodoPage />}
+        </WorkbenchPage>
         <WorkbenchPage page="accounts" activePage={page}>
           <Accounts visible={page === 'accounts'} focusPlatform={accountFocus} />
           </WorkbenchPage>

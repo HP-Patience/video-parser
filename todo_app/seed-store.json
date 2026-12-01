@@ -1,0 +1,1438 @@
+{
+  "schema": 1,
+  "rev": 84,
+  "updatedAt": 1796116063235,
+  "settings": {
+    "theme": "light",
+    "accent": "#4772FA",
+    "sidebarWidth": 245,
+    "showCompleted": true,
+    "showDetail": true,
+    "detailStyle": "sidebar",
+    "dateFormat": "task",
+    "weekStart": 1,
+    "userName": "我",
+    "sortMode": "smart",
+    "hideEmptyLists": false,
+    "pomo": {
+      "focus": 25,
+      "short": 5,
+      "long": 15,
+      "longEvery": 4,
+      "dailyGoal": 4,
+      "autoStart": false,
+      "sound": true
+    },
+    "sound": {
+      "taskDone": true
+    },
+    "shortcuts": {
+      "addTask": "Alt+Shift+A",
+      "palette": "Ctrl+K",
+      "today": "T",
+      "search": "Ctrl+F"
+    },
+    "viewModes": {
+      "smart:today": "list"
+    },
+    "matrix": {
+      "quads": [
+        {
+          "name": "重要且紧急",
+          "projectId": "all",
+          "date": "all",
+          "priority": 3
+        },
+        {
+          "name": "重要不紧急",
+          "projectId": "all",
+          "date": "all",
+          "priority": 2
+        },
+        {
+          "name": "不重要但紧急",
+          "projectId": "all",
+          "date": "all",
+          "priority": 1
+        },
+        {
+          "name": "不重要不紧急",
+          "projectId": "all",
+          "date": "all",
+          "priority": 0
+        }
+      ],
+      "groupBy": "time",
+      "sortBy": "time",
+      "order": "asc",
+      "collapsed": []
+    }
+  },
+  "projects": [
+    {
+      "id": "inbox",
+      "name": "收集箱",
+      "color": "",
+      "isInbox": true,
+      "viewMode": "list",
+      "sortOrder": 0,
+      "closed": false
+    },
+    {
+      "id": "p_work",
+      "name": "💼 工作",
+      "color": "#4772FA",
+      "sortOrder": 1000,
+      "closed": false
+    },
+    {
+      "id": "p_life",
+      "name": "🏡 个人",
+      "color": "#2FBF71",
+      "sortOrder": 2000,
+      "closed": false
+    },
+    {
+      "id": "p_study",
+      "name": "📖 学习",
+      "color": "#9B6BF2",
+      "sortOrder": 3000,
+      "closed": false
+    },
+    {
+      "id": "p_shop",
+      "name": "📦 购物",
+      "color": "#FF8A3D",
+      "sortOrder": 4000,
+      "closed": false
+    },
+    {
+      "id": "p_welcome",
+      "name": "👋 欢迎",
+      "color": "#00B8D9",
+      "sortOrder": 5000,
+      "closed": false
+    },
+    {
+      "id": "pxyzriknvbia",
+      "name": "📋 非常撒",
+      "color": "#D93939",
+      "isInbox": false,
+      "viewMode": "list",
+      "sortOrder": 6000,
+      "closed": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t53zb3ip",
+      "projectId": "p_work",
+      "parentId": null,
+      "title": "整理本周项目进度并同步给团队",
+      "content": "## 同步要点\n\n- 三个迭代的完成情况\n- 风险项：**支付回调** 联调延期\n- 下周排期",
+      "priority": 3,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795399200000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "会议",
+        "重要"
+      ],
+      "sortOrder": 1000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1795428324936,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t1yh3r0v",
+      "projectId": "p_work",
+      "parentId": null,
+      "title": "回复客户关于报价的邮件",
+      "content": "",
+      "priority": 2,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795415400000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "重要"
+      ],
+      "sortOrder": 4000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t02647d0",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "写产品需求文档 V2",
+      "content": "",
+      "priority": 2,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795363200000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "复盘"
+      ],
+      "sortOrder": 4000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t5kj15g4",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "晨跑 3 公里",
+      "content": "",
+      "priority": 1,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795388400000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 9000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tzdeucsb",
+      "projectId": "p_shop",
+      "parentId": null,
+      "title": "买牛奶和鸡蛋",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795431600000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 19000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tceehmeq",
+      "projectId": "p_study",
+      "parentId": null,
+      "title": "阅读《深度工作》第 3 章",
+      "content": "",
+      "priority": 1,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795438800000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "阅读"
+      ],
+      "sortOrder": 14000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796116050601,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tyf4ibzd",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "提交上季度报销单",
+      "content": "",
+      "priority": 3,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795190400000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "重要"
+      ],
+      "sortOrder": 6000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t575zw5d",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "预约牙医",
+      "content": "",
+      "priority": 2,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795276800000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 8000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796116062874,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t6b6xw3o",
+      "projectId": "p_work",
+      "parentId": null,
+      "title": "周会：评审设计稿",
+      "content": "",
+      "priority": 3,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795483800000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [
+        "会议"
+      ],
+      "sortOrder": 12000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tdik83os",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "给妈妈打电话",
+      "content": "",
+      "priority": 2,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795521600000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 10000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tnvyom14",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "整理书架",
+      "content": "",
+      "priority": 1,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795536000000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 1000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "txn7da5y",
+      "projectId": "p_study",
+      "parentId": null,
+      "title": "完成英语听力练习",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795651200000,
+      "repeat": {
+        "freq": "DAILY",
+        "interval": 1
+      },
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 15000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796116050601,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tk21ksdr",
+      "projectId": "p_work",
+      "parentId": null,
+      "title": "每周复盘与计划",
+      "content": "",
+      "priority": 2,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795860000000,
+      "repeat": {
+        "freq": "WEEKLY",
+        "interval": 1,
+        "byDay": [
+          5
+        ]
+      },
+      "reminders": [],
+      "tags": [
+        "复盘"
+      ],
+      "sortOrder": 16000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tlxo0o9y",
+      "projectId": "p_study",
+      "parentId": null,
+      "title": "研究一下新的字体排版方案",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 17000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tpvx2qwt",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "整理灵感：个人网站改版",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 2000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t2dpa42s",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "想学的三首吉他曲",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 3000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t99ne35c",
+      "projectId": "p_shop",
+      "parentId": null,
+      "title": "看看新的显示器",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 18000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tc529o8g",
+      "projectId": "p_work",
+      "parentId": null,
+      "title": "站会同步进展",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": false,
+      "startDate": null,
+      "dueDate": 1795395600000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 20000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t1l5frfh",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "喝够 8 杯水",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795363200000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 7000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tw2moi02",
+      "projectId": "p_life",
+      "parentId": null,
+      "title": "修复登录页样式错位",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": 1795276800000,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 5000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tszc0wai",
+      "projectId": "p_work",
+      "parentId": "t02647d0",
+      "title": "梳理背景与目标",
+      "content": "",
+      "priority": 0,
+      "status": 2,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 21000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1795722710468,
+      "completedTime": 1795722710468,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "trspiy9x",
+      "projectId": "p_work",
+      "parentId": "t02647d0",
+      "title": "竞品功能对比",
+      "content": "",
+      "priority": 0,
+      "status": 2,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 22000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1795428324936,
+      "completedTime": 1795424724933,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "ttvihom1",
+      "projectId": "p_work",
+      "parentId": "t02647d0",
+      "title": "输出原型草图",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 23000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1795762747529,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t4cxsevi",
+      "projectId": "p_work",
+      "parentId": "t02647d0",
+      "title": "与设计对齐",
+      "content": "",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 24000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1795722714830,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "t1pl16b0",
+      "projectId": "p_welcome",
+      "parentId": null,
+      "title": "✅ 点击圆圈完成任务，点击标题查看详情",
+      "content": "任务支持：日期时间、优先级、标签、子任务、Markdown 备注、重复规则与提醒。",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 21000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "ttgw6ovk",
+      "projectId": "p_welcome",
+      "parentId": null,
+      "title": "⌨️ 底部输入框可直接写「明天下午3点 开会 #工作 !!」",
+      "content": "自然语言会被自动解析成日期、时间和标签，按 Enter 保存，Ctrl+Enter 保存并打开详情。",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 22000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tzyq9rps",
+      "projectId": "p_welcome",
+      "parentId": null,
+      "title": "📋 试试左侧的日历、四象限、番茄专注和习惯打卡",
+      "content": "四种视图都支持拖拽：日历里拖动任务改期，四象限里拖动换优先级，看板里拖动换分组。",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 23000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    },
+    {
+      "id": "tbbeq0pt",
+      "projectId": "p_welcome",
+      "parentId": null,
+      "title": "🎨 右下角可切换深浅色主题",
+      "content": "设置里可以调整强调色、番茄时长，并导出 / 导入完整数据备份。",
+      "priority": 0,
+      "status": 0,
+      "allDay": true,
+      "startDate": null,
+      "dueDate": null,
+      "repeat": null,
+      "reminders": [],
+      "tags": [],
+      "sortOrder": 24000,
+      "createdTime": 1795172724936,
+      "modifiedTime": 1796113937968,
+      "completedTime": null,
+      "deleted": false,
+      "pinnedTime": null
+    }
+  ],
+  "tags": [
+    {
+      "id": "g1",
+      "name": "重要",
+      "color": "#D93939"
+    },
+    {
+      "id": "g2",
+      "name": "会议",
+      "color": "#4772FA"
+    },
+    {
+      "id": "g3",
+      "name": "复盘",
+      "color": "#9B6BF2"
+    },
+    {
+      "id": "g4",
+      "name": "阅读",
+      "color": "#2FBF71"
+    }
+  ],
+  "habits": [
+    {
+      "id": "h1",
+      "name": "早起 7:00",
+      "icon": "☀️",
+      "color": "#F5A623",
+      "goal": 1,
+      "step": 1,
+      "unit": "次",
+      "repeatDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "records": {
+        "2026-11-23": 1,
+        "2026-11-22": 1,
+        "2026-11-21": 1,
+        "2026-11-19": 1,
+        "2026-11-18": 1,
+        "2026-11-17": 1,
+        "2026-11-15": 1,
+        "2026-11-14": 1,
+        "2026-11-13": 1
+      },
+      "createdTime": 1793703924933,
+      "archived": false,
+      "sortOrder": 0
+    },
+    {
+      "id": "h2",
+      "name": "阅读 30 分钟",
+      "icon": "📖",
+      "color": "#2FBF71",
+      "goal": 1,
+      "step": 1,
+      "unit": "次",
+      "repeatDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "records": {
+        "2026-11-23": 1,
+        "2026-11-22": 1,
+        "2026-11-20": 1,
+        "2026-11-19": 1,
+        "2026-11-17": 1,
+        "2026-11-16": 1,
+        "2026-11-14": 1,
+        "2026-11-13": 1
+      },
+      "createdTime": 1793703924933,
+      "archived": false,
+      "sortOrder": 1000
+    },
+    {
+      "id": "h3",
+      "name": "运动",
+      "icon": "🏃",
+      "color": "#4772FA",
+      "goal": 1,
+      "step": 1,
+      "unit": "次",
+      "repeatDays": [
+        1,
+        3,
+        5
+      ],
+      "records": {
+        "2026-11-21": 1,
+        "2026-11-19": 1,
+        "2026-11-17": 1,
+        "2026-11-15": 1,
+        "2026-11-13": 1,
+        "2026-11-23": 1
+      },
+      "createdTime": 1793703924933,
+      "archived": false,
+      "sortOrder": 2000
+    },
+    {
+      "id": "h4",
+      "name": "喝 8 杯水",
+      "icon": "💧",
+      "color": "#00B8D9",
+      "goal": 8,
+      "step": 1,
+      "unit": "杯",
+      "repeatDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "records": {
+        "2026-11-23": 8,
+        "2026-11-22": 8,
+        "2026-11-21": 8,
+        "2026-11-20": 8,
+        "2026-11-19": 8,
+        "2026-11-18": 8,
+        "2026-11-17": 8,
+        "2026-11-16": 8,
+        "2026-11-15": 8,
+        "2026-11-14": 8,
+        "2026-11-13": 8,
+        "2026-11-12": 8
+      },
+      "createdTime": 1793703924933,
+      "archived": false,
+      "sortOrder": 3000
+    }
+  ],
+  "pomodoros": [
+    {
+      "id": "pmodxq3v0",
+      "startTime": 1795396200000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": "t53zb3ip",
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmrxj7nw4",
+      "startTime": 1795403400000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": "t53zb3ip",
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmkgrdjf0",
+      "startTime": 1795410600000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": "t53zb3ip",
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pm4otguxo",
+      "startTime": 1795312800000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmjv7fvwc",
+      "startTime": 1795316400000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmeyc11wy",
+      "startTime": 1795226400000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmqe8jv0l",
+      "startTime": 1795230000000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmn4o512z",
+      "startTime": 1795233600000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmn21oulx",
+      "startTime": 1795237200000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmylqoxa1",
+      "startTime": 1795140000000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pm2vup1zw",
+      "startTime": 1795143600000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pm2u88tnl",
+      "startTime": 1795147200000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmhoen5gc",
+      "startTime": 1795053600000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmrln1d88",
+      "startTime": 1795057200000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pm3s4e3ml",
+      "startTime": 1795060800000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmegkdvca",
+      "startTime": 1795064400000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmm8wy3hs",
+      "startTime": 1795068000000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmxf3s11y",
+      "startTime": 1794967200000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmkkwlz9g",
+      "startTime": 1794880800000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pm9oi7v87",
+      "startTime": 1794884400000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmncmi94o",
+      "startTime": 1794888000000,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": "p_work",
+      "completed": true
+    },
+    {
+      "id": "pmxz1m24fcf5w",
+      "startTime": 1795722890476,
+      "duration": 25,
+      "type": "focus",
+      "taskId": null,
+      "projectId": null,
+      "completed": true,
+      "habitId": null,
+      "note": ""
+    }
+  ],
+  "countdowns": [
+    {
+      "id": "cd1",
+      "name": "周末",
+      "date": 1795795200000,
+      "color": "#4772FA"
+    },
+    {
+      "id": "cd2",
+      "name": "春节",
+      "date": 1801843200000,
+      "color": "#FF8A3D"
+    },
+    {
+      "id": "cd3",
+      "name": "项目上线",
+      "date": 1797177600000,
+      "color": "#2FBF71"
+    }
+  ],
+  "filters": [
+    {
+      "id": "f1",
+      "name": "高优先级未安排",
+      "rule": {
+        "priorities": [
+          3,
+          2
+        ],
+        "tags": [],
+        "range": "nodate",
+        "keyword": ""
+      }
+    }
+  ],
+  "rewards": [],
+  "achievements": {
+    "first_task": 1795722519968,
+    "task_10": 1795722519968,
+    "level_5": 1795722519968,
+    "gold_100": 1795722519968,
+    "pet_1": 1795722519968,
+    "mount_1": 1795722519968
+  },
+  "player": {
+    "klass": "warrior",
+    "level": 6,
+    "xp": 114,
+    "hp": 45,
+    "maxHp": 75,
+    "gold": 336,
+    "equipment": {
+      "weapon": "weapon_warrior_1",
+      "armor": "armor_warrior_1",
+      "head": "head_warrior_1",
+      "shield": null,
+      "back": null,
+      "body": null,
+      "headAccessory": null,
+      "eyewear": null
+    },
+    "owned": [
+      "weapon_warrior_0",
+      "armor_warrior_1",
+      "weapon_warrior_1",
+      "armor_warrior_2",
+      "head_warrior_1",
+      "shield_special_spring2016Warrior"
+    ],
+    "pets": [
+      "Alligator-Base",
+      "Wolf-Base",
+      "Fox-Base"
+    ],
+    "mounts": [
+      "Alligator-Base",
+      "Fox-Base"
+    ],
+    "currentPet": null,
+    "currentMount": "Fox-Base",
+    "appearance": {
+      "size": "slim",
+      "skin": "f5a76e",
+      "shirt": "slim_shirt_black",
+      "hairStyle": "bangs_2",
+      "hairColor": "black",
+      "hairBase": "base_13"
+    },
+    "counters": {
+      "tasks": 9,
+      "habits": 26,
+      "pomodoros": 22,
+      "faints": 0,
+      "battle": 3
+    },
+    "bossHp": {},
+    "bossCleared": [
+      "slime",
+      "troll"
+    ],
+    "lastDailyCheck": "2026-12-01",
+    "createdTime": 1793703924933
+  },
+  "events": [
+    {
+      "t": 1795396800000,
+      "type": "task",
+      "xp": 20,
+      "gold": 5,
+      "hp": 0,
+      "note": "站会同步进展"
+    },
+    {
+      "t": 1795398600000,
+      "type": "pomodoro",
+      "xp": 3,
+      "gold": 2,
+      "hp": 0,
+      "note": "25 分钟"
+    },
+    {
+      "t": 1795403100000,
+      "type": "task",
+      "xp": 12,
+      "gold": 3,
+      "hp": 0,
+      "note": "回复客户关于报价的邮件"
+    },
+    {
+      "t": 1795336200000,
+      "type": "task",
+      "xp": 18,
+      "gold": 4,
+      "hp": 0,
+      "note": "修复登录页样式错位"
+    },
+    {
+      "t": 1795722522143,
+      "type": "mount",
+      "gold": -30,
+      "note": "喂养 Base Fox"
+    },
+    {
+      "t": 1795722534793,
+      "type": "boss",
+      "xp": 90,
+      "gold": 120,
+      "hp": 0,
+      "note": "击败 摸鱼巨魔"
+    },
+    {
+      "t": 1795722536447,
+      "type": "buy",
+      "gold": -70,
+      "note": "购买 Cheese Wheel"
+    },
+    {
+      "t": 1795722594965,
+      "type": "daily",
+      "xp": 0,
+      "gold": 0,
+      "hp": -15,
+      "note": "13 个任务已过期"
+    },
+    {
+      "t": 1795722617879,
+      "type": "task",
+      "xp": 6,
+      "gold": 2,
+      "hp": 0,
+      "note": "txyvpo4b0vv1"
+    },
+    {
+      "t": 1795722618587,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "txyvpo4b0vv1"
+    },
+    {
+      "t": 1795722633031,
+      "type": "habit",
+      "xp": 5,
+      "gold": 1,
+      "hp": 0,
+      "note": "运动 · 2026-11-24"
+    },
+    {
+      "t": 1795722633941,
+      "type": "habit",
+      "xp": -5,
+      "gold": -1,
+      "hp": 0,
+      "note": "运动"
+    },
+    {
+      "t": 1795722634313,
+      "type": "habit",
+      "xp": -5,
+      "gold": -1,
+      "hp": 0,
+      "note": "运动"
+    },
+    {
+      "t": 1795722634709,
+      "type": "habit",
+      "xp": 5,
+      "gold": 1,
+      "hp": 0,
+      "note": "运动 · 2026-11-23"
+    },
+    {
+      "t": 1795722710186,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "梳理背景与目标"
+    },
+    {
+      "t": 1795722710823,
+      "type": "task",
+      "xp": 6,
+      "gold": 2,
+      "hp": 0,
+      "note": "梳理背景与目标"
+    },
+    {
+      "t": 1795722712562,
+      "type": "task",
+      "xp": 6,
+      "gold": 2,
+      "hp": 0,
+      "note": "输出原型草图"
+    },
+    {
+      "t": 1795722713295,
+      "type": "task",
+      "xp": 6,
+      "gold": 2,
+      "hp": 0,
+      "note": "与设计对齐"
+    },
+    {
+      "t": 1795722715188,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "与设计对齐"
+    },
+    {
+      "t": 1795722715614,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "输出原型草图"
+    },
+    {
+      "t": 1795722913890,
+      "type": "pomodoro",
+      "xp": 3,
+      "gold": 2,
+      "hp": 0,
+      "note": "25 分钟"
+    },
+    {
+      "t": 1795762747166,
+      "type": "task",
+      "xp": 6,
+      "gold": 2,
+      "hp": 0,
+      "note": "输出原型草图"
+    },
+    {
+      "t": 1795762747882,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "输出原型草图"
+    },
+    {
+      "t": 1796110354953,
+      "type": "daily",
+      "xp": 0,
+      "gold": 0,
+      "hp": -15,
+      "note": "13 个任务已过期"
+    },
+    {
+      "t": 1796110852960,
+      "type": "task",
+      "xp": 11,
+      "gold": 3,
+      "hp": 0,
+      "note": "阅读《深度工作》第 3 章"
+    },
+    {
+      "t": 1796110853942,
+      "type": "task",
+      "xp": 19,
+      "gold": 5,
+      "hp": 0,
+      "note": "周会：评审设计稿"
+    },
+    {
+      "t": 1796110862399,
+      "type": "task",
+      "xp": -11,
+      "gold": -3,
+      "hp": 0,
+      "note": "阅读《深度工作》第 3 章"
+    },
+    {
+      "t": 1796110863678,
+      "type": "task",
+      "xp": -19,
+      "gold": -5,
+      "hp": 0,
+      "note": "周会：评审设计稿"
+    },
+    {
+      "t": 1796110864180,
+      "type": "task",
+      "xp": -7,
+      "gold": -2,
+      "hp": 0,
+      "note": "站会同步进展"
+    },
+    {
+      "t": 1796110864680,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "喝够 8 杯水"
+    },
+    {
+      "t": 1796110865133,
+      "type": "task",
+      "xp": -6,
+      "gold": -2,
+      "hp": 0,
+      "note": "修复登录页样式错位"
+    }
+  ]
+}
