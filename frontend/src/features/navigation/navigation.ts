@@ -5,7 +5,7 @@ export const pageNames: Record<Page, string> = {
   workspace: '视频工作台', overview: '视频总览', learning: '学习视图', transcription: '字幕与转写', tasks: '任务中心', accounts: '账号与登录', settings: '设置',
 };
 export const pageIcons: Record<Page, IconName> = {
-  workspace: 'circle-play', overview: 'layout-dashboard', learning: 'book-open', transcription: 'captions', tasks: 'list-checks', accounts: 'user-round', settings: 'settings',
+  workspace: 'circle-play', overview: 'layout-dashboard', learning: 'file-play', transcription: 'captions', tasks: 'list-checks', accounts: 'user-round', settings: 'settings',
 };
 export const navigationGroups: { id: string; label: string; pages: readonly Page[] }[] = [
   { id: 'video', label: '处理视频', pages: ['workspace', 'overview'] },
