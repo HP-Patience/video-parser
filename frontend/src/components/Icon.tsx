@@ -24,6 +24,7 @@ const shapes = {
   'captions': <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M6 10h3m-3 4h3m6-4h3m-3 4h3" /></g>,
   'audio-lines': <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M3 10v4m4-7v10m5-14v18m5-15v12m4-8v4" />,
   'list-checks': <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m3 6 2 2 3-4m4 2h9M3 13h5m4 0h9M3 20h5m4 0h9" />,
+  'clipboard-check': <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="18" rx="2" /><path d="M9 4.5V3h6v1.5M8 13l2.5 2.5L16 10" /></g>,
   'user-round': <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></g>,
   'loader-circle': <path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 1 1-6.219-8.56" />,
   'sun': <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></g>,

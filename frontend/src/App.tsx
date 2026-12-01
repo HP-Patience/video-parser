@@ -862,6 +862,7 @@ export default function App() {
           }} />
           <TaskCenter onActivityChange={setActiveCount} onOpenWorkspace={() => navigate('workspace', true)} />
           </WorkbenchPage>
+        <WorkbenchPage page="todo" activePage={page}>{null}</WorkbenchPage>
         <WorkbenchPage page="accounts" activePage={page}>
           <Accounts visible={page === 'accounts'} focusPlatform={accountFocus} />
           </WorkbenchPage>
