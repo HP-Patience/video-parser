@@ -70,6 +70,18 @@ def main():
             app.locator(f'.kb-card:has-text("{title}")').click()
             expect(app.locator('#detail-card')).to_be_visible()
 
+            app.locator('[data-act="display"]').click()
+            expect(app.locator('.display-modal [data-s="popover"]')).to_have_class('on')
+            app.locator('.display-modal [data-s="sidebar"]').click()
+            page.wait_for_timeout(500)
+            page.reload()
+            expect(iframe).to_be_visible()
+            app.locator('.kb-col, .task-row').first.wait_for()
+            app.locator('[data-act="display"]').click()
+            expect(app.locator('.display-modal [data-s="sidebar"]')).to_have_class('on')
+            app.locator('.display-modal [data-s="popover"]').click()
+            page.wait_for_timeout(500)
+
             page.wait_for_timeout(800)
             iframe_url = iframe.get_attribute('src')
             state = page.request.get(urljoin(iframe_url, 'api/state')).json()

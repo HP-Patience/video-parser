@@ -39,7 +39,7 @@ export const S = {
     st.habits = st.habits || [];
     st.pomodoros = st.pomodoros || [];
     st.countdowns = st.countdowns || [];
-    if (st.settings.detailStyle == null) st.settings.detailStyle = 'sidebar';
+    if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
     if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
     if (st.settings.showDetail == null) st.settings.showDetail = true;
     for (const t of st.tasks) {

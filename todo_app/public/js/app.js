@@ -523,6 +523,7 @@ function openDisplaySettings() {
     b.addEventListener('click', () => {
       S.settings.detailStyle = b.dataset.s;
       S.touch();
+      void S.save();
       paint();
       detailEl.classList.toggle('popover', isPopover());
       if (selectedTaskId) {

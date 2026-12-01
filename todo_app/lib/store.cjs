@@ -31,7 +31,7 @@ function emptyState() {
       sidebarWidth: 245,
       showCompleted: true,
       showDetail: true,
-      detailStyle: 'sidebar',
+      detailStyle: 'popover',
       dateFormat: 'task',
       weekStart: 1,
       userName: '我',
