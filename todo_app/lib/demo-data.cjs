@@ -1,14 +1,12 @@
 'use strict';
 /**
- * 演示数据：开发阶段用，让界面一打开就有任务、习惯、番茄、RPG 进度可看。
+ * 演示数据：开发阶段用，让界面一打开就有任务、习惯和番茄记录可看。
  *
  * 设计约束：
  *  - 日期全部相对「今天」生成，所以隔多久打开都不会显示成一堆过期任务。
  *  - 纯函数：只依赖传入的 now，不碰文件系统，方便测试和复用。
  *  - 真实用户数据写入 data/store.json 后，本模块就不再参与（见 store.readStore）。
  */
-const rpg = require('./rpg.cjs');
-
 const uid = (p) => p + Math.random().toString(36).slice(2, 9);
 
 function buildDemoState(now = new Date()) {
@@ -106,7 +104,6 @@ function buildDemoState(now = new Date()) {
     content: '自然语言会被自动解析成日期、时间和标签，按 Enter 保存，Ctrl+Enter 保存并打开详情。'
   });
   add({ projectId: 'p_welcome', title: '📋 试试左侧的日历、四象限、番茄专注和习惯打卡', content: '四种视图都支持拖拽：日历里拖动任务改期，四象限里拖动换优先级，看板里拖动换分组。' });
-  add({ projectId: 'p_welcome', title: '🎨 右下角可切换深浅色主题', content: '设置里可以调整强调色、番茄时长，并导出 / 导入完整数据备份。' });
 
   const tags = [
     { id: 'g1', name: '重要', color: '#D93939' },
@@ -154,40 +151,11 @@ function buildDemoState(now = new Date()) {
     { id: 'cd3', name: '项目上线', date: day(21, 0, 0), color: '#2FBF71' }
   ];
 
-  /* RPG 进度：让角色页、Boss、宠物一打开就有东西可看，而不是全是 0 */
-  const player = rpg.defaultPlayer();
-  player.level = 6;
-  player.xp = 40;
-  player.gold = 320;
-  player.maxHp = rpg.BASE_HP + (player.level - 1) * rpg.RULES.levelUp.hpGain;
-  player.hp = player.maxHp;
-  player.equipment = {
-    weapon: 'weapon_warrior_1',
-    armor: 'armor_warrior_2',
-    head: 'head_warrior_1',
-    shield: null,
-    back: null,
-    body: null,
-    headAccessory: null,
-    eyewear: null
-  };
-  player.owned = ['weapon_warrior_0', 'armor_warrior_1', 'weapon_warrior_1', 'armor_warrior_2', 'head_warrior_1'];
-  player.pets = ['Alligator-Base', 'Wolf-Base', 'Fox-Base'];
-  player.mounts = ['Alligator-Base'];
-  player.currentPet = 'Wolf-Base';
-  player.currentMount = 'Alligator-Base';
-  player.counters = { tasks: 12, habits: 26, pomodoros: 21, faints: 0, battle: 9 };
-  player.bossCleared = ['slime'];
-  player.bossHp = { troll: 90 };
-  player.lastDailyCheck = key(now);
-  player.createdTime = now.getTime() - 86400000 * 20;
-
   return {
     schema: 1,
     rev: 1,
     updatedAt: now.getTime(),
     settings: {
-      theme: 'light',
       accent: '#4772FA',
       sidebarWidth: 245,
       showCompleted: true,
@@ -206,14 +174,6 @@ function buildDemoState(now = new Date()) {
     habits,
     pomodoros,
     countdowns,
-    player,
-    achievements: {},
-    events: [
-      { t: day(0, 9, 20), type: 'task', xp: 20, gold: 5, hp: 0, note: '站会同步进展' },
-      { t: day(0, 9, 50), type: 'pomodoro', xp: 3, gold: 2, hp: 0, note: '25 分钟' },
-      { t: day(0, 11, 5), type: 'task', xp: 12, gold: 3, hp: 0, note: '回复客户关于报价的邮件' },
-      { t: day(-1, 16, 30), type: 'task', xp: 18, gold: 4, hp: 0, note: '修复登录页样式错位' }
-    ],
     filters: [{ id: 'f1', name: '高优先级未安排', rule: { priorities: [3, 2], tags: [], range: 'nodate', keyword: '' } }]
   };
 }

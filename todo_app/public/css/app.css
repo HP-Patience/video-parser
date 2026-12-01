@@ -299,12 +299,15 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
 .icon-btn.active { color: var(--accent); background: var(--accent-soft); }
 
-#addbar-wrap { flex: none; padding: 0 24px 6px; max-width: 1120px; margin: 0 auto; width: 100%; }
+#addbar-wrap { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 24px 6px; width: 100%; }
 .addbar {
+  flex: 1;
+  min-width: 0;
   height: 36px; display: flex; align-items: center; gap: 8px;
   padding: 0 12px; background: var(--bg-input); border-radius: 10px;
   border: 1px solid transparent;
 }
+#view-tools { flex: none; display: flex; align-items: center; }
 .addbar:focus-within { background: var(--bg); border-color: var(--border-strong); }
 .qa-plus { color: var(--text-3); display: flex; }
 #qa-input { flex: 1; min-width: 60px; height: 34px; font-size: 13.5px; }
@@ -616,8 +619,8 @@ body[data-mode="list"] .detail-card:not(.popover) {
 
 /* --------------------------------- 看板 --------------------------------- */
 .kb-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.kanban { display: flex; gap: 12px; padding: 4px 24px 24px; overflow-x: auto; flex: 1; align-items: stretch; min-height: 0; }
-.kb-col { width: 186px; min-width: 186px; flex: none; display: flex; flex-direction: column; max-height: 100%; }
+.kanban { display: grid; grid-template-columns: repeat(var(--kb-count, 4), minmax(0, 1fr)); gap: 12px; padding: 4px 24px 24px; flex: 1; align-items: stretch; min-height: 0; overflow: hidden; }
+.kb-col { width: auto; min-width: 0; display: flex; flex-direction: column; max-height: 100%; }
 .kb-col-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px 10px; font-size: 13.5px; font-weight: 600; overflow: hidden; white-space: nowrap; }
 .kb-col-head .cnt { color: var(--text-3); font-weight: 400; font-size: 13px; }
 .kb-col-head .spacer { flex: 1; }
@@ -1732,7 +1735,7 @@ button.wk2-slot:hover, button.wk2-slot:focus-visible { background: var(--bg-hove
 
 /* 超宽屏：给内容更多宽度，避免两侧留白过多 */
 @media (min-width: 1800px) {
-  .tb-inner, .content-inner, #addbar-wrap, .rpg-page, .reward-page, .stats-wrap, .cd-wrap { max-width: 1280px; }
+  .tb-inner, .content-inner, .rpg-page, .reward-page, .stats-wrap, .cd-wrap { max-width: 1280px; }
 }
 
 /* 画布类页面（日历/四象限/习惯/番茄/看板/时间线）：顶栏不套内容列，跟随页面自身的左右内边距 */

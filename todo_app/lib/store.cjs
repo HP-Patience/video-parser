@@ -5,7 +5,6 @@
  */
 const fs = require('fs');
 const path = require('path');
-const rpg = require('./rpg.cjs');
 const demo = require('./demo-data.cjs');
 
 const ROOT = path.join(__dirname, '..');
@@ -28,7 +27,6 @@ function emptyState() {
     rev: 0,
     updatedAt: now,
     settings: {
-      theme: 'light',
       accent: '#4772FA',
       sidebarWidth: 245,
       showCompleted: true,
@@ -49,11 +47,7 @@ function emptyState() {
     habits: [],
     pomodoros: [],
     countdowns: [],
-    filters: [],
-    rewards: [],
-    achievements: {},
-    player: rpg.defaultPlayer(),
-    events: []
+    filters: []
   };
 }
 
@@ -68,14 +62,10 @@ function normalize(data) {
   out.settings.pomo = Object.assign({}, def.pomo, src.pomo || {});
   out.settings.sound = Object.assign({}, def.sound, src.sound || {});
   out.settings.shortcuts = Object.assign({}, def.shortcuts, src.shortcuts || {});
-  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns', 'rewards']) {
+  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
     if (!Array.isArray(out[key])) out[key] = [];
   }
-  out.player = rpg.normalizePlayer(out.player);
-  if (!Array.isArray(out.events)) out.events = [];
-  if (!out.achievements || typeof out.achievements !== 'object' || Array.isArray(out.achievements)) {
-    out.achievements = {};
-  }
+  for (const key of ['rewards', 'achievements', 'player', 'events']) delete out[key];
   if (!out.projects.some((p) => p.id === 'inbox')) out.projects.unshift(base.projects[0]);
   return out;
 }
@@ -170,7 +160,7 @@ function mergeStates(base, disk, incoming) {
   }
 
   // 3) 其余集合（清单/标签/习惯/番茄/过滤器/倒数日）：界面有内容的集合才整体采用
-  for (const key of ['projects', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns', 'rewards']) {
+  for (const key of ['projects', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
     const inc = incoming[key];
     const bs = base[key] || [];
     if (!Array.isArray(inc)) continue;

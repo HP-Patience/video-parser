@@ -4,7 +4,6 @@ import { S, repeatText } from './store.js';
 import { esc, fmtDateTime, fmtFullDate, renderMarkdown, fmtTime, WEEK_CN, startOfDay } from './util.js';
 import { datePicker, menu, toast, promptDialog, confirmDialog } from './ui.js';
 import { dateLabel } from './renderers.js';
-import { rewardForTask, taskContext } from './rpg.js';
 
 const PRIO_LABEL = { 0: '无优先级', 1: '低优先级', 2: '中优先级', 3: '高优先级' };
 const PRIO_COLOR = { 0: 'var(--text-3)', 1: 'var(--p3)', 2: 'var(--p2)', 3: 'var(--p1)' };
@@ -84,15 +83,7 @@ export function renderDetail(card, ctx) {
       </div>
 
       <div class="dc-meta">
-        ${done
-          ? `<span>完成于 ${esc(fmtDateTime(t.completedTime))}</span>`
-          : (() => {
-            const rw = rewardForTask(t, taskContext(S.state, t));
-            const bits = [`+${rw.xp} XP`, `+${rw.gold} 金币`];
-            if (rw.complexity) bits.push(`难度加成 +${rw.complexity}`);
-            if (rw.weight !== 1) bits.push(`清单 ${rw.weight}x`);
-            return `<span class="dc-rpg">完成可得 ${bits.join(' · ')}</span>`;
-          })()}
+        ${done ? `<span>完成于 ${esc(fmtDateTime(t.completedTime))}</span>` : ''}
         <span>创建于 ${esc(fmtDateTime(t.createdTime))}</span>
       </div>
     </div>

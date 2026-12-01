@@ -1,6 +1,5 @@
 // 状态与数据操作
 import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp, beep } from './util.js';
-import { rewardForTask, taskContext, applyDelta } from './rpg.js';
 
 const API = '/api/state';
 
@@ -28,7 +27,6 @@ export const S = {
       pomodoros: st.pomodoros || [],
       filters: st.filters || [],
       countdowns: st.countdowns || [],
-      rewards: st.rewards || [],
       settings: st.settings || {}
     }));
   },
@@ -104,8 +102,6 @@ export const S = {
       // 基线是刚发出去的快照，不包含请求途中发生的编辑。
       this.base = submitted;
       if (j && j.merged) this.emit('external-change');
-      if (j && j.player) this.applyPlayer(j.player, true);
-      if (j && Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
       this.emit('saved');
       return true;
     } catch (err) {
@@ -128,37 +124,6 @@ export const S = {
       });
       this._dirty = false;
     } catch (_) {}
-  },
-
-  /* ------------------------------- RPG 状态 ----------------------------- */
-  /** 用服务端返回的 player 覆盖本地（silent 时不触发界面重绘，交给调用方决定） */
-  applyPlayer(player, silent = false) {
-    if (!player) return;
-    this.state.player = player;
-    if (!silent) this.emit('player-change', player);
-  },
-
-  /**
-   * 商店 / 换装 / 外观：统一交给服务端处理，成功后用返回值刷新本地 player。
-   * 返回 { ok, player?, error? }
-   */
-  async rpgAction(action) {
-    try {
-      const res = await fetch('/api/rpg', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(action)
-      });
-      const j = await res.json().catch(() => null);
-      if (!res.ok || !j || j.ok === false) {
-        return { ok: false, error: (j && j.error) || `操作失败（${res.status}）` };
-      }
-      this.applyPlayer(j.player);
-      if (Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
-      return { ok: true, player: j.player, item: j.item, boss: j.boss || null };
-    } catch (err) {
-      return { ok: false, error: String(err && err.message ? err.message : err) };
-    }
   },
 
   /* ------------------------------- 选择器 ----------------------------- */
@@ -334,7 +299,6 @@ export const S = {
       t.completedTime = null;
       t.modifiedTime = Date.now();
       this.touch();
-      this._rpgFor(t, -1); // 取消完成：退经验金币，不飘字
       return { repeated: false };
     }
     // 重复任务：留一条已完成的历史副本，原任务滚动到下一次
@@ -354,7 +318,6 @@ export const S = {
         if (t.startDate) t.startDate = next;
         t.modifiedTime = Date.now();
         this.touch();
-        this._rpgFor(history, 1);
         this._doneSound();
         return { repeated: true, next };
       }
@@ -363,7 +326,6 @@ export const S = {
     t.completedTime = Date.now();
     t.modifiedTime = Date.now();
     this.touch();
-    this._rpgFor(t, 1);
     this._doneSound();
     const parent = t.parentId && this.task(t.parentId);
     if (parent && !parent.deleted && parent.status !== 2 && this.children(parent.id).every((child) => child.status === 2)) {
@@ -377,24 +339,6 @@ export const S = {
     const cfg = (this.state && this.state.settings && this.state.settings.sound) || {};
     if (cfg.taskDone === false) return;
     beep('done');
-  },
-
-  /**
-   * RPG 乐观结算：界面点完成立即涨经验/金币，服务端保存时会用同一套规则再算一遍。
-   * sign：1 完成，-1 取消完成。
-   */
-  _rpgFor(task, sign) {
-    try {
-      const ctx = taskContext(this.state, task);
-      const reward = rewardForTask(task, ctx);
-      const result = applyDelta(this.state, { xp: reward.xp * sign, gold: reward.gold * sign });
-      const plus = sign > 0 ? 1 : -1;
-      this.state.player.counters.battle = Math.max(0, (Number(this.state.player.counters.battle) || 0) + plus);
-      if (sign > 0) this.emit('rpg-reward', { task, reward, result });
-      else this.emit('rpg-refund', { task, result });
-    } catch (err) {
-      console.error('RPG 结算失败', err);
-    }
   },
 
   removeTask(id) {

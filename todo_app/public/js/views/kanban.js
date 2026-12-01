@@ -58,22 +58,23 @@ export function renderKanban(container, ctx) {
     cols = defs.map((d) => ({ key: d.key, name: d.name, color: d.color, tasks: tasks.filter((t) => bucket(t) === d.key) }));
   }
 
-  container.innerHTML = `<div class="kb-wrap"><div style="display:flex;justify-content:flex-end;padding:2px 24px 6px">
-      <div class="row">
-        <span style="font-size:12px;color:var(--text-3);margin-right:6px">分组</span>
-        <div class="seg" data-gb>
-          ${[
-            ['project', '清单'],
-            ['priority', '优先级'],
-            ['tag', '标签'],
-            ['date', '日期']
-          ]
-            .map(([k, label]) => `<button class="${groupBy === k ? 'on' : ''}" data-g="${k}">${label}</button>`)
-            .join('')}
-        </div>
+  const tools = document.getElementById('view-tools');
+  tools.innerHTML = `<div class="row">
+      <span style="font-size:12px;color:var(--text-3);margin-right:6px">分组</span>
+      <div class="seg" data-gb>
+        ${[
+          ['project', '清单'],
+          ['priority', '优先级'],
+          ['tag', '标签'],
+          ['date', '日期']
+        ]
+          .map(([k, label]) => `<button class="${groupBy === k ? 'on' : ''}" data-g="${k}">${label}</button>`)
+          .join('')}
       </div>
-    </div>
-    <div class="kanban">
+    </div>`;
+
+  container.innerHTML = `<div class="kb-wrap">
+    <div class="kanban" style="--kb-count:${Math.max(1, cols.length)}">
       ${cols
         .map(
           (c) => `<div class="kb-col" data-col="${esc(String(c.key))}">
@@ -102,7 +103,7 @@ export function renderKanban(container, ctx) {
         .join('')}
     </div></div>`;
 
-  container.querySelectorAll('[data-g]').forEach((b) =>
+  tools.querySelectorAll('[data-g]').forEach((b) =>
     b.addEventListener('click', () => {
       groupByMap[key] = b.dataset.g;
       ctx.refreshList();

@@ -7,10 +7,6 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const store = require('./lib/store.cjs');
-const rpg = require('./lib/rpg.cjs');
-const shop = require('./lib/shop.cjs');
-const review = require('./lib/review.cjs');
-const achievements = require('./lib/achievements.cjs');
 const { calendarFeed } = require('./lib/calendar-feed.cjs');
 
 const ROOT = __dirname;
@@ -20,22 +16,6 @@ const DATA_DIR = store.DATA_DIR;
 const DESKTOP_CHILD = process.env.DIDA_DESKTOP_CHILD === '1';
 
 store.ensureDirs();
-
-/** 当前战力：等级 + 装备（按道具目录折算）+ 宠物/坐骑 + 已解锁成就 */
-function powerOf(state) {
-  const p = rpg.ensure(state);
-  let gearScore = 0;
-  try {
-    const cat = shop.catalog();
-    for (const slot of Object.keys(p.equipment || {})) {
-      const key = p.equipment[slot];
-      if (key && cat[key]) gearScore += rpg.gearPower(cat[key].v);
-    }
-  } catch (_) {}
-  achievements.check(state);
-  const unlocked = achievements.progressList(state).filter((a) => a.unlocked).length;
-  return rpg.power(p, { gearScore, achievements: unlocked });
-}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -134,9 +114,6 @@ const server = http.createServer(async (req, res) => {
       const incomingRaw = body && body.state ? body.state : body;
       const base = body && body.state ? body.base : null;
       const disk = readStore();
-      // 合并过程会就地修改 disk 里的对象，结算比对需要改之前的副本
-      const diskSnapshot = JSON.parse(JSON.stringify(disk));
-
       let incoming = store.normalize(incomingRaw);
       let merged = false;
       if (base) {
@@ -146,86 +123,13 @@ const server = http.createServer(async (req, res) => {
         incoming = combined;
       }
       incoming.rev = disk.rev;
-      // RPG 结算：比对磁盘版本与本次提交（完成/取消任务、习惯达标、番茄），再补当日过期检查
-      const rpgResult = rpg.tick(incoming, diskSnapshot);
-      const freshAchv = achievements.check(incoming);
       await writeStore(incoming);
 
       if (base && merged) {
         // 只告诉前端"发生了合并"，不把整份状态推回去（避免打断正在编辑的界面）
-        return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt, merged: true, rpg: rpgResult, player: incoming.player, achievements: freshAchv });
+        return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt, merged: true });
       }
-      return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt, rpg: rpgResult, player: incoming.player, achievements: freshAchv });
-    }
-
-    // 成就进度（会顺带补发历史成就，但不落盘 —— 下次保存时自然带上）
-    if (p === '/api/achievements' && req.method === 'GET') {
-      const state = readStore();
-      achievements.check(state);
-      const list = achievements.progressList(state);
-      return sendJson(res, 200, {
-        ok: true,
-        unlocked: list.filter((a) => a.unlocked).length,
-        total: list.length,
-        list
-      });
-    }
-
-    // 周期回顾：界面的「回顾」页直接用服务端算好的结果，避免前后端两套统计逻辑
-    if (p === '/api/review' && req.method === 'GET') {
-      const period = url.searchParams.get('period') || 'week';
-      const state = readStore();
-      return sendJson(res, 200, { ok: true, report: review.build(state, { period }) });
-    }
-
-    // 商店 / 换装 / 外观：player 的改动统一走服务端，避免和自动结算打架
-    if (p === '/api/rpg' && req.method === 'GET') {
-      return sendJson(res, 200, {
-        ok: true,
-        prices: { pet: shop.PET_PRICE, mount: shop.MOUNT_PRICE },
-        counts: { pets: shop.stable().pets.length, mounts: shop.stable().mounts.length },
-        bosses: rpg.BOSSES
-      });
-    }
-
-    if (p === '/api/rpg' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req));
-      const state = readStore();
-      let result;
-      try {
-        if (body.action === 'buy') {
-          result = shop.buy(state, String(body.key || ''));
-        } else if (body.action === 'equip') {
-          result = shop.equip(state, String(body.slot || ''), body.key == null ? null : String(body.key));
-        } else if (body.action === 'appearance') {
-          result = shop.setAppearance(state, body.patch || {});
-        } else if (body.action === 'buyPet') {
-          result = shop.buyPet(state, String(body.key || ''));
-        } else if (body.action === 'pet') {
-          result = shop.setPet(state, body.key == null ? null : String(body.key));
-        } else if (body.action === 'feed') {
-          result = shop.feedPet(state, String(body.key || ''));
-        } else if (body.action === 'mount') {
-          result = shop.setMount(state, body.key == null ? null : String(body.key));
-        } else if (body.action === 'redeem') {
-          result = shop.redeemReward(state, String(body.id || ''));
-        } else if (body.action === 'challenge') {
-          result = rpg.challenge(state, String(body.id || ''), { power: powerOf(state) });
-        } else {
-          return sendJson(res, 400, { ok: false, error: `未知操作：${body.action}` });
-        }
-      } catch (err) {
-        return sendJson(res, 400, { ok: false, error: String(err && err.message ? err.message : err) });
-      }
-      const freshAchv = achievements.check(state);
-      await writeStore(state);
-      return sendJson(res, 200, {
-        ok: true,
-        player: state.player,
-        item: result.item || null,
-        boss: result && result.boss ? result : null,
-        achievements: freshAchv
-      });
+      return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt });
     }
 
     if (p === '/api/export' && req.method === 'GET') {

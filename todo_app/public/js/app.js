@@ -9,8 +9,6 @@ import { parseQuickAdd, describeParse } from './nlp.js';
 import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
 import { renderPomodoro, startFocusOn, closeImmersive } from './views/pomodoro.js';
-import { renderPlayer } from './views/player.js';
-import { ensurePlayer, progress, avatarHtml } from './rpg.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 import { animateTaskExit, cancelTaskExit } from './task-motion.js';
@@ -29,6 +27,7 @@ const topCount = document.getElementById('tb-count');
 const topActions = document.getElementById('tb-actions');
 const addbarWrap = document.getElementById('addbar-wrap');
 const addbarEl = document.getElementById('addbar');
+const viewTools = document.getElementById('view-tools');
 const qaInput = document.getElementById('qa-input');
 const qaHint = document.getElementById('qa-hint');
 const qaDateBtn = document.getElementById('qa-date');
@@ -36,8 +35,9 @@ const quickMode = new URLSearchParams(location.search).get('mode') === 'quick-ad
 const quickApp = document.getElementById('quick-add-app');
 const quickInput = document.getElementById('quick-input');
 const quickHint = document.getElementById('quick-hint');
+let hostTheme = new URLSearchParams(location.search).get('theme');
 
-const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant', 'player', 'reward'];
+const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant'];
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
@@ -50,8 +50,6 @@ const SMART = {
   habits: { name: '习惯', ico: 'habit' },
   stats: { name: '统计', ico: 'chart' },
   countdown: { name: '倒数纪念日', ico: 'starBadge' },
-  player: { name: '角色', ico: 'crown' },
-  reward: { name: '奖励', ico: 'starBadge' },
   assistant: { name: '滴答助手', ico: 'sparkle' },
   completed: { name: '已完成', ico: 'check' },
   trash: { name: '垃圾桶', ico: 'trash' }
@@ -116,8 +114,7 @@ const ctx = {
 
 /* -------------------------------- 主题 -------------------------------- */
 function isDark() {
-  const t = S.settings.theme || 'light';
-  return t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return hostTheme === 'dark';
 }
 function applyTheme() {
   document.body.dataset.theme = isDark() ? 'dark' : 'light';
@@ -125,6 +122,12 @@ function applyTheme() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = isDark() ? '#1b1b1b' : '#ffffff';
 }
+window.addEventListener('message', (event) => {
+  if (event.data?.type !== 'video-parser-theme') return;
+  if (event.data.theme !== 'light' && event.data.theme !== 'dark') return;
+  hostTheme = event.data.theme;
+  applyTheme();
+});
 
 /* ------------------------------ 图标导航栏 ------------------------------ */
 // 番茄在官方侧栏是个纯圆环图形（非 sprite）：外圈 r=170 sw=60，内圆 r=72
@@ -143,10 +146,7 @@ function railItem({ key, ico, off, count, active, cls = '', title, act }) {
 
 function renderRail() {
   const k = viewKey();
-  const p = ensurePlayer(S.state);
-  railTop.innerHTML = `<div class="rail-avatar rpg-rail-avatar" data-act="player" title="${esc(
-    (S.settings.userName || '我')
-  )} · Lv ${p.level} · 点击查看角色">${avatarHtml(p, 30)}<span class="crown rpg-level">${p.level}</span></div>`;
+  railTop.innerHTML = '';
 
   // 官方顺序（实测）：列表 → 日历 → 四象限 → 习惯 → AI → 倒数日 → 番茄 → 搜索
   railMain.innerHTML = [
@@ -157,7 +157,6 @@ function renderRail() {
     railItem({ key: 'smart:assistant', off: 'v1_TabAI', active: k === 'smart:assistant', title: '滴答助手' }),
     railItem({ key: 'smart:countdown', off: 'countdown-sidebar', active: k === 'smart:countdown', title: '倒数纪念日' }),
     railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
-    railItem({ key: 'smart:reward', ico: 'starBadge', active: k === 'smart:reward', title: '奖励（金币兑换）' }),
     railItem({ act: 'search', off: 'search-sidebar', title: '搜索（Ctrl+F）' })
   ].join('');
 
@@ -166,8 +165,6 @@ function renderRail() {
     railItem({ act: 'notice', ico: 'bell', title: '提醒' }),
     railItem({ act: 'help', ico: 'help', title: '更多' })
   ].join('');
-
-  railTop.querySelector('[data-act="player"]')?.addEventListener('click', () => setView({ type: 'smart', id: 'player' }));
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
     node.addEventListener('click', () => {
@@ -333,17 +330,6 @@ function currentMeta() {
   return { name: '任务', ico: 'list' };
 }
 
-/* RPG 小徽章：等级 + 经验条 + 金币，点开角色页 */
-function rpgChipHtml() {
-  const p = ensurePlayer(S.state);
-  const pr = progress(p);
-  return `<button class="rpg-chip" data-act="rpg" title="Lv ${pr.level} · ${pr.xp}/${pr.need} XP · ${pr.gold} 金币">
-    <span class="rpg-chip-lv">Lv ${pr.level}</span>
-    <span class="rpg-chip-bar"><i style="width:${(pr.pct * 100).toFixed(1)}%"></i></span>
-    <span class="rpg-chip-gold"><em></em>${pr.gold}</span>
-  </button>`;
-}
-
 function renderTopbar() {
   const meta = currentMeta();
   topName.textContent = meta.name;
@@ -355,8 +341,6 @@ function renderTopbar() {
   topCount.textContent = n ? n : '';
 
   const actions = [];
-  actions.push(rpgChipHtml());
-  actions.push('<span class="tb-sep"></span>');
   if (!fullWidth) {
     actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('bulb', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
@@ -367,7 +351,6 @@ function renderTopbar() {
   topActions.innerHTML = actions.join('');
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
-  topActions.querySelector('[data-act="rpg"]')?.addEventListener('click', () => setView({ type: 'smart', id: 'player' }));
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
   topActions.querySelector('[data-act="today"]')?.addEventListener('click', () => setView(TODAY));
@@ -579,7 +562,6 @@ function renderContent() {
   const mode = getViewMode();
   if (view.type === 'smart') {
     if (view.id === 'pomodoro') return renderPomodoro(contentEl, ctx);
-    if (view.id === 'player') return renderPlayer(contentEl, ctx);
   }
   if (mode === 'kanban') return renderKanban(contentEl, ctx);
   return renderList(contentEl, ctx);
@@ -598,12 +580,13 @@ function refreshAll() {
   panelEl.classList.toggle('collapsed', fullWidth);
   renderTopbar();
   addbarWrap.classList.toggle('hidden', fullWidth || S.settings.showAddbar === false);
+  viewTools.innerHTML = '';
   renderContent();
   renderDetail(detailEl, ctx);
 }
 
 function setView(v) {
-  if (v.type !== 'smart' || !['today', 'player', 'pomodoro'].includes(v.id)) return;
+  if (v.type !== 'smart' || !['today', 'pomodoro'].includes(v.id)) return;
   closeImmersive();
   view = v;
   searchQuery = '';
@@ -1114,7 +1097,6 @@ function buildPalette(q) {
   items.push({ label: '新建任务', icon: 'plus', hint: 'Alt+Shift+A', run: () => { addbarWrap.classList.remove('hidden'); qaInput.focus(); } });
   items.push({ label: '新建清单', icon: 'folder', run: () => newProjectDialog() });
   items.push({ label: '设置', icon: 'settings', run: () => openSettings() });
-  items.push({ label: '切换主题', icon: 'moon', run: () => toggleTheme() });
   if (q) {
     const ql = q.toLowerCase();
     for (const t of S.rootTasks().filter((t) => t.title.toLowerCase().includes(ql)).slice(0, 8)) {
@@ -1394,13 +1376,6 @@ function colorPicker(anchor, current, onPick) {
   box.querySelectorAll('.swatch').forEach((b) => b.addEventListener('click', () => { closeMenu(); onPick(b.dataset.c); }));
 }
 
-function toggleTheme() {
-  S.settings.theme = isDark() ? 'light' : 'dark';
-  S.touch();
-  applyTheme();
-  refreshAll();
-}
-
 /* ------------------------------ 过滤器 ------------------------------ */
 function editFilter(id) {
   const f = id ? S.state.filters.find((x) => x.id === id) : null;
@@ -1447,10 +1422,6 @@ function openSettings() {
     width: 560,
     body: `<div class="settings-section">
         <h3>外观</h3>
-        <div class="setting-row"><div class="label">主题</div>
-          <div class="seg" id="s-theme">
-            ${[['light', '浅色'], ['dark', '深色'], ['auto', '跟随系统']].map(([k, l]) => `<button data-t="${k}" class="${S.settings.theme === k ? 'on' : ''}">${l}</button>`).join('')}
-          </div></div>
         <div class="setting-row"><div class="label">强调色</div>
           <div class="swatches" id="s-accent">${PROJECT_COLORS.map((x) => `<span class="swatch" data-c="${x}" style="background:${x};${x === S.settings.accent ? 'border-color:var(--text)' : ''}"></span>`).join('')}</div></div>
         <div class="setting-row"><div class="label">显示已完成任务<div class="desc">在列表中展示已完成分组</div></div>
@@ -1485,13 +1456,6 @@ function openSettings() {
       </div>`,
     footer: `<button class="btn primary" data-close2>完成</button>`
   });
-  m.box.querySelectorAll('#s-theme button').forEach((b) => b.addEventListener('click', () => {
-    S.settings.theme = b.dataset.t;
-    S.touch();
-    applyTheme();
-    refreshAll();
-    m.box.querySelectorAll('#s-theme button').forEach((x) => x.classList.toggle('on', x === b));
-  }));
   m.box.querySelectorAll('#s-accent .swatch').forEach((b) => b.addEventListener('click', () => {
     S.settings.accent = b.dataset.c;
     S.touch();
@@ -1608,47 +1572,6 @@ function notifyTask(t) {
 }
 
 /* ------------------------------ RPG 即时反馈 ------------------------------ */
-// 记录鼠标位置，飘字出现在刚点的地方
-let pointer = { x: window.innerWidth - 220, y: 96 };
-document.addEventListener('mousemove', (e) => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
-
-function floatText(text, x, y, kind = 'xp') {
-  const node = document.createElement('div');
-  node.className = `rpg-float ${kind}`;
-  node.textContent = text;
-  node.style.left = `${Math.round(x)}px`;
-  node.style.top = `${Math.round(y)}px`;
-  document.body.appendChild(node);
-  setTimeout(() => node.remove(), 1100);
-}
-
-function bindRpgFeedback() {
-  S.on('rpg-reward', ({ reward, result }) => {
-    if (reward.xp > 0) floatText(`+${reward.xp} XP`, pointer.x - 12, pointer.y - 30);
-    if (reward.gold > 0) floatText(`+${reward.gold} 金币`, pointer.x - 12, pointer.y - 8, 'gold');
-    if (result.levels && result.levels.length) {
-      const lv = result.levels[result.levels.length - 1];
-      toast(`升级！现在是 Lv ${lv}`, 'crown');
-    }
-    if (result.fainted) toast('生命归零，掉了一级', 'info');
-    renderRail();
-    renderTopbar();
-  });
-  S.on('rpg-refund', () => {
-    renderRail();
-    renderTopbar();
-  });
-  // 商店/换装/外观走服务端，成功后刷新左栏与顶栏（角色页自己会重绘）
-  S.on('player-change', () => {
-    renderRail();
-    renderTopbar();
-  });
-  // 成就解锁：服务端判定后回传，这里只负责报喜
-  S.on('achievements', (list) => {
-    for (const a of list) toast(`${a.emoji || '🏅'} 解锁成就：${a.name}`, 'starBadge');
-  });
-}
-
 /* -------------------------------- 启动 -------------------------------- */
 async function boot() {
   await S.init();
@@ -1659,7 +1582,6 @@ async function boot() {
     window.DIDA = { S, refreshAll, get view() { return view; } };
     return;
   }
-  bindRpgFeedback();
   await bindMainTauriEvents();
   const entryMode = new URLSearchParams(location.search).get('view');
   if (entryMode === 'list' || entryMode === 'kanban') setViewMode(entryMode);
@@ -1698,12 +1620,8 @@ async function boot() {
   setInterval(checkReminders, 20000);
   setTimeout(checkReminders, 1500);
 
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (S.settings.theme === 'auto') { applyTheme(); refreshAll(); }
-  });
-
   window.DIDA = {
-    S, setView, openTask, closeTask, refreshAll, openSettings, openPalette, openSearch, toggleTheme,
+    S, setView, openTask, closeTask, refreshAll, openSettings, openPalette, openSearch,
     get view() { return view; }
   };
 }
