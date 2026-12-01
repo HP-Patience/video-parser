@@ -72,7 +72,7 @@ body {
 
 .brand-mark .icon { width: 23px; height: 23px; }
 
-.fluid-nav-shell { position: relative; flex: 1 1 auto; min-height: 0; }
+.fluid-nav-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .sidebar-nav { position: relative; z-index: 1; gap: 25px; padding: 2px 1px 18px; }
 .nav-group { gap: 7px; }
 .nav-caption {
@@ -96,28 +96,29 @@ body {
   font-size: var(--font-size-control);
 }
 
-.nav-button-label { transition: color .12s ease; }
 .fluid-nav-capsule {
-  position: absolute;
-  z-index: 0;
-  left: 1px;
+  position: fixed;
+  z-index: 71;
   top: 0;
-  display: flex;
-  align-items: center;
-  height: 43px;
+  height: 36px;
   overflow: hidden;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--color-fill-primary);
-  color: var(--color-on-primary);
-  box-shadow: 0 8px 18px rgb(45 42 34 / 0.12);
+  border-radius: var(--radius-full);
+  background: #222126;
+  color: #faf8f5;
+  box-shadow: 0 0 0 1px #ffffff29, 0 5px 16px #0003;
   pointer-events: none;
   white-space: nowrap;
-  transition: transform .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1), opacity .12s ease;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-semibold);
 }
-.fluid-nav-capsule .icon { flex: 0 0 17px; width: 17px; height: 17px; }
-.fluid-nav-capsule span { overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: no-preference) {
+  .fluid-nav-capsule.is-animating, .fluid-nav-capsule.is-animating .fluid-nav-track {
+    transition: transform .43s cubic-bezier(.16, 1, .3, 1);
+  }
+  .fluid-nav-capsule.is-animating { transition-property: transform, width; }
+}
+.fluid-nav-track { position: absolute; top: 0; left: 14px; }
+.fluid-nav-track span { position: absolute; left: 0; width: max-content; line-height: 36px; }
 .modern-app .nav-button:hover:not(:disabled) {
   color: var(--color-text);
   background: var(--color-fill-hover);
@@ -143,28 +144,39 @@ body {
   border-top-color: color-mix(in srgb, var(--color-border) 78%, transparent);
 }
 
-/* The capsule owns the selected and preview fills; the buttons keep the hit area and focus ring. */
-.modern-app .fluid-nav-shell .nav-button,
-.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled),
-.modern-app .fluid-nav-shell .nav-button[aria-current=page] {
+.modern-app button.sidebar-collapse {
+  margin-left: auto;
+  flex: 0 0 32px;
+  width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+  color: var(--color-text-secondary);
 }
-.modern-app .fluid-nav-shell .nav-button[aria-current=page] .nav-button-label,
-.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled) .nav-button-label,
-.modern-app .fluid-nav-shell .nav-button:focus-visible .nav-button-label { color: transparent; }
-.modern-app .fluid-nav-shell .nav-button[aria-current=page] .icon,
-.modern-app .fluid-nav-shell .nav-button:hover:not(:disabled) .icon,
-.modern-app .fluid-nav-shell .nav-button:focus-visible .icon { opacity: 0; }
+.sidebar-collapse:hover:not(:disabled) { background: var(--color-fill-hover); color: var(--color-text); }
+.sidebar-collapse .icon { width: 16px; height: 16px; transform: rotate(90deg); }
+.sidebar-collapsed .sidebar-collapse .icon { transform: rotate(-90deg); }
 
-@media (max-width: 760px) {
-  .fluid-nav-capsule { transition-duration: .28s; }
+.sidebar-collapsed { --sidebar-width: 76px; }
+.sidebar-collapsed .app-sidebar { padding-inline: 10px; }
+.sidebar-collapsed .brand { justify-content: center; padding-inline: 0; }
+.sidebar-collapsed :is(.brand-copy, .brand-mark) { display: none; }
+.modern-app.sidebar-collapsed button.sidebar-collapse { margin: 0; }
+.sidebar-collapsed :is(.nav-caption, .nav-button-label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .fluid-nav-capsule, .nav-button-label { transition: none; }
-}
+.modern-app.sidebar-collapsed .nav-button { justify-content: center; padding-inline: 0; }
+.sidebar-collapsed .nav-button .icon { flex: none; }
+.sidebar-collapsed .nav-count { position: absolute; top: 2px; right: 2px; }
+.sidebar-collapsed .sidebar-nav { scrollbar-gutter: auto; }
 
 .app-shell {
   margin-left: calc(var(--sidebar-width) + var(--soft-shell-gap));

@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import Icon from './Icon';
 import ThemeMorphIcon from './ThemeMorphIcon';
 import FluidNavTooltip from './FluidNavTooltip';
@@ -20,13 +20,18 @@ export default function WorkbenchLayout({ page, mobile, menuOpen, activeCount,
   children, overlays }: Props) {
   const { theme, toggleTheme } = useTheme();
   const running = activeCount ?? 0;
-  return <div className="modern-app">
+  const [desktopCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarCollapsed = !mobile && desktopCollapsed;
+  return <div className={'modern-app' + (sidebarCollapsed ? ' sidebar-collapsed' : '')}>
     {menuOpen && <button className="nav-scrim" aria-label="关闭导航菜单" onClick={onCloseMenu} />}
-    <aside ref={sidebarRef} className={'app-sidebar' + (menuOpen ? ' open' : '')}
+    <aside id="app-sidebar" ref={sidebarRef} className={'app-sidebar' + (menuOpen ? ' open' : '')}
       aria-label="主导航" inert={mobile && !menuOpen}
       role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined}>
-      <div className="brand"><span className="brand-mark"><Icon name="clapperboard" /></span><div className="brand-copy"><strong>Video Parser</strong></div></div>
-      <FluidNavTooltip page={page} mobile={mobile} activeCount={running} onNavigate={onNavigate} />
+      <div className="brand"><span className="brand-mark"><Icon name="clapperboard" /></span><div className="brand-copy"><strong>Video Parser</strong></div>
+        {!mobile && <button className="sidebar-collapse" type="button" aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'}
+          aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(value => !value)}><Icon name="chevron-down" /></button>}
+      </div>
+      <FluidNavTooltip page={page} mobile={mobile} collapsed={sidebarCollapsed} activeCount={running} onNavigate={onNavigate} />
     </aside>
     <div className="app-shell" inert={menuOpen}>
       <header className="app-topbar">
