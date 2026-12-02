@@ -44,9 +44,7 @@ function emptyState() {
     projects: [{ id: 'inbox', name: '收集箱', color: '', isInbox: true, viewMode: 'list', sortOrder: 0, closed: false }],
     tasks: [],
     tags: [],
-    habits: [],
     pomodoros: [],
-    countdowns: [],
     filters: []
   };
 }
@@ -62,9 +60,23 @@ function normalize(data) {
   out.settings.pomo = Object.assign({}, def.pomo, src.pomo || {});
   out.settings.sound = Object.assign({}, def.sound, src.sound || {});
   out.settings.shortcuts = Object.assign({}, def.shortcuts, src.shortcuts || {});
-  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
+  for (const key of ['projects', 'tasks', 'tags', 'pomodoros', 'filters']) {
     if (!Array.isArray(out[key])) out[key] = [];
   }
+  delete out.habits;
+  delete out.countdowns;
+  out.pomodoros.forEach((pomodoro) => delete pomodoro.habitId);
+  const usedTaskIds = new Set(out.tasks.filter((task) => task.id).map((task) => String(task.id)));
+  out.tasks.forEach((task, index) => {
+    if (!task.id) {
+      const created = Number(task.createdTime) || 0;
+      let id = `t_legacy_${created.toString(36)}_${index.toString(36)}`;
+      let suffix = 1;
+      while (usedTaskIds.has(id)) id = `t_legacy_${created.toString(36)}_${index.toString(36)}_${suffix++}`;
+      task.id = id;
+    }
+    usedTaskIds.add(String(task.id));
+  });
   if (!out.projects.some((p) => p.id === 'inbox')) out.projects.unshift(base.projects[0]);
   return out;
 }
@@ -158,8 +170,8 @@ function mergeStates(base, disk, incoming) {
     if (!incIds.has(id)) out.tasks = out.tasks.filter((t) => t.id !== id);
   }
 
-  // 3) 其余集合（清单/标签/习惯/番茄/过滤器/倒数日）：界面有内容的集合才整体采用
-  for (const key of ['projects', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
+  // 3) 其余集合（清单/标签/番茄/过滤器）：界面有内容的集合才整体采用
+  for (const key of ['projects', 'tags', 'pomodoros', 'filters']) {
     const inc = incoming[key];
     const bs = base[key] || [];
     if (!Array.isArray(inc)) continue;

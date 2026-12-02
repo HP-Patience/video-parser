@@ -115,9 +115,14 @@ export function renderKanban(container, ctx) {
       e.stopPropagation();
       ctx.toggleTask(id);
     });
-    card.addEventListener('click', () => ctx.openTask(id));
+    card.addEventListener('click', (e) => {
+      if (e.button !== 0) return;
+      ctx.openTask(id);
+    });
     card.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      e.stopPropagation();
+      ctx.closeTask();
       ctx.taskMenu(id, { x: e.clientX, y: e.clientY });
     });
   });

@@ -9,6 +9,10 @@ import { parseQuickAdd, describeParse } from './nlp.js';
 import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
 import { renderPomodoro, startFocusOn, closeImmersive } from './views/pomodoro.js';
+import { renderCalendar } from './views/calendar.js';
+import { renderMatrix } from './views/matrix.js';
+import { renderStats } from './views/stats.js';
+import { renderAssistant } from './views/assistant.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 import { animateTaskExit, cancelTaskExit } from './task-motion.js';
@@ -37,7 +41,8 @@ const quickInput = document.getElementById('quick-input');
 const quickHint = document.getElementById('quick-hint');
 let hostTheme = new URLSearchParams(location.search).get('theme');
 
-const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant'];
+const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'stats', 'assistant'];
+const SMART_VIEWS = new Set(['today', 'week', 'inbox', 'all', 'completed', 'abandoned', 'trash', 'calendar', 'matrix', 'pomodoro', 'stats', 'assistant']);
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
@@ -47,11 +52,10 @@ const SMART = {
   calendar: { name: '日历', ico: 'calendar' },
   matrix: { name: '四象限', ico: 'matrix' },
   pomodoro: { name: '番茄专注', ico: 'timer' },
-  habits: { name: '习惯', ico: 'habit' },
   stats: { name: '统计', ico: 'chart' },
-  countdown: { name: '倒数纪念日', ico: 'starBadge' },
   assistant: { name: '滴答助手', ico: 'sparkle' },
   completed: { name: '已完成', ico: 'check' },
+  abandoned: { name: '已放弃', ico: 'abandon' },
   trash: { name: '垃圾桶', ico: 'trash' }
 };
 
@@ -92,6 +96,7 @@ const ctx = {
   refresh: () => refreshAll(),
   refreshAll: () => refreshAll(),
   refreshList: () => { renderTopbar(); renderContent(); },
+  setView: (v) => setView(v),
   openTask: (id, opts = {}) => openTask(id, opts),
   closeTask: () => closeTask(),
   toast: (msg, ico) => toast(msg, ico),
@@ -104,12 +109,11 @@ const ctx = {
   deleteTask: (id) => exitTask(id, 'peel', () => S.removeTask(id), true),
   restoreTask: (id) => { cancelTaskExit(id); S.restoreTask(id); refreshAll(); },
   toggleTask: (id) => exitTask(id, 'plume', () => S.toggleTask(id)),
+  abandonTask: (id) => exitTask(id, 'blocks', () => S.abandonTask(id), true),
+  restoreAbandoned: (id) => { S.restoreAbandonedTask(id); refreshAll(); },
   exitTask,
   tagMenuItems: (id) => tagMenuItems(id),
-  startFocus: (id, minutes) => startFocus(id, minutes),
-  copyLink: (id) => copyLink(id),
-  openSticky: (id) => openSticky(id),
-  convertToNote: (id) => convertToNote(id)
+  startFocus: (id, minutes) => startFocus(id, minutes)
 };
 
 /* -------------------------------- 主题 -------------------------------- */
@@ -134,7 +138,7 @@ window.addEventListener('message', (event) => {
 const POMO_CIRCLE = `<svg width="28" height="28" viewBox="0 0 400 400" class="r-pomo"><circle cx="200" cy="200" r="170" stroke-width="60" fill="none" stroke="currentColor" opacity=".45"/><circle cx="200" cy="200" r="72" fill="currentColor"/></svg>`;
 
 // 官方侧栏图标是 28 网格
-const OFFICIAL_META_28 = ['list-sidebar', 'calendar-sidebar', 'matrix-sidebar', 'habit-sidebar', 'v1_TabAI', 'countdown-sidebar', 'search-sidebar', 'sidebar-sync', 'notification-sidebar', 'question-sidebar'];
+const OFFICIAL_META_28 = ['list-sidebar', 'calendar-sidebar', 'matrix-sidebar', 'v1_TabAI', 'search-sidebar', 'sidebar-sync', 'notification-sidebar', 'question-sidebar'];
 
 function railItem({ key, ico, off, count, active, cls = '', title, act }) {
   const name = off || ico;
@@ -148,14 +152,11 @@ function renderRail() {
   const k = viewKey();
   railTop.innerHTML = '';
 
-  // 官方顺序（实测）：列表 → 日历 → 四象限 → 习惯 → AI → 倒数日 → 番茄 → 搜索
+  // 当前顺序：列表 → 日历 → 四象限 → 番茄 → 搜索
   railMain.innerHTML = [
     railItem({ key: 'smart:today', off: 'list-sidebar', active: k === 'smart:today', title: '任务列表' }),
     railItem({ key: 'smart:calendar', off: 'calendar-sidebar', active: k === 'smart:calendar', title: '日历' }),
     railItem({ key: 'smart:matrix', off: 'matrix-sidebar', active: k === 'smart:matrix', title: '四象限' }),
-    railItem({ key: 'smart:habits', off: 'habit-sidebar', active: k === 'smart:habits', title: '习惯打卡' }),
-    railItem({ key: 'smart:assistant', off: 'v1_TabAI', active: k === 'smart:assistant', title: '滴答助手' }),
-    railItem({ key: 'smart:countdown', off: 'countdown-sidebar', active: k === 'smart:countdown', title: '倒数纪念日' }),
     railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
     railItem({ act: 'search', off: 'search-sidebar', title: '搜索（Ctrl+F）' })
   ].join('');
@@ -179,12 +180,8 @@ function renderRail() {
       if (act === 'settings') openSettings();
       if (act === 'help') {
         menu(node, [
-          { label: '打开网页版', icon: 'external', onClick: () => window.open(location.href, '_blank') },
-          { label: '检查更新', icon: 'refresh', onClick: () => toast('已是最新版本') },
-          { label: '快捷键', icon: 'layout', onClick: () => openShortcuts() },
-          { label: '帮助中心', icon: 'help', onClick: () => toast('本地版：数据在 data/store.json') },
-          { label: '反馈与建议', icon: 'info', onClick: () => toast('个人使用版，未接入反馈通道') },
-          { label: '更新日志', icon: 'timeline', onClick: () => toast('v2 · 界面按桌面版重做') }
+          { label: '在新窗口打开', icon: 'external', onClick: () => window.open(location.href, '_blank') },
+          { label: '快捷键', icon: 'layout', onClick: () => openShortcuts() }
         ]);
       }
       if (act === 'sync') toast('数据已保存在本机 data/store.json');
@@ -197,7 +194,8 @@ function renderRail() {
 /* -------------------------------- 清单面板 ------------------------------- */
 function renderPanel() {
   const k = viewKey();
-  const projects = S.projects().filter((p) => !p.isInbox);
+  const projects = S.projects().filter((p) => !p.isInbox && !p.closed);
+  const archivedProjects = S.projects().filter((p) => !p.isInbox && p.closed);
   const tags = S.tagNames();
   const filters = S.state.filters || [];
 
@@ -216,6 +214,11 @@ function renderPanel() {
     ${row('smart:today', '今天', { calendarLabel: today.getDate(), count: S.todayTasks().length })}
     ${row('smart:week', '最近7天', { calendarLabel: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][today.getDay()], count: S.weekTasks().length })}
     ${row('smart:inbox', '收集箱', { ico: 'inbox', count: S.byProject(S.inboxId()).length })}
+    ${row('smart:calendar', '日历', { ico: 'calendar' })}
+    ${row('smart:matrix', '四象限', { ico: 'matrix' })}
+    ${row('smart:pomodoro', '番茄专注', { ico: 'timer' })}
+    ${row('smart:stats', '统计', { ico: 'chart' })}
+    ${row('smart:assistant', '滴答助手', { ico: 'sparkle' })}
 
     <div class="p-group">
       <div class="p-group-head"><span class="label">清单</span>
@@ -238,7 +241,7 @@ function renderPanel() {
       ${
         tags.length
           ? tags
-              .map((t) => row('tag:' + t, '#' + t, { count: S.tasksWithTag(t).length }))
+              .map((t) => row('tag:' + t, '#' + t, { count: S.tasksWithTag(t).length, more: 't:' + t }))
               .join('')
           : `<div class="p-hint">以标签的维度展示不同清单的任务，在添加任务时输入 <b>#</b> 可快速添加标签</div>`
       }
@@ -253,8 +256,19 @@ function renderPanel() {
           : `<div class="p-hint">根据清单、时间、优先级、标签等过滤出特定的任务</div>`
       }
     </div>`;
+  panelNav.innerHTML += archivedProjects.length
+    ? `<div class="p-group">
+        <div class="p-group-head"><span class="label">已归档</span></div>
+        ${archivedProjects.map((p) => row('project:' + p.id, nameOfProject(p.name), {
+          emoji: emojiOfName(p.name),
+          count: S.byProject(p.id).length,
+          more: p.id
+        })).join('')}
+      </div>`
+    : '';
 
   panelFoot.innerHTML = `
+    ${row('smart:abandoned', '已放弃', { ico: 'abandon', count: S.abandonedTasks().length })}
     ${row('smart:completed', '已完成', { ico: 'checkCircle' })}
     ${row('smart:trash', '垃圾桶', { ico: 'trash' })}`;
 
@@ -268,6 +282,7 @@ function renderPanel() {
       if (e.target.closest('[data-more]')) return;
       const [type, ...rest] = node.dataset.view.split(':');
       setView({ type, id: rest.join(':') });
+      document.body.classList.remove('panel-open');
     });
   });
 
@@ -276,6 +291,7 @@ function renderPanel() {
       e.stopPropagation();
       const v = btn.dataset.more;
       if (v.startsWith('f:')) openFilterMenu(v.slice(2), btn);
+      else if (v.startsWith('t:')) openTagMenu(v.slice(2), btn);
       else openProjectMenu(v, btn);
     })
   );
@@ -336,12 +352,16 @@ function renderTopbar() {
 
   const fullWidth = view.type === 'smart' && FULL_WIDTH.includes(view.id);
   const n = view.type === 'smart' && view.id === 'completed' ? S.completedTasks().length
+    : view.type === 'smart' && view.id === 'abandoned' ? S.abandonedTasks().length
     : view.type === 'smart' && view.id === 'trash' ? S.trashTasks().length
+    : view.type === 'smart' && view.id === 'calendar' ? S.weekTasks().length
+    : view.type === 'smart' && view.id === 'matrix' ? S.tasks().length
     : fullWidth ? 0 : collectTasks(view, ctx).length;
   topCount.textContent = n ? n : '';
 
   const actions = [];
   if (!fullWidth) {
+    actions.push(`<button class="icon-btn tb-panel-toggle" data-act="panel" title="清单">${icon('layout', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('bulb', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
@@ -351,6 +371,7 @@ function renderTopbar() {
   topActions.innerHTML = actions.join('');
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
+  topActions.querySelector('[data-act="panel"]')?.addEventListener('click', () => document.body.classList.toggle('panel-open'));
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
   topActions.querySelector('[data-act="today"]')?.addEventListener('click', () => setView(TODAY));
@@ -426,7 +447,6 @@ function openViewMenu(anchor) {
   if (view.type === 'project') {
     const p = S.project(view.id);
     items.push({ label: '编辑清单', icon: 'edit', onClick: () => projectDialog(p) });
-    items.push({ label: '添加分组', icon: 'plus', onClick: () => toast('本地版暂不支持清单分组') });
     items.push({ label: '删除清单', icon: 'trash', danger: true, onClick: async () => {
       if (await confirmDialog({ title: '删除清单', message: `删除「${p.name}」？其中的任务会移入垃圾桶。`, danger: true, okText: '删除' })) {
         S.removeProject(p.id);
@@ -464,13 +484,10 @@ function openShortcuts() {
     width: 400,
     className: 'ks-modal',
     body: `<div class="ks-group"><div class="ks-h">通用</div>
-        ${rows([['同步任务', 'Ctrl+S'], ['取消', 'Esc'], ['撤销', 'Ctrl+Z'], ['重做', 'Ctrl+Shift+Z'], ['打印', 'Ctrl+P'], ['打印详细', '设置快捷键'], ['打开指令菜单', 'Ctrl+K'], ['快捷键', '?']])}
-      </div>
-      <div class="ks-group"><div class="ks-h">全局操作<small>应用即使在后开，也能响应的快捷键</small></div>
-        ${rows([['全局添加', 'Alt+Shift+A'], ['显示/隐藏应用', 'Ctrl+Shift+E'], ['开启/关闭专注弹窗', 'Ctrl+Alt+P'], ['置顶/取消置顶应用', '设置快捷键'], ['锁定/解锁应用', 'Ctrl+Shift+L'], ['添加便签', '设置快捷键'], ['显示/隐藏所有便签', '设置快捷键']])}
+        ${rows([['保存', 'Ctrl+S'], ['关闭弹窗或详情', 'Esc'], ['打印', 'Ctrl+P'], ['打开指令菜单', 'Ctrl+K'], ['搜索', 'Ctrl+F'], ['快捷键', '?']])}
       </div>
       <div class="ks-group"><div class="ks-h">添加任务</div>
-        ${rows([['添加任务', 'Ctrl+N']])}
+        ${rows([['快速添加', 'Alt+Shift+A'], ['聚焦添加栏', 'Q'], ['返回今天', 'T']])}
       </div>`
   });
 }
@@ -543,26 +560,16 @@ function openDisplaySettings() {
   });
 }
 
-function renderAssistant(container, ctx) {
-  const name = (S.settings.userName || '我');
-  container.innerHTML = `<div class="ai-wrap">
-    <div class="ai-logo">${icon('sparkle', 44)}</div>
-    <div class="ai-title">下午好，${esc(name)}</div>
-    <div class="ai-input">${icon('plus', 16)}<span class="grow">记录你的想法或安排…</span>${icon('arrowUp', 16)}</div>
-    <div class="ai-chips">
-      <span class="ai-chip">${icon('search', 14)}今天有哪些任务</span>
-      <span class="ai-chip">${icon('list', 14)}总结一下今天</span>
-      <span class="ai-chip">${icon('calendar', 14)}规划今日安排</span>
-    </div>
-  </div>`;
-}
-
 /* -------------------------------- 内容 -------------------------------- */
 function renderContent() {
   contentEl.innerHTML = '';
   const mode = getViewMode();
   if (view.type === 'smart') {
+    if (view.id === 'calendar') return renderCalendar(contentEl, ctx);
+    if (view.id === 'matrix') return renderMatrix(contentEl, ctx);
     if (view.id === 'pomodoro') return renderPomodoro(contentEl, ctx);
+    if (view.id === 'stats') return renderStats(contentEl, ctx);
+    if (view.id === 'assistant') return renderAssistant(contentEl, ctx);
   }
   if (mode === 'kanban') return renderKanban(contentEl, ctx);
   return renderList(contentEl, ctx);
@@ -587,7 +594,12 @@ function refreshAll() {
 }
 
 function setView(v) {
-  if (v.type !== 'smart' || !['today', 'pomodoro'].includes(v.id)) return;
+  const valid =
+    (v.type === 'smart' && SMART_VIEWS.has(v.id)) ||
+    (v.type === 'project' && Boolean(S.project(v.id))) ||
+    (v.type === 'tag' && S.tagNames().includes(v.id)) ||
+    (v.type === 'filter' && (S.state.filters || []).some((filter) => filter.id === v.id));
+  if (!valid) return;
   closeImmersive();
   view = v;
   searchQuery = '';
@@ -675,10 +687,10 @@ function openPrioMenu(id) {
   const a = lastMenuAnchor;
   setTimeout(() => {
     menu(a, [
-      { label: '高优先级', icon: 'flag', checked: t.priority === 3, onClick: () => { S.updateTask(id, { priority: 3 }); refreshAll(); } },
-      { label: '中优先级', icon: 'flag', checked: t.priority === 2, onClick: () => { S.updateTask(id, { priority: 2 }); refreshAll(); } },
-      { label: '低优先级', icon: 'flag', checked: t.priority === 1, onClick: () => { S.updateTask(id, { priority: 1 }); refreshAll(); } },
-      { label: '无优先级', icon: 'minus', checked: t.priority === 0, onClick: () => { S.updateTask(id, { priority: 0 }); refreshAll(); } }
+      { label: '高优先级', icon: 'priority-3', checked: t.priority === 3, onClick: () => { S.updateTask(id, { priority: 3 }); refreshAll(); } },
+      { label: '中优先级', icon: 'priority-2', checked: t.priority === 2, onClick: () => { S.updateTask(id, { priority: 2 }); refreshAll(); } },
+      { label: '低优先级', icon: 'priority-1', checked: t.priority === 1, onClick: () => { S.updateTask(id, { priority: 1 }); refreshAll(); } },
+      { label: '无优先级', icon: 'priority-0', checked: t.priority === 0, onClick: () => { S.updateTask(id, { priority: 0 }); refreshAll(); } }
     ]);
   }, 0);
 }
@@ -702,10 +714,19 @@ function openQuickDate(id) {
 function duplicateTask(id) {
   const t = S.task(id);
   if (!t) return;
-  const copy = Object.assign({}, t, { id: undefined, title: t.title + '（副本）', status: 0, completedTime: null, createdTime: Date.now(), modifiedTime: Date.now() });
-  S.addTask(copy);
+  copyTaskTree(t, { title: t.title + '（副本）', status: 0, completedTime: null, abandoned: false, abandonedTime: null });
   refreshAll();
   toast('已复制任务');
+}
+
+function copyTaskTree(source, overrides = {}) {
+  const { id: _id, ...base } = source;
+  const now = Date.now();
+  const copy = S.addTask(Object.assign({}, base, { createdTime: now, modifiedTime: now }, overrides));
+  for (const child of S.children(source.id)) {
+    copyTaskTree(child, { parentId: copy.id, projectId: copy.projectId });
+  }
+  return copy;
 }
 function exitTask(id, effect, commit, close = false) {
   let result;
@@ -760,66 +781,6 @@ function startFocus(id, minutes) {
   startFocusOn(id, minutes);
   setView({ type: 'smart', id: 'pomodoro' });
   refreshAll();
-}
-
-async function copyLink(id) {
-  const t = S.task(id);
-  if (!t) return;
-  const text = `dida://task/${t.id}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('任务链接已复制');
-  } catch (_) {
-    toast(text, 'info', 3000);
-  }
-}
-
-function openSticky(id) {
-  const t = S.task(id);
-  if (!t) return;
-  modal({
-    title: '便签',
-    width: 380,
-    className: 'sticky-modal',
-    body: `<textarea class="input sticky-area" rows="8" placeholder="随手记点什么…">${esc(t.content || '')}</textarea>
-      <div class="sticky-hint">便签内容与任务备注同步保存。</div>`,
-    footer: `<button class="btn" data-close2>关闭</button><button class="btn primary" data-save>保存</button>`,
-    onMount: (box, close) => {
-      const ta = box.querySelector('.sticky-area');
-      ta.focus();
-      box.querySelector('[data-close2]').onclick = close;
-      box.querySelector('[data-save]').onclick = () => {
-        S.updateTask(id, { content: ta.value });
-        close();
-        refreshAll();
-        toast('便签已保存');
-      };
-    }
-  });
-}
-
-function convertToNote(id) {
-  const t = S.task(id);
-  if (!t) return;
-  modal({
-    title: '转换为笔记',
-    width: 480,
-    body: `<div class="note-prev">
-        <div class="np-title">${esc(t.title || '未命名')}</div>
-        <div class="np-body">${esc((t.content || '').trim() || '（无备注内容）')}</div>
-      </div>
-      <div class="sticky-hint">本地版没有独立的笔记模块，转换后会把这个任务归档到清单末尾的「笔记」里。要继续吗？</div>`,
-    footer: `<button class="btn" data-cancel>取消</button><button class="btn primary" data-ok>转换</button>`,
-    onMount: (box, close) => {
-      box.querySelector('[data-cancel]').onclick = close;
-      box.querySelector('[data-ok]').onclick = () => {
-        S.updateTask(id, { status: 2, completedTime: Date.now(), isNote: true });
-        close();
-        refreshAll();
-        toast('已转换为笔记');
-      };
-    }
-  });
 }
 
 /* ------------------------------ 快速添加 ------------------------------ */
@@ -1023,6 +984,10 @@ document.addEventListener('keydown', (e) => {
   if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); return; }
   if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); S.save().then(() => toast('已保存')); return; }
   if (e.key === 'Escape') {
+    if (document.body.classList.contains('panel-open')) {
+      document.body.classList.remove('panel-open');
+      return;
+    }
     if (!document.getElementById('palette').classList.contains('hidden')) return closePalette();
     if (document.querySelector('.search-panel')) return closeSearch();
     if (document.getElementById('modal-root').children.length) return;
@@ -1165,7 +1130,7 @@ function openSearch() {
             const dl = t.dueDate ? dateLabel(t) : null;
             const proj = S.project(t.projectId);
             return `<div class="palette-item" data-task="${t.id}">
-              <span class="pi-ico">${icon(t.status === 2 ? 'checkCircle' : 'list', 17)}</span>
+              <span class="pi-ico">${icon(t.abandoned ? 'abandon' : t.status === 2 ? 'checkCircle' : 'list', 17)}</span>
               <span style="${t.status === 2 ? 'text-decoration:line-through;color:var(--text-3)' : ''}">${esc(t.title)}</span>
               <span class="pi-hint">${esc(proj ? proj.name : '')}${dl ? ' · ' + esc(dl.text) : ''}</span></div>`;
           }).join('')
@@ -1211,7 +1176,7 @@ const EMOJI_SET = ['📋', '💼', '🏡', '🦄', '📦', '📚', '🎯', '💡
 function projectDialog(p) {
   const editing = !!p;
   let color = p ? p.color : PROJECT_COLORS[Math.floor(Math.random() * PROJECT_COLORS.length)];
-  let vmode = p ? p.viewMode || 'list' : 'list';
+  let vmode = p && p.viewMode === 'kanban' ? 'kanban' : 'list';
   let emo = p ? emojiOfName(p.name) || '📋' : '📋';
   const baseName = p ? nameOfProject(p.name) : '';
 
@@ -1237,26 +1202,7 @@ function projectDialog(p) {
         <div class="pm-views" id="p-view">
           <button data-v="list" title="列表">${icon('list', 18)}</button>
           <button data-v="kanban" title="看板">${icon('kanban', 18)}</button>
-          <button data-v="timeline" title="时间线">${icon('timeline', 18)}</button>
         </div>
-      </div>
-      <div class="pm-row">
-        <div class="pm-label">文件夹</div>
-        <select class="select pm-select" id="p-folder"><option value="">无</option></select>
-      </div>
-      <div class="pm-row">
-        <div class="pm-label">类型</div>
-        <select class="select pm-select" id="p-type">
-          <option value="task">任务清单</option>
-          <option value="note">笔记清单</option>
-        </select>
-      </div>
-      <div class="pm-row">
-        <div class="pm-label">在智能清单中显示</div>
-        <select class="select pm-select" id="p-smart">
-          <option value="all">所有任务</option>
-          <option value="none">不显示</option>
-        </select>
       </div>`,
     footer: `<button class="btn primary" data-save>${editing ? '保存' : '添加'}</button><button class="btn" data-cancel>取消</button>`
   });
@@ -1319,13 +1265,20 @@ function openProjectMenu(pid, anchor) {
     { label: '置顶', icon: 'arrowUp', onClick: () => { S.updateProject(p.id, { pinnedTime: p.pinnedTime ? null : Date.now() }); refreshAll(); } },
     { label: '复制', icon: 'note', onClick: () => {
       const np = S.addProject(p.name + '（副本）', p.color, { viewMode: p.viewMode });
-      for (const t of S.byProject(p.id)) S.addTask(Object.assign({}, t, { id: undefined, projectId: np.id, parentId: null, createdTime: Date.now() }));
+      for (const t of S.byProject(p.id)) {
+        copyTaskTree(t, { projectId: np.id });
+      }
       refreshAll();
       toast('已复制清单');
     } },
-    { label: '共享', icon: 'user', onClick: () => toast('本地版不支持共享') },
     { label: '打开新窗口', icon: 'external', onClick: () => window.open(location.href, '_blank', 'width=1200,height=800') },
-    { label: '归档', icon: 'inbox', onClick: () => { S.updateProject(p.id, { closed: true }); refreshAll(); toast('已归档'); } },
+    { label: p.closed ? '取消归档' : '归档', icon: 'inbox', onClick: () => {
+      const archived = !p.closed;
+      S.updateProject(p.id, { closed: archived });
+      if (archived && view.type === 'project' && view.id === p.id) setView(TODAY);
+      else refreshAll();
+      toast(archived ? '已归档' : '已取消归档');
+    } },
     { label: '删除', icon: 'trash', danger: true, onClick: async () => {
       if (await confirmDialog({ title: '删除清单', message: `删除「${p.name}」？其中的任务会移入垃圾桶。`, danger: true, okText: '删除' })) {
         S.removeProject(p.id);
@@ -1345,6 +1298,23 @@ function openFilterMenu(id, anchor) {
         if (view.type === 'filter' && view.id === id) setView({ type: 'smart', id: 'today' });
         else refreshAll();
       }
+    } }
+  ], { align: 'right' });
+}
+
+function openTagMenu(name, anchor) {
+  menu(anchor, [
+    { label: '重命名', icon: 'edit', onClick: async () => {
+      const next = await promptDialog({ title: '重命名标签', value: name });
+      if (!next || !S.renameTag(name, next)) return;
+      if (view.type === 'tag' && view.id === name) setView({ type: 'tag', id: next });
+      else refreshAll();
+    } },
+    { label: '删除', icon: 'trash', danger: true, onClick: async () => {
+      if (!(await confirmDialog({ title: '删除标签', message: `删除标签「#${name}」？任务本身不会被删除。`, danger: true, okText: '删除' }))) return;
+      S.removeTag(name);
+      if (view.type === 'tag' && view.id === name) setView(TODAY);
+      else refreshAll();
     } }
   ], { align: 'right' });
 }
@@ -1433,13 +1403,6 @@ function openSettings() {
         <div class="setting-row"><div class="label">导出备份<div class="desc">下载完整 JSON 数据</div></div><a class="btn" href="/api/export">导出</a></div>
         <div class="setting-row"><div class="label">导入备份<div class="desc">选择之前导出的 JSON 文件</div></div><button class="btn" id="s-import">导入</button></div>
         <div class="setting-row"><div class="label">历史备份<div class="desc">每次保存都会在本机留一份快照</div></div><button class="btn" id="s-backups">查看</button></div>
-      </div>
-      <div class="settings-section">
-        <h3>快捷键</h3>
-        <div class="setting-row"><div class="label">快速添加任务</div><span class="kbd">Alt + Shift + A</span></div>
-        <div class="setting-row"><div class="label">指令菜单</div><span class="kbd">Ctrl + K</span></div>
-        <div class="setting-row"><div class="label">搜索</div><span class="kbd">Ctrl + F</span></div>
-        <div class="setting-row"><div class="label">今天</div><span class="kbd">T</span></div>
       </div>`,
     footer: `<button class="btn primary" data-close2>完成</button>`
   });
@@ -1592,6 +1555,7 @@ async function boot() {
   };
   window.addEventListener('resize', () => { syncDetailStyle(); positionDetail(); });
   window.addEventListener('resize', () => positionDetail());
+  document.getElementById('panel-backdrop')?.addEventListener('click', () => document.body.classList.remove('panel-open'));
   contentEl.addEventListener('scroll', () => positionDetail());
 
   window.addEventListener('beforeunload', () => S.flush());

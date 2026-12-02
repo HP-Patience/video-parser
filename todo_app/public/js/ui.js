@@ -455,5 +455,5 @@ function fmtDateShort(d, diff) {
 
 export function prioHtml(p) {
   if (!p) return '';
-  return `<span class="prio-flag p${p}" title="${['', '低优先级', '中优先级', '高优先级'][p]}">${icon('flag', 13)}</span>`;
+  return `<span class="prio-flag p${p}" title="${['', '低优先级', '中优先级', '高优先级'][p]}">${icon(`priority-${p}`, 13)}</span>`;
 }

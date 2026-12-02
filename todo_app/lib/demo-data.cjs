@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 演示数据：开发阶段用，让界面一打开就有任务、习惯和番茄记录可看。
+ * 演示数据：开发阶段用，让界面一打开就有任务和番茄记录可看。
  *
  * 设计约束：
  *  - 日期全部相对「今天」生成，所以隔多久打开都不会显示成一堆过期任务。
@@ -103,7 +103,7 @@ function buildDemoState(now = new Date()) {
     title: '⌨️ 底部输入框可直接写「明天下午3点 开会 #工作 !!」',
     content: '自然语言会被自动解析成日期、时间和标签，按 Enter 保存，Ctrl+Enter 保存并打开详情。'
   });
-  add({ projectId: 'p_welcome', title: '📋 试试左侧的日历、四象限、番茄专注和习惯打卡', content: '四种视图都支持拖拽：日历里拖动任务改期，四象限里拖动换优先级，看板里拖动换分组。' });
+  add({ projectId: 'p_welcome', title: '📋 试试左侧的日历、四象限和番茄专注', content: '日历里可查看任务日期，四象限里按优先级归类，看板里拖动换分组。' });
 
   const tags = [
     { id: 'g1', name: '重要', color: '#D93939' },
@@ -111,22 +111,6 @@ function buildDemoState(now = new Date()) {
     { id: 'g3', name: '复盘', color: '#9B6BF2' },
     { id: 'g4', name: '阅读', color: '#2FBF71' }
   ];
-
-  const habits = [
-    { id: 'h1', name: '早起 7:00', icon: '☀️', color: '#F5A623', goal: 1, step: 1, unit: '次', repeatDays: [0, 1, 2, 3, 4, 5, 6], records: {}, createdTime: now.getTime() - 86400000 * 20, archived: false, sortOrder: 0 },
-    { id: 'h2', name: '阅读 30 分钟', icon: '📖', color: '#2FBF71', goal: 1, step: 1, unit: '次', repeatDays: [0, 1, 2, 3, 4, 5, 6], records: {}, createdTime: now.getTime() - 86400000 * 20, archived: false, sortOrder: 1000 },
-    { id: 'h3', name: '运动', icon: '🏃', color: '#4772FA', goal: 1, step: 1, unit: '次', repeatDays: [1, 3, 5], records: {}, createdTime: now.getTime() - 86400000 * 20, archived: false, sortOrder: 2000 },
-    { id: 'h4', name: '喝 8 杯水', icon: '💧', color: '#00B8D9', goal: 8, step: 1, unit: '杯', repeatDays: [0, 1, 2, 3, 4, 5, 6], records: {}, createdTime: now.getTime() - 86400000 * 20, archived: false, sortOrder: 3000 }
-  ];
-  const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(now);
-    d.setDate(d.getDate() - i);
-    if (i % 4 !== 3) habits[0].records[key(d)] = 1;
-    if (i % 3 !== 2) habits[1].records[key(d)] = 1;
-    if (i % 2 === 0) habits[2].records[key(d)] = 1;
-    habits[3].records[key(d)] = 8;
-  }
 
   const pomodoros = [];
   for (let i = 0; i < 3; i++) {
@@ -144,12 +128,6 @@ function buildDemoState(now = new Date()) {
     const n = [2, 4, 3, 5, 1, 3][d - 1];
     for (let i = 0; i < n; i++) pomodoros.push({ id: uid('pm'), startTime: day(-d, 10 + i, 0), duration: 25, type: 'focus', taskId: null, projectId: 'p_work', completed: true });
   }
-
-  const countdowns = [
-    { id: 'cd1', name: '周末', date: day(5, 0, 0), color: '#4772FA' },
-    { id: 'cd2', name: '春节', date: new Date(2027, 1, 6).getTime(), color: '#FF8A3D' },
-    { id: 'cd3', name: '项目上线', date: day(21, 0, 0), color: '#2FBF71' }
-  ];
 
   return {
     schema: 1,
@@ -171,9 +149,7 @@ function buildDemoState(now = new Date()) {
     projects,
     tasks,
     tags,
-    habits,
     pomodoros,
-    countdowns,
     filters: [{ id: 'f1', name: '高优先级未安排', rule: { priorities: [3, 2], tags: [], range: 'nodate', keyword: '' } }]
   };
 }

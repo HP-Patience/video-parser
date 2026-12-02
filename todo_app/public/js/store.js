@@ -1,7 +1,8 @@
 // 状态与数据操作
-import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp, beep } from './util.js';
+import { uid, startOfDay, endOfDay, addDays, isSameDay, clamp, beep } from './util.js';
 
 const API = '/api/state';
+export const isTaskAbandoned = (task) => Boolean(task && task.status === 2 && task.abandoned);
 
 export const S = {
   state: null,
@@ -10,9 +11,9 @@ export const S = {
   async init() {
     const res = await fetch(API, { cache: 'no-store' });
     this.state = await res.json();
+    this.migrate();
     // 记一份基线：保存时服务端用它做三路合并，避免覆盖别的入口（如 CLI）写的数据
     this.base = this.snapshotBase();
-    this.migrate();
     return this.state;
   },
 
@@ -23,10 +24,8 @@ export const S = {
       tasks: st.tasks || [],
       projects: st.projects || [],
       tags: st.tags || [],
-      habits: st.habits || [],
       pomodoros: st.pomodoros || [],
       filters: st.filters || [],
-      countdowns: st.countdowns || [],
       settings: st.settings || {}
     }));
   },
@@ -36,19 +35,36 @@ export const S = {
     st.tasks = st.tasks || [];
     st.projects = st.projects || [];
     st.tags = st.tags || [];
-    st.habits = st.habits || [];
     st.pomodoros = st.pomodoros || [];
-    st.countdowns = st.countdowns || [];
+    delete st.habits;
+    delete st.countdowns;
+    st.pomodoros.forEach((p) => delete p.habitId);
     if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
     if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
     if (st.settings.showDetail == null) st.settings.showDetail = true;
-    for (const t of st.tasks) {
+    const usedTaskIds = new Set(st.tasks.filter((t) => t.id).map((t) => String(t.id)));
+    st.tasks.forEach((t, index) => {
+      if (!t.id) {
+        const created = Number(t.createdTime) || 0;
+        let id = `t_legacy_${created.toString(36)}_${index.toString(36)}`;
+        let suffix = 1;
+        while (usedTaskIds.has(id)) id = `t_legacy_${created.toString(36)}_${index.toString(36)}_${suffix++}`;
+        t.id = id;
+      }
+      usedTaskIds.add(String(t.id));
       if (!Array.isArray(t.tags)) t.tags = [];
       if (!Array.isArray(t.reminders)) t.reminders = [];
       if (typeof t.status !== 'number') t.status = t.status === 2 ? 2 : 0;
+      t.abandoned = t.abandoned === true;
+      if (t.abandoned && t.status === 2) {
+        t.abandonedTime = t.abandonedTime || t.completedTime || t.modifiedTime || Date.now();
+        t.completedTime = null;
+      } else {
+        t.abandonedTime = null;
+      }
       if (typeof t.priority !== 'number') t.priority = 0;
       if (t.sortOrder == null) t.sortOrder = t.createdTime || Date.now();
-    }
+    });
   },
 
   /* ------------------------------- 事件 ------------------------------- */
@@ -193,8 +209,14 @@ export const S = {
 
   completedTasks() {
     return this.state.tasks
-      .filter((t) => !t.deleted && t.status === 2 && !t.parentId && String(t.title || '').trim())
+      .filter((t) => !t.deleted && t.status === 2 && !t.abandoned && !t.parentId && String(t.title || '').trim())
       .sort((a, b) => (b.completedTime || 0) - (a.completedTime || 0));
+  },
+
+  abandonedTasks() {
+    return this.state.tasks
+      .filter((t) => !t.deleted && isTaskAbandoned(t) && !t.parentId && String(t.title || '').trim())
+      .sort((a, b) => (b.abandonedTime || 0) - (a.abandonedTime || 0));
   },
 
   trashTasks() {
@@ -231,6 +253,7 @@ export const S = {
         if (view.id === 'week') return this.weekTasks().length;
         if (view.id === 'calendar') return this.weekTasks().length;
         if (view.id === 'matrix') return this.tasks().length;
+        if (view.id === 'abandoned') return this.abandonedTasks().length;
         return 0;
       case 'project':
         return this.byProject(view.id).length;
@@ -272,11 +295,14 @@ export const S = {
         createdTime: now,
         modifiedTime: now,
         completedTime: null,
+        abandoned: false,
+        abandonedTime: null,
         deleted: false,
         pinnedTime: null
       },
       partial
     );
+    if (!task.id) task.id = uid('t');
     if (task.parentId) task.sortOrder = this.nextSortOrder(projectId);
     this.state.tasks.push(task);
     this.touch();
@@ -297,6 +323,8 @@ export const S = {
     if (t.status === 2) {
       t.status = 0;
       t.completedTime = null;
+      t.abandoned = false;
+      t.abandonedTime = null;
       t.modifiedTime = Date.now();
       this.touch();
       return { repeated: false };
@@ -309,6 +337,8 @@ export const S = {
           id: uid('t'),
           status: 2,
           completedTime: Date.now(),
+          abandoned: false,
+          abandonedTime: null,
           repeat: null,
           reminders: [],
           modifiedTime: Date.now()
@@ -324,14 +354,38 @@ export const S = {
     }
     t.status = 2;
     t.completedTime = Date.now();
+    t.abandoned = false;
+    t.abandonedTime = null;
     t.modifiedTime = Date.now();
     this.touch();
     this._doneSound();
     const parent = t.parentId && this.task(t.parentId);
-    if (parent && !parent.deleted && parent.status !== 2 && this.children(parent.id).every((child) => child.status === 2)) {
+    if (parent && !parent.deleted && parent.status !== 2 && this.children(parent.id).every((child) => child.status === 2 && !child.abandoned)) {
       this.toggleTask(parent.id);
     }
     return { repeated: false };
+  },
+
+  abandonTask(id) {
+    const t = this.task(id);
+    if (!t) return;
+    t.status = 2;
+    t.abandoned = true;
+    t.abandonedTime = Date.now();
+    t.completedTime = null;
+    t.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  restoreAbandonedTask(id) {
+    const t = this.task(id);
+    if (!t) return;
+    t.status = 0;
+    t.abandoned = false;
+    t.abandonedTime = null;
+    t.completedTime = null;
+    t.modifiedTime = Date.now();
+    this.touch();
   },
 
   /* 勾选完成时的提示音，可在设置里关闭 */
@@ -488,6 +542,24 @@ export const S = {
     this.touch();
   },
 
+  renameTag(oldName, newName) {
+    const next = String(newName || '').trim().replace(/^#/, '');
+    if (!next || next === oldName) return false;
+    const existing = this.state.tags.find((tag) => tag.name === next);
+    if (existing) this.state.tags = this.state.tags.filter((tag) => tag.name !== oldName);
+    else {
+      const tag = this.state.tags.find((item) => item.name === oldName);
+      if (tag) tag.name = next;
+    }
+    for (const task of this.state.tasks) {
+      if (!(task.tags || []).includes(oldName)) continue;
+      task.tags = Array.from(new Set(task.tags.map((name) => (name === oldName ? next : name))));
+      task.modifiedTime = Date.now();
+    }
+    this.touch();
+    return true;
+  },
+
   /* ------------------------------- 过滤器 ----------------------------- */
   addFilter(name, rule) {
     const f = { id: uid('f'), name: name || '新过滤器', rule: rule || { priorities: [], tags: [], range: 'any', keyword: '' } };
@@ -528,94 +600,6 @@ export const S = {
       if (r.range === 'overdue' && !(t.dueDate && t.dueDate < today)) return false;
       return true;
     });
-  },
-
-  /* ------------------------------- 习惯 ------------------------------- */
-  addHabit(partial) {
-    const h = Object.assign(
-      {
-        id: uid('h'),
-        name: '新习惯',
-        icon: '⭐',
-        color: '#4772FA',
-        goal: 1,
-        step: 1,
-        unit: '次',
-        repeatDays: [0, 1, 2, 3, 4, 5, 6],
-        checkMode: 'all',
-        group: 'anytime',
-        records: {},
-        createdTime: Date.now(),
-        archived: false,
-        sortOrder: this.state.habits.length * 1000,
-        encouragement: ''
-      },
-      partial
-    );
-    this.state.habits.push(h);
-    this.touch();
-    return h;
-  },
-
-  updateHabit(id, patch) {
-    const h = this.state.habits.find((x) => x.id === id);
-    if (!h) return;
-    Object.assign(h, patch);
-    this.touch();
-  },
-
-  removeHabit(id) {
-    this.state.habits = this.state.habits.filter((h) => h.id !== id);
-    this.touch();
-  },
-
-  /* 打卡：按 checkMode 决定怎么记
-     auto  —— 每点一次加一个 step（固定完成量）
-     manual—— 由调用方传入 value（不固定完成量）
-     all   —— 点一次直接完成全部目标
-  */
-  toggleCheckIn(id, date = new Date(), value = null) {
-    const h = this.state.habits.find((x) => x.id === id);
-    if (!h) return null;
-    const k = dayKey(date);
-    h.records = h.records || {};
-    const mode = h.checkMode || 'all';
-    const goal = h.goal || 1;
-    const cur = h.records[k] || 0;
-
-    if (mode === 'manual' && value != null) {
-      h.records[k] = value;
-      if (!h.records[k]) delete h.records[k];
-    } else if (mode === 'auto') {
-      const next = cur + (h.step || 1);
-      if (next > goal) delete h.records[k];
-      else h.records[k] = next;
-    } else {
-      if (cur) delete h.records[k];
-      else h.records[k] = goal;
-    }
-    this.touch();
-    return { value: h.records[k] || 0, goal, done: (h.records[k] || 0) >= goal };
-  },
-
-  /* 当天完成量（兼容只记 true 的旧数据） */
-  habitValue(h, key) {
-    const v = (h.records || {})[key];
-    if (v === true) return h.goal || 1;
-    return v || 0;
-  },
-
-  habitStreak(h) {
-    const today = startOfDay();
-    let n = 0;
-    for (let i = 0; i < 366; i++) {
-      const d = addDays(today, -i);
-      const k = dayKey(d);
-      if (h.records && h.records[k]) n++;
-      else if (i === 0) continue; // 今天没打卡不算断
-      else break;
-    }
-    return n;
   },
 
   /* ------------------------------- 番茄 ------------------------------- */

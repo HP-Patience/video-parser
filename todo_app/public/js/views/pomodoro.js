@@ -15,7 +15,6 @@ const P = {
   startedAt: null,
   total: 0,
   taskId: null,
-  habitId: null,
   note: '',
   tick: null
 };
@@ -27,7 +26,6 @@ function load() {
     Object.assign(P, {
       kind: raw.kind || 'pomodoro',
       taskId: raw.taskId || null,
-      habitId: raw.habitId || null,
       total: raw.total || 0,
       note: raw.note || ''
     });
@@ -66,7 +64,6 @@ function save() {
         startedAt: P.startedAt,
         total: P.total,
         taskId: P.taskId,
-        habitId: P.habitId,
         note: P.note
       })
     );
@@ -77,12 +74,11 @@ function focusSeconds() {
   return (c.focus || 25) * 60;
 }
 
-/* 绑定面板：任务 / 习惯 两个 tab + 搜索 */
+/* 绑定面板：任务 + 搜索 */
 function bindPanel(anchor, ctx) {
   const box = document.createElement('div');
   box.className = 'menu bind-panel';
   box.style.cssText = 'padding:0;width:300px';
-  let tab = 'task';
   let q = '';
 
   const rowTask = (t) => `<div class="bind-row${t.id === P.taskId ? ' on' : ''}" data-t="${t.id}">
@@ -91,47 +87,23 @@ function bindPanel(anchor, ctx) {
       <span class="bd-name">${esc(t.title)}</span>
       <span class="bd-date ${t.dueDate && t.dueDate < startOfToday() ? 'late' : ''}">${t.dueDate ? dateShort(t.dueDate) : ''}</span>
     </div>`;
-  const rowHabit = (h) => `<div class="bind-row${h.id === P.habitId ? ' on' : ''}" data-h="${h.id}">
-      <span class="bd-radio"></span>
-      <span class="bd-dot" style="background:${h.color || '#4772fa'}"></span>
-      <span class="bd-name">${esc(h.name)}</span>
-      <span class="bd-date">${h.icon || ''}</span>
-    </div>`;
 
   const paint = () => {
     const today = S.todayTasks();
     const overdue = S.tasksAll().filter((t) => t.status !== 2 && t.dueDate && t.dueDate < startOfToday());
-    const habits = (S.state.habits || []).filter((h) => !h.archived);
     const filt = (arr) => (q ? arr.filter((t) => String(t.title || t.name || '').toLowerCase().includes(q.toLowerCase())) : arr);
 
-    box.innerHTML = `<div class="bind-tabs">
-        <button data-tab="task" class="${tab === 'task' ? 'on' : ''}">任务</button>
-        <button data-tab="habit" class="${tab === 'habit' ? 'on' : ''}">习惯</button>
-      </div>
-      <div class="bind-search">${icon('search', 15)}<input placeholder="搜索" value="${esc(q)}" /></div>
+    box.innerHTML = `<div class="bind-search">${icon('search', 15)}<input placeholder="搜索任务" value="${esc(q)}" /></div>
       <div class="bind-list">
         ${
-          tab === 'task'
-            ? `${
-                filt(overdue).length
-                  ? `<div class="bind-sub">已过期</div>${filt(overdue).map(rowTask).join('')}`
-                  : ''
-              }
-              <div class="bind-group"><span class="bg-head">${icon('chevronDown', 13)}今天</span></div>
-              ${filt(today).length ? filt(today).map(rowTask).join('') : `<div class="bind-empty">今天没有任务</div>`}`
-            : habits.length
-              ? `<div class="bind-sub">今日习惯</div>${filt(habits).map(rowHabit).join('')}`
-              : `<div class="bind-empty">还没有习惯</div>`
+          filt(overdue).length
+            ? `<div class="bind-sub">已过期</div>${filt(overdue).map(rowTask).join('')}`
+            : ''
         }
+        <div class="bind-group"><span class="bg-head">${icon('chevronDown', 13)}今天</span></div>
+        ${filt(today).length ? filt(today).map(rowTask).join('') : `<div class="bind-empty">今天没有任务</div>`}
       </div>`;
 
-    box.querySelectorAll('[data-tab]').forEach((b) =>
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        tab = b.dataset.tab;
-        paint();
-      })
-    );
     const inp = box.querySelector('input');
     inp.addEventListener('input', () => {
       q = inp.value;
@@ -142,17 +114,6 @@ function bindPanel(anchor, ctx) {
       r.addEventListener('click', (e) => {
         e.stopPropagation();
         P.taskId = r.dataset.t;
-        P.habitId = null;
-        save();
-        box.remove();
-        ctx.refreshList();
-      })
-    );
-    box.querySelectorAll('[data-h]').forEach((r) =>
-      r.addEventListener('click', (e) => {
-        e.stopPropagation();
-        P.habitId = r.dataset.h;
-        P.taskId = null;
         save();
         box.remove();
         ctx.refreshList();
@@ -198,8 +159,7 @@ function dateShort(ts) {
 /* 单条专注记录的详情弹窗 */
 function recordPopover(anchor, rec) {
   const t = rec.taskId ? S.task(rec.taskId) : null;
-  const h = rec.habitId ? (S.state.habits || []).find((x) => x.id === rec.habitId) : null;
-  const name = t ? t.title : h ? h.name : '未绑定任务';
+  const name = t ? t.title : '未绑定任务';
   const box = document.createElement('div');
   box.className = 'menu pomo-rec';
   box.innerHTML = `<div class="pr-head">
@@ -252,8 +212,7 @@ export function renderPomodoro(container, ctx) {
   const allMin = recs.reduce((n, p) => n + (p.duration || 0), 0);
 
   const task = P.taskId ? S.task(P.taskId) : null;
-  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
-  const boundName = task ? task.title : habit ? habit.name : '';
+  const boundName = task ? task.title : '';
 
   const secs = P.kind === 'pomodoro' ? P.remaining : P.elapsed;
   const timeText = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
@@ -276,7 +235,7 @@ export function renderPomodoro(container, ctx) {
         </div>
         <span class="spacer"></span>
         <button class="icon-btn" data-immersive title="沉浸模式">${icon('expand', 17)}</button>
-        <button class="icon-btn" data-bind title="绑定任务或习惯">${icon('plus', 18)}</button>
+        <button class="icon-btn" data-bind title="绑定任务">${icon('plus', 18)}</button>
         <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       </div>
       <button class="pomo-bound-line" data-bind>
@@ -329,8 +288,7 @@ export function renderPomodoro(container, ctx) {
                     ${list
                       .map((r) => {
                         const t = r.taskId ? S.task(r.taskId) : null;
-                        const h = r.habitId ? (S.state.habits || []).find((x) => x.id === r.habitId) : null;
-                        const nm = t ? t.title : h ? h.name : '未绑定任务';
+                        const nm = t ? t.title : '未绑定任务';
                         return `<div class="rec-item" data-rec="${r.id}">
                           <div class="rec-l">
                             <span class="rec-check">${icon('check', 9)}</span>
@@ -404,7 +362,6 @@ export function renderPomodoro(container, ctx) {
       duration: minutes,
       type: 'focus',
       taskId: P.taskId,
-      habitId: P.habitId || null,
       projectId: P.taskId ? (S.task(P.taskId) || {}).projectId : null,
       note: ''
     });
@@ -474,8 +431,7 @@ function immSync() {
 
 function immHint() {
   const task = P.taskId ? S.task(P.taskId) : null;
-  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
-  const name = task ? task.title : habit ? habit.name : '';
+  const name = task ? task.title : '';
   const kind = P.kind === 'pomodoro' ? '番茄计时' : '正计时';
   if (!P.running) return name ? `${kind} · ${name}` : `${kind} · 按开始进入专注`;
   return name ? `专注中 · ${name}` : '专注中';
@@ -616,7 +572,6 @@ function finish(ctx, skipped) {
       duration: minutes,
       type: 'focus',
       taskId: P.taskId,
-      habitId: P.habitId || null,
       projectId: P.taskId ? (S.task(P.taskId) || {}).projectId : null,
       note: P.note || ''
     });
@@ -638,7 +593,6 @@ function finish(ctx, skipped) {
 export function startFocusOn(taskId, minutes) {
   load();
   P.taskId = taskId;
-  P.habitId = null;
   P.kind = minutes > 0 ? 'pomodoro' : 'stopwatch';
   P.running = true;
   P.startedAt = Date.now();

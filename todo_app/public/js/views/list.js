@@ -29,6 +29,7 @@ export function collectTasks(view, ctx) {
       if (view.id === 'today') return S.todayTasks();
       if (view.id === 'week') return S.weekTasks();
       if (view.id === 'all') return S.rootTasks();
+      if (view.id === 'abandoned') return S.abandonedTasks();
       return [];
     case 'project':
       return S.byProject(view.id);
@@ -77,7 +78,7 @@ function groupsFor(view, tasks, ctx) {
     return groups;
   }
 
-  if (view.type === 'smart' && (view.id === 'completed' || view.id === 'trash')) {
+  if (view.type === 'smart' && (view.id === 'completed' || view.id === 'abandoned' || view.id === 'trash')) {
     return [{ key: 'x', title: '', tasks: list }];
   }
 
@@ -87,22 +88,24 @@ function groupsFor(view, tasks, ctx) {
 export function renderList(container, ctx) {
   const view = ctx.view;
   const isCompleted = view.type === 'smart' && view.id === 'completed';
+  const isAbandoned = view.type === 'smart' && view.id === 'abandoned';
   const isTrash = view.type === 'smart' && view.id === 'trash';
 
   let tasks;
   if (isCompleted) tasks = S.completedTasks();
+  else if (isAbandoned) tasks = S.abandonedTasks();
   else if (isTrash) tasks = S.trashTasks();
   else tasks = collectTasks(view, ctx);
 
   const groups = groupsFor(view, tasks, ctx);
   const total = groups.reduce((n, g) => n + g.tasks.length, 0);
-  const done = isCompleted || isTrash ? [] : sortTasks(
+  const done = isCompleted || isAbandoned || isTrash ? [] : sortTasks(
     (view.type === 'smart' && view.id === 'today'
-      ? S.todayTasks(true).filter((t) => t.status === 2)
+      ? S.todayTasks(true).filter((t) => t.status === 2 && !t.abandoned)
       : view.type === 'project'
-        ? S.byProject(view.id, true).filter((t) => t.status === 2)
+        ? S.byProject(view.id, true).filter((t) => t.status === 2 && !t.abandoned)
         : view.type === 'tag'
-          ? S.tasksWithTag(view.id, true).filter((t) => t.status === 2)
+          ? S.tasksWithTag(view.id, true).filter((t) => t.status === 2 && !t.abandoned)
           : []
     ), 'created');
 
@@ -130,7 +133,7 @@ export function renderList(container, ctx) {
       </div>`;
     }
 
-    if (!isCompleted && !isTrash && done.length && S.settings.showCompleted) {
+    if (!isCompleted && !isAbandoned && !isTrash && done.length && S.settings.showCompleted) {
       const k = 'completed';
       inner.innerHTML += `<div class="list-section" data-group="${k}">
         <div class="section-head ${collapsed.has(k) ? '' : 'collapsed'}">
@@ -193,6 +196,9 @@ function emptyState(view, ctx) {
   } else if (view.type === 'smart' && view.id === 'completed') {
     title = '还没有已完成的任务';
     sub = '完成任务后会显示在这里';
+  } else if (view.type === 'smart' && view.id === 'abandoned') {
+    title = '还没有放弃的任务';
+    sub = '主动放下的任务会保留在这里，也可以随时恢复';
   } else if (view.type === 'smart' && view.id === 'trash') {
     title = '垃圾桶是空的';
     sub = '删除的任务会先进入这里';

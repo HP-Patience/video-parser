@@ -41,10 +41,32 @@ def main():
                 app.locator('[data-act="more"]').click()
                 app.locator('.menu-icons button').first.click()
             expect(app.locator('.task-row').first).to_be_visible()
-            assert app.locator('.task-row').count() >= 16
-            for title in ('日历', '四象限', '习惯打卡', '滴答助手', '倒数纪念日', '番茄专注'):
-                expect(app.locator(f'.rail-item[title="{title}"]')).to_have_count(1)
+            assert app.locator('.task-row').count() >= 1
+            for view_id in ('smart:calendar', 'smart:matrix', 'smart:pomodoro', 'smart:stats', 'smart:assistant'):
+                expect(app.locator(f'.p-item[data-view="{view_id}"]')).to_have_count(1)
+            expect(app.locator('.rail-item[title="习惯打卡"]')).to_have_count(0)
+            expect(app.locator('.rail-item[title="倒数纪念日"]')).to_have_count(0)
             assert app.get_by_text('奖励', exact=True).count() == 0
+            removed_state = app.locator('body').evaluate("""() => ({
+                habits: Object.prototype.hasOwnProperty.call(window.DIDA.S.state, 'habits'),
+                countdowns: Object.prototype.hasOwnProperty.call(window.DIDA.S.state, 'countdowns')
+            })""")
+            assert removed_state == {'habits': False, 'countdowns': False}
+
+            app.locator('.p-item[data-view="smart:calendar"]').click()
+            expect(app.locator('.cal-grid .cal-cell')).to_have_count(42)
+            app.locator('[data-act="today"]').click()
+            app.locator('.p-item[data-view="smart:matrix"]').click()
+            expect(app.locator('.mx-quad')).to_have_count(4)
+            app.locator('[data-act="today"]').click()
+            app.locator('.p-item[data-view="smart:pomodoro"]').click()
+            app.locator('[data-bind]').first.click()
+            expect(app.locator('.bind-panel')).to_be_visible()
+            expect(app.locator('.bind-panel [data-tab], .bind-panel [data-h]')).to_have_count(0)
+            app.locator('body').evaluate("""() => {
+                document.querySelector('.bind-panel')?.remove();
+                window.DIDA.setView({ type: 'smart', id: 'today' });
+            }""")
 
             app.locator('.p-more').first.dispatch_event('click')
             assert app.get_by_text('经验倍率', exact=True).count() == 0
@@ -55,6 +77,10 @@ def main():
             app.locator('#qa-input').press('Enter')
             expect(app.get_by_text(title, exact=True)).to_be_visible()
             expect(app.locator(f'.task-row:has-text("{title}")')).to_have_count(1)
+            app.locator(f'.task-row:has-text("{title}")').first.click(button='right')
+            expect(app.locator('.menu').last).to_be_visible()
+            expect(app.get_by_text('复制链接', exact=True)).to_have_count(0)
+            page.keyboard.press('Escape')
 
             drag_info = app.locator('body').evaluate("""() => {
                 const groups = [...document.querySelectorAll('.rows')];
@@ -102,6 +128,59 @@ def main():
             )
             assert persisted_ids == reordered_ids
 
+            app.locator(f'.task-row:has-text("{title}")').first.click(button='right')
+            app.get_by_text('放弃', exact=True).click()
+            page.wait_for_timeout(500)
+            abandoned_state = app.locator('body').evaluate("""() => {
+                const task = window.DIDA.S.state.tasks.find((item) => item.title.startsWith('完整应用验证-'));
+                return { abandoned: task.abandoned, completed: task.completedTime };
+            }""")
+            assert abandoned_state == {'abandoned': True, 'completed': None}
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'abandoned' })")
+            expect(app.locator(f'.task-row:has-text("{title}")')).to_have_count(1)
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'completed' })")
+            expect(app.locator(f'.task-row:has-text("{title}")')).to_have_count(0)
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'abandoned' })")
+            app.locator(f'.task-row:has-text("{title}")').first.click(button='right')
+            app.get_by_text('恢复任务', exact=True).click()
+            page.wait_for_timeout(300)
+            restored_state = app.locator('body').evaluate("""() => {
+                const task = window.DIDA.S.state.tasks.find((item) => item.title.startsWith('完整应用验证-'));
+                return { abandoned: task.abandoned, status: task.status };
+            }""")
+            assert restored_state == {'abandoned': False, 'status': 0}
+
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'stats' })")
+            expect(app.locator('.stats-page')).to_be_visible()
+            expect(app.locator('.stats-kpi')).to_have_count(4)
+            expect(app.locator('.stats-trend-day')).to_have_count(7)
+            app.locator('.stats-periods [data-period="30"]').click()
+            expect(app.locator('.stats-trend-day')).to_have_count(30)
+            app.locator('.stats-periods [data-period="all"]').click()
+            expect(app.locator('.stats-trend-day')).to_have_count(12)
+
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'assistant' })")
+            expect(app.locator('.assistant-page')).to_be_visible()
+            expect(app.locator('.assistant-message.assistant')).to_have_count(1)
+            assistant_input = app.locator('[data-input]')
+            assistant_input.fill('今天怎么安排')
+            assistant_input.press('Enter')
+            expect(app.locator('.assistant-message.user')).to_have_count(1)
+            expect(app.locator('.assistant-message.assistant')).to_have_count(2)
+            assistant_title = '助手验证-' + uuid.uuid4().hex[:8]
+            assistant_input.fill(f'新增 明天下午3点 {assistant_title} #助手 !!')
+            assistant_input.press('Enter')
+            expect(app.get_by_text(assistant_title, exact=True)).to_be_visible()
+            assistant_saved = app.locator('body').evaluate("""() => {
+                return window.DIDA.S.state.tasks
+                    .filter((item) => item.title.includes('助手验证-') || (item.tags || []).includes('助手'))
+                    .map((item) => ({ title: item.title, priority: item.priority, tags: item.tags }));
+            }""")
+            assert len(assistant_saved) == 1, assistant_saved
+            assert assistant_saved[0]['priority'] == 2, assistant_saved
+            assert assistant_saved[0]['tags'] == ['助手'], assistant_saved
+            app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'today' })")
+
             app.locator('[data-act="more"]').click()
             app.locator('.menu-icons button').nth(1).click()
             expect(app.locator('.kb-col').first).to_be_visible()
@@ -127,12 +206,18 @@ def main():
             kanban = app.locator('.kanban').evaluate('el => el.getBoundingClientRect().toJSON()')
             columns = app.locator('.kb-col').all()
             last = columns[-1].evaluate('el => el.getBoundingClientRect().toJSON()')
-            assert addbar['x'] <= 60
+            panel_box = app.locator('#panel').evaluate('el => el.getBoundingClientRect().toJSON()')
+            assert panel_box['width'] > 0
+            assert addbar['x'] >= panel_box['x'] + panel_box['width'] - 1
             assert abs((addbar['y'] + addbar['height'] / 2) - (tools['y'] + tools['height'] / 2)) <= 5
             assert last['x'] + last['width'] >= kanban['x'] + kanban['width'] - 26
 
             app.locator(f'.kb-card:has-text("{title}")').click()
             expect(app.locator('#detail-card')).to_be_visible()
+            app.locator('#detail-card [data-act="more"]').last.click()
+            expect(app.locator('.menu').last).to_be_visible()
+            expect(app.get_by_text('复制链接', exact=True)).to_have_count(0)
+            page.keyboard.press('Escape')
 
             app.locator('[data-act="display"]').click()
             expect(app.locator('.display-modal [data-s="popover"]')).to_have_class('on')

@@ -6,7 +6,6 @@ import { datePicker, menu, toast, promptDialog, confirmDialog } from './ui.js';
 import { dateLabel } from './renderers.js';
 
 const PRIO_LABEL = { 0: '无优先级', 1: '低优先级', 2: '中优先级', 3: '高优先级' };
-const PRIO_COLOR = { 0: 'var(--text-3)', 1: 'var(--p3)', 2: 'var(--p2)', 3: 'var(--p1)' };
 
 export function renderDetail(card, ctx) {
   const t = S.task(ctx.selectedTaskId);
@@ -17,6 +16,8 @@ export function renderDetail(card, ctx) {
   }
   card.classList.remove('hidden');
   const done = t.status === 2;
+  const abandoned = done && t.abandoned;
+  card.classList.toggle('abandoned', abandoned);
   const proj = S.project(t.projectId);
   const kids = S.children(t.id);
   const emojiOf = (name) => {
@@ -34,7 +35,8 @@ export function renderDetail(card, ctx) {
         <div class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
       </div>
       <span class="spacer"></span>
-      <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flagSolid', 22)}</button>
+      ${abandoned ? `<span class="dc-status abandoned">${icon('abandon', 14)}已放弃</span>` : ''}
+      <button class="icon-btn" data-prop="priority" title="优先级">${icon(`priority-${t.priority}`, 22)}</button>
       <button class="icon-btn" data-prop="reminder" title="${t.reminders && t.reminders.length ? esc(reminderText(t)) : '提醒'}" style="${t.reminders && t.reminders.length ? 'color:var(--accent)' : ''}">${icon('bell', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
@@ -56,13 +58,13 @@ export function renderDetail(card, ctx) {
       <div class="dc-block">
         <div class="dc-block-head">
           <span>子任务</span>
-          ${kids.length ? `<span>${kids.filter((k) => k.status === 2).length}/${kids.length}</span>` : ''}
+          ${kids.length ? `<span>${kids.filter((k) => k.status === 2 && !k.abandoned).length}/${kids.length}</span>` : ''}
           <span class="spacer"></span>
           <button class="icon-btn" data-act="add-sub" style="width:22px;height:22px">${icon('plus', 15)}</button>
         </div>
         <div class="sub-list">
-          ${kids.map((k) => `<div class="sub-item${k.status === 2 ? ' done' : ''}" data-sub="${k.id}">
-              <div class="check" data-subcheck style="${k.status === 2 ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(9)}</div>
+          ${kids.map((k) => `<div class="sub-item${k.status === 2 && !k.abandoned ? ' done' : ''}" data-sub="${k.id}">
+              <div class="check" data-subcheck style="${k.status === 2 && !k.abandoned ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(9)}</div>
               <div class="sub-title" data-subedit>${esc(k.title)}</div>
               <button class="row-more" data-subdel style="opacity:0">${icon('close', 13)}</button>
             </div>`).join('')}
@@ -83,7 +85,7 @@ export function renderDetail(card, ctx) {
       </div>
 
       <div class="dc-meta">
-        ${done ? `<span>完成于 ${esc(fmtDateTime(t.completedTime))}</span>` : ''}
+        ${abandoned ? `<span>放弃于 ${esc(fmtDateTime(t.abandonedTime || t.modifiedTime))}</span>` : done ? `<span>完成于 ${esc(fmtDateTime(t.completedTime))}</span>` : ''}
         <span>创建于 ${esc(fmtDateTime(t.createdTime))}</span>
       </div>
     </div>
@@ -94,7 +96,6 @@ export function renderDetail(card, ctx) {
       </button>
       <span class="spacer"></span>
       <button class="icon-btn dc-font" data-act="font" title="字号">A</button>
-      <button class="icon-btn" data-act="comment" title="评论">${icon('comment', 17)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 17)}</button>
     </div>`;
 
@@ -201,7 +202,6 @@ export function renderDetail(card, ctx) {
       { label: '默认', checked: !S.settings.detailFont || S.settings.detailFont === 'm', onClick: () => { S.settings.detailFont = 'm'; S.touch(); applyFont(); } },
       { label: '大号字', checked: S.settings.detailFont === 'l', onClick: () => { S.settings.detailFont = 'l'; S.touch(); applyFont(); } }
     ], { align: 'right' });
-  card.querySelector('[data-act="comment"]').onclick = () => toast('本地版没有评论功能');
   const applyFont = () => {
     card.dataset.font = S.settings.detailFont || 'm';
   };
@@ -217,17 +217,19 @@ function detailMoreMenu(anchor, t, ctx) {
   const items = [
     { label: '添加子任务', icon: 'list', onClick: () => cardFocusSub(ctx) },
     { label: t.pinnedTime ? '取消置顶' : '置顶', icon: 'arrowUp', onClick: () => { S.updateTask(t.id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refreshAll(); } },
-    { label: '放弃', icon: 'close', onClick: () => ctx.exitTask(t.id, 'blocks', () => S.removeTask(t.id), true) },
+    t.abandoned
+      ? { label: '恢复任务', icon: 'reset', onClick: () => ctx.restoreAbandoned(t.id) }
+      : t.status === 2
+        ? null
+        : { label: '放弃', icon: 'abandon', onClick: () => ctx.exitTask(t.id, 'blocks', () => S.abandonTask(t.id), true) },
     { label: '标签', icon: 'tag', sub: true, onClick: (a) => openTags(a, t, ctx) },
-    { label: '上传附件', icon: 'folder', onClick: () => toast('本地版不支持附件') },
-    { label: '开始专注', icon: 'timer', sub: true, onClick: () => { S.settings.pomodoroTaskId = t.id; ctx.setView({ type: 'smart', id: 'pomodoro' }); } },
+    { label: '开始专注', icon: 'timer', sub: () => [
+      { label: '番茄计时 25 分钟', icon: 'timer', onClick: () => ctx.startFocus(t.id, 25) },
+      { label: '番茄计时 45 分钟', icon: 'timer', onClick: () => ctx.startFocus(t.id, 45) },
+      { label: '正计时', icon: 'play', onClick: () => ctx.startFocus(t.id, 0) }
+    ], onClick: null },
     { sep: true },
-    { label: '任务动态', icon: 'refresh', onClick: () => toast('本地版暂不记录操作历史') },
-    { label: '保存为模板', icon: 'note', onClick: () => { S.settings.templates = S.settings.templates || []; S.settings.templates.push({ title: t.title, content: t.content, priority: t.priority }); S.touch(); toast('已保存为模板'); } },
     { label: '创建副本', icon: 'plus', onClick: () => ctx.duplicateTask(t.id) },
-    { label: '复制链接', icon: 'external', onClick: () => { navigator.clipboard?.writeText(`dida://task/${t.id}`); toast('已复制任务链接'); } },
-    { label: '打开便签', icon: 'layout', onClick: () => toast('本地版没有桌面便签') },
-    { label: '转换为笔记', icon: 'note', onClick: () => toast('本地版不支持笔记类型') },
     { sep: true },
     { label: '导出', icon: 'download', onClick: () => exportTask(t) },
     { label: '打印', icon: 'printer', onClick: () => window.print() },
@@ -237,7 +239,7 @@ function detailMoreMenu(anchor, t, ctx) {
         ctx.deleteTask(t.id);
       }
     } }
-  ];
+  ].filter(Boolean);
   menu(anchor, items, { align: 'right', width: 176 });
 }
 
@@ -344,10 +346,10 @@ function openDatePicker(anchor, t, ctx) {
 
 function openPriority(anchor, t, ctx) {
   menu(anchor, [
-    { label: '高优先级', icon: 'flag', checked: t.priority === 3, onClick: () => { S.updateTask(t.id, { priority: 3 }); ctx.refreshAll(); } },
-    { label: '中优先级', icon: 'flag', checked: t.priority === 2, onClick: () => { S.updateTask(t.id, { priority: 2 }); ctx.refreshAll(); } },
-    { label: '低优先级', icon: 'flag', checked: t.priority === 1, onClick: () => { S.updateTask(t.id, { priority: 1 }); ctx.refreshAll(); } },
-    { label: '无优先级', icon: 'minus', checked: t.priority === 0, onClick: () => { S.updateTask(t.id, { priority: 0 }); ctx.refreshAll(); } }
+    { label: '高优先级', icon: 'priority-3', checked: t.priority === 3, onClick: () => { S.updateTask(t.id, { priority: 3 }); ctx.refreshAll(); } },
+    { label: '中优先级', icon: 'priority-2', checked: t.priority === 2, onClick: () => { S.updateTask(t.id, { priority: 2 }); ctx.refreshAll(); } },
+    { label: '低优先级', icon: 'priority-1', checked: t.priority === 1, onClick: () => { S.updateTask(t.id, { priority: 1 }); ctx.refreshAll(); } },
+    { label: '无优先级', icon: 'priority-0', checked: t.priority === 0, onClick: () => { S.updateTask(t.id, { priority: 0 }); ctx.refreshAll(); } }
   ]);
 }
 

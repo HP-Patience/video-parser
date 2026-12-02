@@ -28,33 +28,34 @@ export function dateLabel(task) {
 }
 
 export function metaHtml(task, opts = {}) {
+  const abandoned = task.status === 2 && task.abandoned ? `<span class="meta-chip abandoned">${icon('abandon', 13)}已放弃</span>` : '';
   const pinned = task.pinnedTime ? `<span class="meta-chip">${icon('star', 13)}</span>` : '';
   const repeat = task.repeat ? `<span class="meta-chip">${icon('repeat', 13)}</span>` : '';
   const dl = dateLabel(task);
   const proj = opts.showList ? S.project(task.projectId) : null;
   const list = proj ? esc(String(proj.name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '')) : '';
   const note = task.content && task.content.trim() ? `<span class="meta-chip">${icon('note', 13)}</span>` : '';
-  const flag = task.priority ? `<span class="prio-flag p${task.priority}">${icon('flag', 13)}</span>` : '';
+  const flag = task.priority ? `<span class="prio-flag p${task.priority}">${icon(`priority-${task.priority}`, 13)}</span>` : '';
   if (opts.aligned) {
     const date = dl ? `<span class="meta-chip ${dl.cls}"${dl.cls.endsWith(' overdue') ? ' title="已过期"' : ''}><span>${esc(dl.text)}</span></span>` : '';
-    return `<span class="task-meta-date">${date}</span>
+    return `<span class="task-meta-date">${date}</span>${abandoned}
       <span class="meta-chip task-meta-list" title="${list}">${list}</span>
       <span class="task-meta-icons">${pinned}${repeat}${note}${flag}</span>`;
   }
   const date = dl ? `<span class="meta-chip ${dl.cls}">${esc(dl.text)}</span>` : '';
-  return pinned + repeat + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + note + flag;
+  return abandoned + pinned + repeat + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + note + flag;
 }
 
 export function sublineHtml(task) {
   const kids = S.children(task.id);
   if (!kids.length) return '';
-  const done = kids.filter((k) => k.status === 2).length;
+  const done = kids.filter((k) => k.status === 2 && !k.abandoned).length;
   const pct = Math.round((done / kids.length) * 100);
   return `<div class="task-sub"><span class="sub-count">${icon('list', 11)}<span>${done}/${kids.length}</span>
     <span class="bar"><i style="width:${pct}%"></i></span></span></div>
     <div class="task-children"><div>
-      ${kids.map((kid) => `<label class="sub-item${kid.status === 2 ? ' done' : ''}">
-        <input type="checkbox" data-child-check="${esc(kid.id)}"${kid.status === 2 ? ' checked' : ''}>
+      ${kids.map((kid) => `<label class="sub-item${kid.status === 2 && !kid.abandoned ? ' done' : ''}">
+        <input type="checkbox" data-child-check="${esc(kid.id)}"${kid.status === 2 && !kid.abandoned ? ' checked' : ''}>
         <span class="sub-title">${esc(kid.title)}</span>
       </label>`).join('')}
     </div></div>`;
@@ -62,7 +63,8 @@ export function sublineHtml(task) {
 
 export function taskRowHtml(task, opts = {}) {
   const done = task.status === 2;
-  return `<div class="task-row${done ? ' done' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
+  const abandoned = done && task.abandoned;
+  return `<div class="task-row${done ? ' done' : ''}${abandoned ? ' abandoned' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
     <div class="check${task.priority ? ' p' + task.priority : ''}" data-check>${checkIcon(11)}</div>
     <div class="task-main">
       <div class="task-line">
@@ -121,7 +123,7 @@ export function bindRows(root, ctx, opts = {}) {
     row.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (ctx.selectedTaskId !== id) ctx.openTask(id);
+      ctx.closeTask();
       ctx.taskMenu(id, { getBoundingClientRect: () => new DOMRect(e.clientX, e.clientY, 0, 0) });
     });
 
@@ -162,7 +164,7 @@ export function taskMenuItems(id, ctx) {
   items.push({ label2: '优先级' });
   items.push({
     icons: [3, 2, 1, 0].map((p) => ({
-      ico: 'flag',
+      ico: `priority-${p}`,
       title: p ? ['', '低优先级', '中优先级', '高优先级'][p] : '无优先级',
       color: p ? FLAG_COLOR[p] : 'var(--text-3)',
       bg: true,
@@ -178,11 +180,15 @@ export function taskMenuItems(id, ctx) {
     icon: 'pinUp',
     onClick: () => { S.updateTask(id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refresh(); }
   });
-  items.push({
-    label: '放弃',
-    icon: 'abandon',
-    onClick: () => ctx.exitTask(id, 'blocks', () => S.updateTask(id, { status: 2, abandoned: true, completedTime: Date.now() }))
-  });
+  if (t.abandoned) {
+    items.push({ label: '恢复任务', icon: 'reset', onClick: () => ctx.restoreAbandoned(id) });
+  } else if (t.status !== 2) {
+    items.push({
+      label: '放弃',
+      icon: 'abandon',
+      onClick: () => ctx.exitTask(id, 'blocks', () => S.abandonTask(id))
+    });
+  }
   items.push({ label: '移动到', icon: 'moveTo', sub: (a) => S.projects().map((p) => ({
     label: p.name, icon: 'folder', checked: p.id === t.projectId,
     onClick: () => { S.moveToProject(id, p.id); ctx.refresh(); }
@@ -203,11 +209,6 @@ export function taskMenuItems(id, ctx) {
 
   items.push({ sep: true });
   items.push({ label: '创建副本', icon: 'note', onClick: () => ctx.duplicateTask(id) });
-  items.push({ label: '复制链接', icon: 'link2', onClick: () => ctx.copyLink(id) });
-
-  items.push({ sep: true });
-  items.push({ label: '打开便签', icon: 'sticky', onClick: () => ctx.openSticky(id) });
-  items.push({ label: '转换为笔记', icon: 'noteTo', onClick: () => ctx.convertToNote(id) });
 
   if (t.deleted) {
     items.push({ sep: true });
