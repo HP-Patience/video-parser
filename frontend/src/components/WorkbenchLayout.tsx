@@ -14,13 +14,19 @@ type Props = {
   children: ReactNode; overlays: ReactNode;
 };
 
+const SIDEBAR_COLLAPSED_KEY = 'video-parser:sidebar-collapsed';
+
+function sidebarStartsCollapsed() {
+  try { return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'; } catch { return false; }
+}
+
 // Presentation only. Page and task state stay with their existing owners.
 export default function WorkbenchLayout({ page, mobile, menuOpen, activeCount,
   sidebarRef, menuButtonRef, onNavigate, onOpenMenu, onCloseMenu,
   children, overlays }: Props) {
   const { theme, toggleTheme } = useTheme();
   const running = activeCount ?? 0;
-  const [desktopCollapsed, setSidebarCollapsed] = useState(false);
+  const [desktopCollapsed, setSidebarCollapsed] = useState(sidebarStartsCollapsed);
   const sidebarCollapsed = !mobile && desktopCollapsed;
   return <div className={'modern-app' + (sidebarCollapsed ? ' sidebar-collapsed' : '')}>
     {menuOpen && <button className="nav-scrim" aria-label="关闭导航菜单" onClick={onCloseMenu} />}
@@ -28,8 +34,6 @@ export default function WorkbenchLayout({ page, mobile, menuOpen, activeCount,
       aria-label="主导航" inert={mobile && !menuOpen}
       role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined}>
       <div className="brand"><span className="brand-mark"><Icon name="clapperboard" /></span><div className="brand-copy"><strong>Video Parser</strong></div>
-        {!mobile && <button className="sidebar-collapse" type="button" aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'}
-          aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(value => !value)}><Icon name="chevron-down" /></button>}
       </div>
       <FluidNavTooltip page={page} mobile={mobile} collapsed={sidebarCollapsed} activeCount={running} onNavigate={onNavigate} />
     </aside>
@@ -42,6 +46,12 @@ export default function WorkbenchLayout({ page, mobile, menuOpen, activeCount,
           {running > 0 && <button className="global-task-badge" type="button"
             aria-label={`运行任务 ${running} 项，打开任务中心`}
             onClick={() => onNavigate('tasks')}><span className="status-dot" /><span className="task-label">进行中</span><b>{running}</b></button>}
+          {!mobile && <button className="sidebar-collapse" type="button" aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'}
+            aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(value => {
+              const next = !value;
+              try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next)); } catch { /* Applies for this page even if storage is unavailable. */ }
+              return next;
+            })}><Icon name="chevron-down" /></button>}
           <a className="topbar-github" href="https://github.com/HP-Patience/video-parser" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 项目页面" title="GitHub 项目页面"><Icon name="github" /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme}
             aria-label={theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'}

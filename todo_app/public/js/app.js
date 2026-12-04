@@ -16,6 +16,7 @@ import { renderAssistant } from './views/assistant.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 import { animateTaskExit, cancelTaskExit } from './task-motion.js';
+import { QUADRANTS } from './quadrants.js';
 
 /* ------------------------------- 元素引用 ------------------------------- */
 const railTop = document.getElementById('rail-top');
@@ -28,6 +29,7 @@ const contentEl = document.getElementById('content');
 const detailEl = document.getElementById('detail-card');
 const topName = document.getElementById('tb-name');
 const topCount = document.getElementById('tb-count');
+const topPanel = document.getElementById('tb-panel-slot');
 const topActions = document.getElementById('tb-actions');
 const addbarWrap = document.getElementById('addbar-wrap');
 const addbarEl = document.getElementById('addbar');
@@ -43,6 +45,15 @@ let hostTheme = new URLSearchParams(location.search).get('theme');
 
 const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'stats', 'assistant'];
 const SMART_VIEWS = new Set(['today', 'week', 'inbox', 'all', 'completed', 'abandoned', 'trash', 'calendar', 'matrix', 'pomodoro', 'stats', 'assistant']);
+
+function isNarrowLayout() {
+  return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function applyPanelState() {
+  panelEl.classList.toggle('collapsed', !isNarrowLayout() && Boolean(S.settings.panelCollapsed));
+  if (!isNarrowLayout()) document.body.classList.remove('panel-open');
+}
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
@@ -152,23 +163,27 @@ function renderRail() {
   const k = viewKey();
   railTop.innerHTML = '';
 
-  // 当前顺序：列表 → 日历 → 四象限 → 番茄 → 搜索
+  // 参考滴答清单：左侧图标栏承载全局视图，清单面板承载内容导航与分类。
   railMain.innerHTML = [
-    railItem({ key: 'smart:today', off: 'list-sidebar', active: k === 'smart:today', title: '任务列表' }),
+    railItem({ act: 'tasks', off: 'list-sidebar', active: k === 'smart:today', cls: 'task-rail', title: '任务' }),
     railItem({ key: 'smart:calendar', off: 'calendar-sidebar', active: k === 'smart:calendar', title: '日历' }),
     railItem({ key: 'smart:matrix', off: 'matrix-sidebar', active: k === 'smart:matrix', title: '四象限' }),
     railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
-    railItem({ act: 'search', off: 'search-sidebar', title: '搜索（Ctrl+F）' })
+    railItem({ key: 'smart:stats', ico: 'chart', active: k === 'smart:stats', title: '统计' }),
+    railItem({ key: 'smart:assistant', ico: 'sparkle', active: k === 'smart:assistant', title: '滴答助手' })
   ].join('');
 
-  railFoot.innerHTML = [
-    railItem({ act: 'sync', ico: 'refresh', title: '已保存到本机' }),
-    railItem({ act: 'notice', ico: 'bell', title: '提醒' }),
-    railItem({ act: 'help', ico: 'help', title: '更多' })
-  ].join('');
+  railFoot.innerHTML = '';
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
     node.addEventListener('click', () => {
+      if (isNarrowLayout()) {
+        document.body.classList.remove('panel-open');
+      } else if (!S.settings.panelCollapsed) {
+        S.settings.panelCollapsed = true;
+        S.touch();
+        applyPanelState();
+      }
       const [type, ...rest] = node.dataset.view.split(':');
       setView({ type, id: rest.join(':') });
     });
@@ -176,6 +191,17 @@ function renderRail() {
   document.querySelectorAll('.rail-item[data-act]').forEach((node) => {
     node.addEventListener('click', () => {
       const act = node.dataset.act;
+      if (act === 'tasks') {
+        setView(TODAY);
+        if (isNarrowLayout()) {
+          document.body.classList.add('panel-open');
+        } else {
+          S.settings.panelCollapsed = false;
+          S.touch();
+          applyPanelState();
+        }
+        renderTopbar();
+      }
       if (act === 'search') openSearch();
       if (act === 'settings') openSettings();
       if (act === 'help') {
@@ -198,6 +224,7 @@ function renderPanel() {
   const archivedProjects = S.projects().filter((p) => !p.isInbox && p.closed);
   const tags = S.tagNames();
   const filters = S.state.filters || [];
+  const collapsedGroups = S.settings.panelGroups || {};
 
   const row = (key, name, opts = {}) => {
     const active = k === key;
@@ -209,21 +236,29 @@ function renderPanel() {
     </div>`;
   };
 
+  const group = (key, label, action, body, collapsible = false) => {
+    const collapsed = collapsible && collapsedGroups[key] === true;
+    return `<div class="p-group${collapsible ? ' p-group-collapsible' : ''}${collapsed ? ' is-collapsed' : ''}" data-group="${key}">
+      <div class="p-group-head">
+        ${collapsible
+          ? `<button class="p-group-toggle" type="button" data-group-toggle="${key}" aria-expanded="${!collapsed}">
+              <span class="p-group-caret">${icon('chevronDown', 14)}</span>
+              <span class="label">${label}</span>
+            </button>`
+          : `<span class="label">${label}</span>`}
+        ${action ? `<button class="icon-btn" data-act="${action}" title="${action === 'add-project' ? '新建清单' : action === 'add-tag' ? '新建标签' : '新建过滤器'}">${icon('plus', 15)}</button>` : ''}
+      </div>
+      <div class="p-group-body">${body}</div>
+    </div>`;
+  };
+
   const today = new Date();
   panelNav.innerHTML = `
-    ${row('smart:today', '今天', { calendarLabel: today.getDate(), count: S.todayTasks().length })}
-    ${row('smart:week', '最近7天', { calendarLabel: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][today.getDay()], count: S.weekTasks().length })}
     ${row('smart:inbox', '收集箱', { ico: 'inbox', count: S.byProject(S.inboxId()).length })}
-    ${row('smart:calendar', '日历', { ico: 'calendar' })}
-    ${row('smart:matrix', '四象限', { ico: 'matrix' })}
-    ${row('smart:pomodoro', '番茄专注', { ico: 'timer' })}
-    ${row('smart:stats', '统计', { ico: 'chart' })}
-    ${row('smart:assistant', '滴答助手', { ico: 'sparkle' })}
+    ${row('smart:today', '今天', { calendarLabel: today.getDate(), count: S.todayTasks().length })}
+    <div class="p-sep"></div>
 
-    <div class="p-group">
-      <div class="p-group-head"><span class="label">清单</span>
-        <button class="icon-btn" data-act="add-project">${icon('plus', 15)}</button></div>
-      ${projects
+    ${group('projects', '清单', 'add-project', projects
         .map((p) =>
           row('project:' + p.id, nameOfProject(p.name), {
             emoji: emojiOfName(p.name),
@@ -232,39 +267,25 @@ function renderPanel() {
             more: p.id
           })
         )
-        .join('')}
-    </div>
+        .join(''), true)}
 
-    <div class="p-group">
-      <div class="p-group-head"><span class="label">标签</span>
-        <button class="icon-btn" data-act="add-tag">${icon('plus', 15)}</button></div>
-      ${
+    ${group('tags', '标签', 'add-tag',
         tags.length
           ? tags
               .map((t) => row('tag:' + t, '#' + t, { count: S.tasksWithTag(t).length, more: 't:' + t }))
               .join('')
-          : `<div class="p-hint">以标签的维度展示不同清单的任务，在添加任务时输入 <b>#</b> 可快速添加标签</div>`
-      }
-    </div>
+          : `<div class="p-hint">以标签的维度展示不同清单的任务，在添加任务时输入 <b>#</b> 可快速添加标签</div>`, true)}
 
-    <div class="p-group">
-      <div class="p-group-head"><span class="label">过滤器</span>
-        <button class="icon-btn" data-act="add-filter">${icon('plus', 15)}</button></div>
-      ${
+    ${group('filters', '过滤器', 'add-filter',
         filters.length
           ? filters.map((f) => row('filter:' + f.id, f.name, { ico: 'filter', count: S.applyFilter(f.id).length, more: 'f:' + f.id })).join('')
-          : `<div class="p-hint">根据清单、时间、优先级、标签等过滤出特定的任务</div>`
-      }
-    </div>`;
+          : `<div class="p-hint">根据清单、时间、四象限、标签等过滤出特定的任务</div>`, true)}`;
   panelNav.innerHTML += archivedProjects.length
-    ? `<div class="p-group">
-        <div class="p-group-head"><span class="label">已归档</span></div>
-        ${archivedProjects.map((p) => row('project:' + p.id, nameOfProject(p.name), {
+    ? group('archived', '已归档', '', archivedProjects.map((p) => row('project:' + p.id, nameOfProject(p.name), {
           emoji: emojiOfName(p.name),
           count: S.byProject(p.id).length,
           more: p.id
-        })).join('')}
-      </div>`
+        })).join(''))
     : '';
 
   panelFoot.innerHTML = `
@@ -282,7 +303,17 @@ function renderPanel() {
       if (e.target.closest('[data-more]')) return;
       const [type, ...rest] = node.dataset.view.split(':');
       setView({ type, id: rest.join(':') });
-      document.body.classList.remove('panel-open');
+    });
+  });
+
+  panelNav.querySelectorAll('[data-group-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.groupToggle;
+      const collapsed = !(S.settings.panelGroups[key] === true);
+      S.settings.panelGroups[key] = collapsed;
+      S.touch();
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.closest('.p-group')?.classList.toggle('is-collapsed', collapsed);
     });
   });
 
@@ -360,21 +391,31 @@ function renderTopbar() {
   topCount.textContent = n ? n : '';
 
   const actions = [];
+  const panelExpanded = isNarrowLayout()
+    ? document.body.classList.contains('panel-open')
+    : !S.settings.panelCollapsed;
+  topPanel.innerHTML = `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`;
   if (!fullWidth) {
-    actions.push(`<button class="icon-btn tb-panel-toggle" data-act="panel" title="清单">${icon('layout', 20)}</button>`);
-    actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('bulb', 20)}</button>`);
+    actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('display', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
-  } else {
-    actions.push(`<button class="icon-btn" data-act="today" title="返回今天">${icon('chevronLeft', 20)}</button>`);
   }
   topActions.innerHTML = actions.join('');
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
-  topActions.querySelector('[data-act="panel"]')?.addEventListener('click', () => document.body.classList.toggle('panel-open'));
+  topPanel.querySelector('[data-act="panel"]')?.addEventListener('click', () => {
+    if (isNarrowLayout()) {
+      document.body.classList.toggle('panel-open');
+      renderTopbar();
+      return;
+    }
+    S.settings.panelCollapsed = !S.settings.panelCollapsed;
+    S.touch();
+    applyPanelState();
+    renderTopbar();
+  });
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
-  topActions.querySelector('[data-act="today"]')?.addEventListener('click', () => setView(TODAY));
 
   addbarWrap.classList.toggle('hidden', fullWidth);
 }
@@ -384,24 +425,24 @@ function openSortMenu(anchor) {
   const groupBy = S.settings.groupBy || 'time';
   menu(anchor, [
     {
-      label: '分组', icon: 'rows', hint: { time: '时间', list: '清单', priority: '优先级', tag: '标签', none: '不分组' }[groupBy],
+      label: '分组', icon: 'rows', hint: { time: '时间', list: '清单', priority: '四象限', tag: '标签', none: '不分组' }[groupBy],
       onClick: (e) => {
         const box = menu(anchor, [
           { label: '时间', checked: groupBy === 'time', onClick: () => { S.settings.groupBy = 'time'; S.touch(); refreshAll(); } },
           { label: '清单', checked: groupBy === 'list', onClick: () => { S.settings.groupBy = 'list'; S.touch(); refreshAll(); } },
-          { label: '优先级', checked: groupBy === 'priority', onClick: () => { S.settings.groupBy = 'priority'; S.touch(); refreshAll(); } },
+          { label: '四象限', checked: groupBy === 'priority', onClick: () => { S.settings.groupBy = 'priority'; S.touch(); refreshAll(); } },
           { label: '标签', checked: groupBy === 'tag', onClick: () => { S.settings.groupBy = 'tag'; S.touch(); refreshAll(); } },
           { label: '不分组', checked: groupBy === 'none', onClick: () => { S.settings.groupBy = 'none'; S.touch(); refreshAll(); } }
         ]);
       }
     },
     {
-      label: '排序', icon: 'sort', hint: { smart: '智能', due: '时间', priority: '优先级', created: '创建时间', title: '标题', manual: '手动' }[cur],
+      label: '排序', icon: 'sort', hint: { smart: '智能', due: '时间', priority: '四象限', created: '创建时间', title: '标题', manual: '手动' }[cur],
       onClick: () => {
         menu(anchor, [
           { label: '智能', checked: cur === 'smart', onClick: () => { S.settings.sortMode = 'smart'; S.touch(); refreshAll(); } },
           { label: '时间', checked: cur === 'due', onClick: () => { S.settings.sortMode = 'due'; S.touch(); refreshAll(); } },
-          { label: '优先级', checked: cur === 'priority', onClick: () => { S.settings.sortMode = 'priority'; S.touch(); refreshAll(); } },
+          { label: '四象限', checked: cur === 'priority', onClick: () => { S.settings.sortMode = 'priority'; S.touch(); refreshAll(); } },
           { label: '创建时间', checked: cur === 'created', onClick: () => { S.settings.sortMode = 'created'; S.touch(); refreshAll(); } },
           { label: '标题', checked: cur === 'title', onClick: () => { S.settings.sortMode = 'title'; S.touch(); refreshAll(); } },
           { label: '手动', checked: cur === 'manual', onClick: () => { S.settings.sortMode = 'manual'; S.touch(); refreshAll(); } }
@@ -440,7 +481,7 @@ function openViewMenu(anchor) {
       checked: S.settings.showDetail,
       onClick: () => { S.settings.showDetail = !S.settings.showDetail; S.touch(); refreshAll(); }
     });
-    items.push({ label: '显示设置', icon: 'settings', onClick: () => openDisplaySettings() });
+    items.push({ label: '显示设置', icon: 'display', onClick: () => openDisplaySettings() });
     items.push({ label: '打印', icon: 'printer', hint: '打印标题和内容', onClick: () => window.print() });
     items.push({ sep: true });
   }
@@ -585,7 +626,7 @@ function refreshAll() {
   document.body.dataset.mode = getViewMode();
   renderRail();
   renderPanel();
-  panelEl.classList.toggle('collapsed', fullWidth);
+  applyPanelState();
   renderTopbar();
   addbarWrap.classList.toggle('hidden', fullWidth || S.settings.showAddbar === false);
   viewTools.innerHTML = '';
@@ -623,7 +664,7 @@ function positionDetail() {
     return;
   }
   const row = contentEl.querySelector(
-    `.task-row[data-id="${selectedTaskId}"], .kb-card[data-id="${selectedTaskId}"], .mx-task[data-id="${selectedTaskId}"]`
+    `.task-row[data-id="${selectedTaskId}"], .kb-card[data-id="${selectedTaskId}"]`
   );
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -656,7 +697,7 @@ function openTask(id, opts = {}) {
   renderDetail(detailEl, ctx);
   positionDetail();
   contentEl.querySelectorAll('.selected').forEach((r) => r.classList.remove('selected'));
-  const row = contentEl.querySelector(`.task-row[data-id="${id}"], .kb-card[data-id="${id}"], .mx-task[data-id="${id}"]`);
+  const row = contentEl.querySelector(`.task-row[data-id="${id}"], .kb-card[data-id="${id}"]`);
   if (row) row.classList.add('selected');
   if (opts.focusTitle) {
     setTimeout(() => {
@@ -686,12 +727,12 @@ function openPrioMenu(id) {
   const t = S.task(id);
   const a = lastMenuAnchor;
   setTimeout(() => {
-    menu(a, [
-      { label: '高优先级', icon: 'priority-3', checked: t.priority === 3, onClick: () => { S.updateTask(id, { priority: 3 }); refreshAll(); } },
-      { label: '中优先级', icon: 'priority-2', checked: t.priority === 2, onClick: () => { S.updateTask(id, { priority: 2 }); refreshAll(); } },
-      { label: '低优先级', icon: 'priority-1', checked: t.priority === 1, onClick: () => { S.updateTask(id, { priority: 1 }); refreshAll(); } },
-      { label: '无优先级', icon: 'priority-0', checked: t.priority === 0, onClick: () => { S.updateTask(id, { priority: 0 }); refreshAll(); } }
-    ]);
+    menu(a, QUADRANTS.map((quadrant) => ({
+      label: quadrant.title,
+      icon: `priority-${quadrant.priority}`,
+      checked: (t.priority || 0) === quadrant.priority,
+      onClick: () => { S.updateTask(id, { priority: quadrant.priority }); refreshAll(); }
+    })));
   }, 0);
 }
 function openMoveMenu(id) {
@@ -1171,22 +1212,28 @@ function closeSearch() {
 }
 
 /* ------------------------------ 清单操作 ------------------------------ */
-const EMOJI_SET = ['📋', '💼', '🏡', '🦄', '📦', '📚', '🎯', '💡', '🌱', '🎨', '🏃', '🍀'];
-
 function projectDialog(p) {
   const editing = !!p;
-  let color = p ? p.color : PROJECT_COLORS[Math.floor(Math.random() * PROJECT_COLORS.length)];
+  const palette = [
+    PROJECT_COLORS[3], PROJECT_COLORS[2], PROJECT_COLORS[6], PROJECT_COLORS[1],
+    PROJECT_COLORS[5], PROJECT_COLORS[0], PROJECT_COLORS[4]
+  ];
+  if (p && p.color && !palette.includes(p.color)) palette.push(p.color);
+  let color = p ? p.color : '';
   let vmode = p && p.viewMode === 'kanban' ? 'kanban' : 'list';
   let emo = p ? emojiOfName(p.name) || '📋' : '📋';
   const baseName = p ? nameOfProject(p.name) : '';
+  const folder = p && p.folderId ? p.folderId : '';
+  const projectType = p && p.projectType ? p.projectType : 'tasks';
+  const smartList = p && p.smartList ? p.smartList : 'all';
 
   const m = modal({
     title: editing ? '编辑清单' : '添加清单',
-    width: 470,
+    width: 450,
     className: 'proj-modal',
     body: `<div class="pm-row">
         <div class="pm-name">
-          <span class="pm-emoji" id="pm-emoji">${emo}</span>
+          <span class="pm-emoji">${icon('list', 18)}</span>
           <input class="input" id="p-name" placeholder="名称" value="${esc(baseName)}" />
         </div>
       </div>
@@ -1194,7 +1241,8 @@ function projectDialog(p) {
         <div class="pm-label">颜色</div>
         <div class="swatches" id="p-colors">
           <span class="swatch none" data-c="" title="无颜色">${icon('close', 12)}</span>
-          ${PROJECT_COLORS.map((c) => `<span class="swatch" data-c="${c}" style="background:${c}"></span>`).join('')}
+          ${palette.map((c) => `<span class="swatch" data-c="${c}" style="background:${c}"></span>`).join('')}
+          <span class="swatch random" data-random title="随机颜色"></span>
         </div>
       </div>
       <div class="pm-row">
@@ -1202,7 +1250,26 @@ function projectDialog(p) {
         <div class="pm-views" id="p-view">
           <button data-v="list" title="列表">${icon('list', 18)}</button>
           <button data-v="kanban" title="看板">${icon('kanban', 18)}</button>
+          <button type="button" disabled title="时间线视图（暂未开放）">${icon('timeline', 18)}<span class="pm-new-dot"></span></button>
         </div>
+      </div>
+      <div class="pm-row">
+        <label class="pm-label" for="p-folder">文件夹</label>
+        <select class="pm-select" id="p-folder" data-value="${esc(folder)}">
+          <option value="">无</option>
+        </select>
+      </div>
+      <div class="pm-row">
+        <label class="pm-label" for="p-type">类型</label>
+        <select class="pm-select" id="p-type" data-value="${esc(projectType)}">
+          <option value="tasks">任务清单</option>
+        </select>
+      </div>
+      <div class="pm-row">
+        <label class="pm-label" for="p-smart-list">在智能清单中显示</label>
+        <select class="pm-select" id="p-smart-list" data-value="${esc(smartList)}">
+          <option value="all">所有任务</option>
+        </select>
       </div>`,
     footer: `<button class="btn primary" data-save>${editing ? '保存' : '添加'}</button><button class="btn" data-cancel>取消</button>`
   });
@@ -1216,33 +1283,44 @@ function projectDialog(p) {
     })
   );
   m.box.querySelector('#p-view button[data-v="' + vmode + '"]')?.classList.add('on');
+  const randomSwatch = m.box.querySelector('#p-colors .swatch.random');
+  randomSwatch.addEventListener('click', () => {
+    color = palette[Math.floor(Math.random() * palette.length)];
+    paintColors();
+  });
   paintColors();
-
-  m.box.querySelector('#pm-emoji').addEventListener('click', (e) => {
-    menu(e.currentTarget, EMOJI_SET.map((em) => ({
-      label: em + '  图标',
-      onClick: () => { emo = em; m.box.querySelector('#pm-emoji').textContent = em; }
-    })), { width: 150 });
+  m.box.querySelectorAll('.pm-select').forEach((select) => {
+    if (select.dataset.value) select.value = select.dataset.value;
   });
 
   const input = m.box.querySelector('#p-name');
   input.focus();
   input.select();
+  const saveButton = m.box.querySelector('[data-save]');
+  const syncSaveState = () => { saveButton.disabled = !input.value.trim(); };
+  input.addEventListener('input', syncSaveState);
+  syncSaveState();
 
   const save = () => {
     const name = (input.value.trim() || '新清单');
     const full = emo + ' ' + name;
+    const projectOptions = {
+      viewMode: vmode,
+      folderId: m.box.querySelector('#p-folder').value || null,
+      projectType: m.box.querySelector('#p-type').value,
+      smartList: m.box.querySelector('#p-smart-list').value
+    };
     if (editing) {
-      S.updateProject(p.id, { name: full, color: color || '#4772FA', viewMode: vmode });
+      S.updateProject(p.id, { name: full, color: color || '', ...projectOptions });
       m.close();
       refreshAll();
     } else {
-      const np = S.addProject(full, color || '#4772FA', { viewMode: vmode });
+      const np = S.addProject(full, color || '', projectOptions);
       m.close();
       setView({ type: 'project', id: np.id });
     }
   };
-  m.box.querySelector('[data-save]').onclick = save;
+  saveButton.onclick = save;
   m.box.querySelector('[data-cancel]').onclick = () => m.close();
   input.addEventListener('keydown', (e) => e.key === 'Enter' && save());
 }
@@ -1341,8 +1419,8 @@ function editFilter(id) {
     title: f ? '编辑过滤器' : '新建过滤器',
     width: 460,
     body: `<div class="field"><label>名称</label><input class="input" id="f-name" value="${esc(f ? f.name : '')}" placeholder="例如：重要且未安排" /></div>
-      <div class="field"><label>优先级</label><div class="row" id="f-prio">
-        ${[3, 2, 1, 0].map((p) => `<button class="btn" data-p="${p}" style="height:30px">${['无', '低', '中', '高'][p]}</button>`).join('')}</div></div>
+      <div class="field"><label>四象限</label><div class="row" id="f-prio">
+        ${QUADRANTS.map((quadrant) => `<button class="btn" data-p="${quadrant.priority}" title="${quadrant.title}" style="height:30px">${quadrant.shortTitle}</button>`).join('')}</div></div>
       <div class="field"><label>日期范围</label><select class="select" id="f-range" style="width:100%">
         <option value="any">不限</option><option value="today">今天（含逾期）</option><option value="week">最近 7 天</option>
         <option value="overdue">已逾期</option><option value="nodate">未安排日期</option></select></div>
@@ -1543,7 +1621,7 @@ async function boot() {
     if (!selectedTaskId) return;
     if (detailEl.contains(e.target)) return;
     if (e.target.closest('.menu, .modal, .palette, .search-panel')) return;
-    if (e.target.closest('.task-row, .kb-card, .mx-task, .tl-row, .cal-task')) return;
+    if (e.target.closest('.task-row, .kb-card, .tl-row, .cal-task')) return;
     closeTask();
   });
   // 窗口宽度不足时，详情自动从侧边栏切换为弹窗（原版「显示设置」里的说明）
@@ -1553,9 +1631,16 @@ async function boot() {
     detailEl.classList.toggle('popover', narrow || isPopover());
     if (selectedTaskId) positionDetail();
   };
-  window.addEventListener('resize', () => { syncDetailStyle(); positionDetail(); });
-  window.addEventListener('resize', () => positionDetail());
-  document.getElementById('panel-backdrop')?.addEventListener('click', () => document.body.classList.remove('panel-open'));
+  window.addEventListener('resize', () => {
+    syncDetailStyle();
+    applyPanelState();
+    renderTopbar();
+    positionDetail();
+  });
+  document.getElementById('panel-backdrop')?.addEventListener('click', () => {
+    document.body.classList.remove('panel-open');
+    renderTopbar();
+  });
   contentEl.addEventListener('scroll', () => positionDetail());
 
   window.addEventListener('beforeunload', () => S.flush());

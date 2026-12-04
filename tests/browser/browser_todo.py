@@ -44,9 +44,69 @@ def main():
             assert app.locator('.task-row').count() >= 1
             for view_id in ('smart:calendar', 'smart:matrix', 'smart:pomodoro', 'smart:stats', 'smart:assistant'):
                 expect(app.locator(f'.p-item[data-view="{view_id}"]')).to_have_count(1)
+            expect(app.locator('.p-item[data-view="smart:week"]')).to_have_count(0)
             expect(app.locator('.rail-item[title="习惯打卡"]')).to_have_count(0)
             expect(app.locator('.rail-item[title="倒数纪念日"]')).to_have_count(0)
             assert app.get_by_text('奖励', exact=True).count() == 0
+
+            upcoming_title = app.locator('body').evaluate("""() => {
+                const S = window.DIDA.S;
+                const title = `WeekAhead-${Date.now()}`;
+                const due = new Date();
+                due.setDate(due.getDate() + 3);
+                due.setHours(9, 0, 0, 0);
+                S.addTask({ title, dueDate: due.getTime(), allDay: false });
+                window.DIDA.refreshAll();
+                return title;
+            }""")
+            upcoming = app.locator('.list-section[data-group="week-ahead"]')
+            expect(upcoming).to_be_visible()
+            expect(upcoming.get_by_text(upcoming_title, exact=True)).to_be_visible()
+            group_order = app.locator('.content-inner > .list-section').evaluate_all(
+                '(sections) => sections.map((section) => section.dataset.group)'
+            )
+            assert group_order[-1] == 'week-ahead', group_order
+
+            panel = app.locator('#panel')
+            panel_toggle = app.locator('.tb-panel-toggle')
+            expect(panel).to_be_visible()
+            expect(panel_toggle).to_have_attribute('aria-expanded', 'true')
+            panel_toggle.click()
+            expect(panel).to_be_hidden()
+            expect(panel_toggle).to_have_attribute('aria-expanded', 'false')
+            panel_toggle.click()
+            expect(panel).to_be_visible()
+
+            if app.locator('.p-item[data-view^="project:"]').count() == 0:
+                app.locator('body').evaluate("""() => {
+                    window.DIDA.S.addProject('侧边栏样式验证', '#4772FA');
+                    window.DIDA.refreshAll();
+                }""")
+            projects_group = app.locator('.p-group[data-group="projects"]')
+            projects_toggle = projects_group.locator('[data-group-toggle]')
+            expect(projects_toggle).to_have_attribute('aria-expanded', 'true')
+            heading_style = projects_toggle.evaluate("""el => {
+                const style = getComputedStyle(el);
+                return { fontSize: parseFloat(style.fontSize), fontWeight: Number(style.fontWeight) };
+            }""")
+            row_style = app.locator('.p-item[data-view^="project:"] .p-name').first.evaluate("""el => {
+                const style = getComputedStyle(el);
+                return { fontSize: parseFloat(style.fontSize), fontWeight: Number(style.fontWeight) };
+            }""")
+            assert heading_style['fontSize'] > row_style['fontSize']
+            assert heading_style['fontWeight'] > row_style['fontWeight']
+            projects_toggle.click()
+            expect(projects_toggle).to_have_attribute('aria-expanded', 'false')
+            expect(projects_group.locator('.p-item').first).to_be_hidden()
+            projects_toggle.click()
+            expect(projects_toggle).to_have_attribute('aria-expanded', 'true')
+            expect(projects_group.locator('.p-item').first).to_be_visible()
+            tags_toggle = app.locator('.p-group[data-group="tags"] [data-group-toggle]')
+            tags_toggle.click()
+            expect(tags_toggle).to_have_attribute('aria-expanded', 'false')
+            tags_toggle.click()
+            expect(tags_toggle).to_have_attribute('aria-expanded', 'true')
+
             removed_state = app.locator('body').evaluate("""() => ({
                 habits: Object.prototype.hasOwnProperty.call(window.DIDA.S.state, 'habits'),
                 countdowns: Object.prototype.hasOwnProperty.call(window.DIDA.S.state, 'countdowns')
@@ -55,9 +115,78 @@ def main():
 
             app.locator('.p-item[data-view="smart:calendar"]').click()
             expect(app.locator('.cal-grid .cal-cell')).to_have_count(42)
+            expect(app.locator('#panel')).to_be_visible()
             app.locator('[data-act="today"]').click()
             app.locator('.p-item[data-view="smart:matrix"]').click()
             expect(app.locator('.mx-quad')).to_have_count(4)
+            matrix_state = app.locator('body').evaluate("""() => {
+                const S = window.DIDA.S;
+                return [...document.querySelectorAll('.mx-quad')].map((quad) => ({
+                    quadrant: Number(quad.dataset.quadrant),
+                    rows: quad.querySelectorAll('.task-row').length,
+                    checks: quad.querySelectorAll('.task-row .check').length,
+                    priorities: [...quad.querySelectorAll('.task-row')].map((row) => S.task(row.dataset.id)?.priority),
+                    color: getComputedStyle(quad.querySelector('.mx-ico')).color
+                }));
+            }""")
+            assert [q['quadrant'] for q in matrix_state] == [3, 2, 1, 0], matrix_state
+            assert [q['color'] for q in matrix_state] == [
+                'rgb(225, 62, 57)',
+                'rgb(250, 168, 12)',
+                'rgb(71, 114, 250)',
+                'rgb(82, 196, 26)',
+            ], matrix_state
+            for quadrant in matrix_state:
+                assert quadrant['rows'] == quadrant['checks'], quadrant
+                assert all(priority == quadrant['quadrant'] for priority in quadrant['priorities']), quadrant
+
+            matrix_drag = app.locator('body').evaluate("""() => {
+                const S = window.DIDA.S;
+                const title = `MatrixDrag-${Date.now()}`;
+                S.addTask({ title, priority: 3 });
+                const task = S.state.tasks.find((item) => item.title === title);
+                window.__matrixTestSortMode = S.settings.sortMode || 'smart';
+                window.DIDA.refreshAll();
+                return { id: task.id, title };
+            }""")
+            matrix_row = app.locator(f'.task-row:has-text("{matrix_drag["title"]}")')
+            matrix_target = app.locator('.mx-quad[data-quadrant="0"] .mx-body')
+            matrix_row.wait_for()
+            row_box = matrix_row.bounding_box()
+            target_box = matrix_target.bounding_box()
+            page.mouse.move(row_box['x'] + row_box['width'] * 0.35, row_box['y'] + row_box['height'] / 2)
+            page.mouse.down()
+            page.mouse.move(
+                target_box['x'] + target_box['width'] * 0.5,
+                target_box['y'] + min(80, target_box['height'] * 0.35),
+                steps=14,
+            )
+            page.mouse.up()
+            page.wait_for_timeout(700)
+            matrix_drag_result = app.locator('body').evaluate("""async () => {
+                const S = window.DIDA.S;
+                const task = S.state.tasks.find((item) => item.title.startsWith('MatrixDrag-'));
+                const row = document.querySelector(`.task-row[data-id="${CSS.escape(task?.id || '')}"]`);
+                const result = {
+                    priority: task?.priority,
+                    quadrant: row?.closest('.mx-body')?.dataset.priority,
+                    slot: !!document.querySelector('.task-drag-slot'),
+                    ghost: !!document.querySelector('.task-drag-ghost')
+                };
+                S.state.tasks = S.state.tasks.filter((item) => !item.title.startsWith('MatrixDrag-'));
+                S.settings.sortMode = window.__matrixTestSortMode || 'smart';
+                delete window.__matrixTestSortMode;
+                S.touch();
+                await S.save();
+                window.DIDA.refreshAll();
+                return result;
+            }""")
+            assert matrix_drag_result == {
+                'priority': 0,
+                'quadrant': '0',
+                'slot': False,
+                'ghost': False,
+            }, matrix_drag_result
             app.locator('[data-act="today"]').click()
             app.locator('.p-item[data-view="smart:pomodoro"]').click()
             app.locator('[data-bind]').first.click()

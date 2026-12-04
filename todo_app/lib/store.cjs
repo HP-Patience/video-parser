@@ -33,6 +33,8 @@ function emptyState() {
       showDetail: true,
       detailStyle: 'popover',
       dateFormat: 'task',
+      panelCollapsed: false,
+      panelGroups: { projects: false, tags: false },
       weekStart: 1,
       userName: '我',
       sortMode: 'smart',
@@ -60,6 +62,7 @@ function normalize(data) {
   out.settings.pomo = Object.assign({}, def.pomo, src.pomo || {});
   out.settings.sound = Object.assign({}, def.sound, src.sound || {});
   out.settings.shortcuts = Object.assign({}, def.shortcuts, src.shortcuts || {});
+  out.settings.panelGroups = Object.assign({}, def.panelGroups, src.panelGroups || {});
   for (const key of ['projects', 'tasks', 'tags', 'pomodoros', 'filters']) {
     if (!Array.isArray(out[key])) out[key] = [];
   }

@@ -83,6 +83,7 @@ const P = {
   external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   comment: '<path d="M4 5.5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
   layout: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.5 4v16"/>',
+  display: '<rect x="3.5" y="4" width="17" height="12.5" rx="2"/><path d="M8 20h8M12 16.5V20"/>',
   printer: '<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7" rx="1.8"/><path d="M7 16h10v4H7z"/>',
   fire: '<path d="M12 21c3.6 0 6-2.3 6-5.5 0-3.6-3.2-5.2-3.8-8.5-2 1.5-2.7 3.4-2.5 5-1-.4-1.7-1.3-1.9-2.5C8.3 11 6 12.6 6 15.5 6 18.7 8.4 21 12 21Z"/>'
 };
@@ -165,6 +166,10 @@ const OFFICIAL_MAP = {
 };
 
 export function icon(name, size = 18, cls = '') {
+  // 第四象限沿用实心旗形，避免保留旧版“无优先级”的空心样式。
+  if (name === 'priority-0') {
+    return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P.flagSolid}</svg>`;
+  }
   // 1) 直接传官方 sprite id
   if (OFFICIAL_ICONS[name]) return officialIcon(name, size, cls);
   // 2) 旧语义名 → 官方 id

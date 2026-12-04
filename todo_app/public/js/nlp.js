@@ -1,5 +1,6 @@
 // 快速添加的自然语言解析：时间、重复、优先级、标签、清单
 import { startOfDay, addDays, weekStartDate, pad } from './util.js';
+import { quadrantFor } from './quadrants.js';
 
 const CN_NUM = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12 };
 const WEEK_MAP = { 日: 0, 天: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
@@ -212,7 +213,7 @@ export function describeParse(p) {
     const label = isToday ? '今天' : `${d.getMonth() + 1}/${d.getDate()}`;
     bits.push({ text: p.allDay ? label : `${label} ${pad(d.getHours())}:${pad(d.getMinutes())}`, cls: '' });
   }
-  if (p.priority) bits.push({ text: ['', '低优先级', '中优先级', '高优先级'][p.priority], cls: 'p' + p.priority });
+  if (p.priority) bits.push({ text: quadrantFor(p.priority).shortTitle, cls: 'p' + p.priority });
   if (p.tags.length) bits.push({ text: p.tags.map((t) => '#' + t).join(' '), cls: '' });
   if (p.projectName) bits.push({ text: '@' + p.projectName, cls: '' });
   return bits;

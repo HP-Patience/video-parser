@@ -23,7 +23,7 @@ export default function FluidNavTooltip({ page, mobile, collapsed, activeCount, 
   const [focused, setFocused] = useState<Page | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [positions, setPositions] = useState<{ x: number; rows: { y: number; width: number }[] }>({ x: 0, rows: [] });
-  const hint = !mobile && !dismissed ? hovered || focused : null;
+  const hint = !mobile && collapsed && !dismissed ? hovered || focused : null;
   const [previousHint, setPreviousHint] = useState<Page | null>(null);
   const [animate, setAnimate] = useState(false);
   if (hint !== previousHint) {
@@ -96,7 +96,7 @@ export default function FluidNavTooltip({ page, mobile, collapsed, activeCount, 
     <nav className="sidebar-utility sidebar-settings" aria-label="账号与设置">
       {utilityPages.map(name => navButton(name, navPages.indexOf(name)))}
     </nav>
-    {!mobile && createPortal(<div className={'fluid-nav-capsule' + (animate ? ' is-animating' : '')} aria-hidden="true" style={{
+    {!mobile && collapsed && createPortal(<div className={'fluid-nav-capsule' + (animate ? ' is-animating' : '')} aria-hidden="true" style={{
       left: positions.x,
       transform: `translateY(${target?.y ?? 0}px)`,
       width: hint ? target?.width : 0,

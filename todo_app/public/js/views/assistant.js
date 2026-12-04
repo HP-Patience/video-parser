@@ -104,7 +104,7 @@ function findOverdue() {
     .sort((a, b) => (b.priority || 0) - (a.priority || 0) || a.dueDate - b.dueDate);
   return message(
     'assistant',
-    overdue.length ? `找到 ${overdue.length} 项逾期任务，按优先级列出：` : '没有逾期任务，当前节奏很好。',
+    overdue.length ? `找到 ${overdue.length} 项逾期任务，按四象限和日期列出：` : '没有逾期任务，当前节奏很好。',
     {
       items: overdue.slice(0, 8).map(taskPreview),
       actions: overdue.length ? [{ label: '查看今天', act: 'view-today', icon: 'today' }] : []
@@ -116,7 +116,7 @@ function recommendFocus() {
   const tasks = activeTasksByPriority().slice(0, 4);
   return message(
     'assistant',
-    tasks.length ? '可以优先推进这些任务，优先级和日期已经排好：' : '当前没有待办任务，可以安排新的目标。',
+    tasks.length ? '可以优先推进这些任务，四象限和日期已经排好：' : '当前没有待办任务，可以安排新的目标。',
     {
       items: tasks.map(taskPreview),
       actions: tasks.length ? [{ label: `开始专注：${tasks[0].title}`, act: 'focus', taskId: tasks[0].id, icon: 'timer' }] : []

@@ -217,6 +217,7 @@ export function renderPomodoro(container, ctx) {
   const secs = P.kind === 'pomodoro' ? P.remaining : P.elapsed;
   const timeText = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
   const prog = P.kind === 'pomodoro' && P.total ? 1 - P.remaining / P.total : 0;
+  const overviewCollapsed = S.settings.pomoOverviewCollapsed === true;
 
   /* 右侧按日期分组的记录 */
   const byDate = new Map();
@@ -226,7 +227,7 @@ export function renderPomodoro(container, ctx) {
     byDate.get(k).push(r);
   }
 
-  container.innerHTML = `<div class="pomo-wrap2">
+  container.innerHTML = `<div class="pomo-wrap2${overviewCollapsed ? ' overview-collapsed' : ''}">
     <div class="pomo-l">
       <div class="pomo-lhead">
         <div class="pomo-kinds">
@@ -237,6 +238,9 @@ export function renderPomodoro(container, ctx) {
         <button class="icon-btn" data-immersive title="沉浸模式">${icon('expand', 17)}</button>
         <button class="icon-btn" data-bind title="绑定任务">${icon('plus', 18)}</button>
         <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
+        <button class="icon-btn" data-overview-toggle title="${overviewCollapsed ? '展开概览' : '收起概览'}" aria-controls="pomo-overview" aria-expanded="${!overviewCollapsed}">
+          ${icon(overviewCollapsed ? 'chevronLeft' : 'chevronRight', 18)}
+        </button>
       </div>
       <button class="pomo-bound-line" data-bind>
         ${boundName ? `${emojiOf(S.project(task && task.projectId)) || '🍅'} <span>${esc(boundName)}</span>` : '专注'}
@@ -261,7 +265,7 @@ export function renderPomodoro(container, ctx) {
       </div>
     </div>
 
-    <aside class="pomo-r">
+    <aside class="pomo-r" id="pomo-overview" aria-hidden="${overviewCollapsed}">
       <div class="pomo-rhead">
         <span class="pr-title">概览</span>
       </div>
@@ -400,6 +404,12 @@ export function renderPomodoro(container, ctx) {
   container.querySelector('[data-act="toggle"]').addEventListener('click', () => toggleRun(ctx));
 
   container.querySelector('[data-immersive]').addEventListener('click', () => openImmersive(ctx));
+
+  container.querySelector('[data-overview-toggle]').addEventListener('click', () => {
+    S.settings.pomoOverviewCollapsed = !overviewCollapsed;
+    S.touch();
+    ctx.refreshList();
+  });
 
   startTicker(ctx);
 }

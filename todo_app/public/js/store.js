@@ -42,6 +42,10 @@ export const S = {
     if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
     if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
     if (st.settings.showDetail == null) st.settings.showDetail = true;
+    if (typeof st.settings.panelCollapsed !== 'boolean') st.settings.panelCollapsed = false;
+    if (!st.settings.panelGroups || typeof st.settings.panelGroups !== 'object') st.settings.panelGroups = {};
+    if (typeof st.settings.panelGroups.projects !== 'boolean') st.settings.panelGroups.projects = false;
+    if (typeof st.settings.panelGroups.tags !== 'boolean') st.settings.panelGroups.tags = false;
     const usedTaskIds = new Set(st.tasks.filter((t) => t.id).map((t) => String(t.id)));
     st.tasks.forEach((t, index) => {
       if (!t.id) {

@@ -50,6 +50,9 @@ body {
   background: color-mix(in srgb, var(--color-surface-raised) 84%, transparent);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(18px) saturate(1.05);
+  transition:
+    width var(--duration-slow) var(--ease-enter),
+    padding var(--duration-slow) var(--ease-enter);
 }
 
 .brand {
@@ -75,6 +78,10 @@ body {
 .fluid-nav-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .sidebar-nav { position: relative; z-index: 1; gap: 25px; padding: 2px 1px 18px; }
 .nav-group { gap: 7px; }
+.sidebar-nav > .nav-group + .nav-group {
+  padding-top: 15px;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent);
+}
 .nav-caption {
   padding: 0 12px 5px;
   color: var(--color-text-secondary);
@@ -134,6 +141,7 @@ body {
 
 .nav-button[aria-current=page] .icon { opacity: 1; }
 .nav-button .icon { width: 17px; height: 17px; opacity: 0.8; }
+.modern-app:not(.sidebar-collapsed) .nav-button > .icon { transform: translateX(-4px); }
 .nav-count { border-radius: var(--radius-full); font-size: 11px; }
 
 .sidebar-utility {
@@ -145,7 +153,6 @@ body {
 }
 
 .modern-app button.sidebar-collapse {
-  margin-left: auto;
   flex: 0 0 32px;
   width: 32px;
   min-height: 32px;
@@ -161,9 +168,15 @@ body {
 
 .sidebar-collapsed { --sidebar-width: 76px; }
 .sidebar-collapsed .app-sidebar { padding-inline: 10px; }
-.sidebar-collapsed .brand { justify-content: center; padding-inline: 0; }
-.sidebar-collapsed :is(.brand-copy, .brand-mark) { display: none; }
-.modern-app.sidebar-collapsed button.sidebar-collapse { margin: 0; }
+.sidebar-collapsed .brand {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 0 20px;
+}
+.sidebar-collapsed .brand-copy { display: none; }
+.sidebar-collapsed .brand-mark { display: grid; flex: none; }
 .sidebar-collapsed :is(.nav-caption, .nav-button-label) {
   position: absolute;
   width: 1px;
@@ -173,7 +186,14 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.modern-app.sidebar-collapsed .nav-button { justify-content: center; padding-inline: 0; }
+.modern-app.sidebar-collapsed .nav-button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 0;
+  justify-content: center;
+}
 .sidebar-collapsed .nav-button .icon { flex: none; }
 .sidebar-collapsed .nav-count { position: absolute; top: 2px; right: 2px; }
 .sidebar-collapsed .sidebar-nav { scrollbar-gutter: auto; }
@@ -186,6 +206,7 @@ body {
   border-radius: 26px;
   background: color-mix(in srgb, var(--color-surface-raised) 64%, var(--color-bg));
   box-shadow: var(--shadow-md);
+  transition: margin-left var(--duration-slow) var(--ease-enter);
 }
 
 .app-topbar {

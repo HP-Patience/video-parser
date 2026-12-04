@@ -1,10 +1,11 @@
-// 看板视图：按清单 / 优先级 / 标签 / 日期 分组
+// 看板视图：按清单 / 四象限 / 标签 / 日期 分组
 import { icon, checkIcon } from '../icons.js';
 import { S } from '../store.js';
 import { esc, dayKey, addDays, startOfDay, isSameDay } from '../util.js';
 import { dateLabel, metaHtml } from '../renderers.js';
 import { collectTasks } from './list.js';
 import { bindTaskDrag } from '../task-drag.js';
+import { QUADRANTS } from '../quadrants.js';
 
 const groupByMap = {};
 function gbKey(view) {
@@ -25,12 +26,11 @@ export function renderKanban(container, ctx) {
     cols = projects
       .map((p) => ({ key: p.id, name: p.name, color: p.color || '#4772FA', tasks: tasks.filter((t) => t.projectId === p.id) }));
   } else if (groupBy === 'priority') {
-    const defs = [
-      { key: 3, name: '高优先级', color: 'var(--p1)' },
-      { key: 2, name: '中优先级', color: 'var(--p2)' },
-      { key: 1, name: '低优先级', color: 'var(--p3)' },
-      { key: 0, name: '无优先级', color: 'var(--text-3)' }
-    ];
+    const defs = QUADRANTS.map((quadrant) => ({
+      key: quadrant.priority,
+      name: quadrant.title,
+      color: quadrant.color
+    }));
     cols = defs.map((d) => ({ key: d.key, name: d.name, color: d.color, tasks: tasks.filter((t) => (t.priority || 0) === d.key) }));
   } else if (groupBy === 'tag') {
     const names = S.tagNames();
@@ -63,7 +63,7 @@ export function renderKanban(container, ctx) {
       <div class="seg" data-gb>
         ${[
           ['project', '清单'],
-          ['priority', '优先级'],
+          ['priority', '四象限'],
           ['tag', '标签'],
           ['date', '日期']
         ]

@@ -53,12 +53,17 @@ function groupsFor(view, tasks, ctx) {
   if (view.type === 'smart' && view.id === 'today') {
     const todayStart = startOfDay().getTime();
     const todayEnd = endOfDay().getTime();
+    const weekEnd = endOfDay(addDays(new Date(), 6)).getTime();
+    const matchesQuery = (t) => !q || (t.title + ' ' + (t.content || '') + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q);
     const overdue = list.filter((t) => t.dueDate && t.dueDate < todayStart);
     const today = list.filter((t) => t.dueDate && t.dueDate >= todayStart && t.dueDate <= todayEnd);
-    const rest = list.filter((t) => !t.dueDate);
+    const weekAhead = S.rootTasks()
+      .filter((t) => t.dueDate && t.dueDate > todayEnd && t.dueDate <= weekEnd)
+      .filter(matchesQuery);
     const groups = [];
-    if (overdue.length) groups.push({ key: 'overdue', title: '已过期', tasks: sortTasks(overdue, mode === 'smart' ? 'due' : mode), accent: 'red' });
     groups.push({ key: 'today', title: overdue.length ? '今天' : '', tasks: sortTasks(today, mode === 'smart' ? 'due' : mode) });
+    if (overdue.length) groups.push({ key: 'overdue', title: '已过期', tasks: sortTasks(overdue, mode === 'smart' ? 'due' : mode), accent: 'red' });
+    groups.push({ key: 'week-ahead', title: '最近七天', tasks: sortTasks(weekAhead, 'due'), afterCompleted: true });
     return groups;
   }
 
@@ -112,40 +117,43 @@ export function renderList(container, ctx) {
   const collapsed = ctx.collapsedSections || new Set();
   const inner = document.createElement('div');
   inner.className = 'content-inner';
+  const sectionHtml = (g) => {
+    if (!g.tasks.length && !g.title) return '';
+    const showHead = !!g.title;
+    return `<div class="list-section" data-group="${g.key}">
+      ${showHead ? `<div class="section-head ${collapsed.has(g.key) ? 'collapsed' : ''}" data-section="${g.key}">
+        <span class="caret">${icon('chevronDown', 14)}</span>
+        <span style="color:${g.accent === 'red' ? 'var(--p1)' : 'inherit'}">${esc(g.title)}</span>
+        ${g.sub ? `<span style="color:var(--text-3);font-weight:400">${esc(g.sub)}</span>` : ''}
+        <span class="s-count">${g.tasks.length}</span>
+        <span class="s-line"></span>
+      </div>` : ''}
+      <div class="rows" ${collapsed.has(g.key) ? 'style="display:none"' : ''}>
+        ${g.tasks.map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery, showList: ctx.view.type !== 'project' })).join('')}
+      </div>
+    </div>`;
+  };
 
   if (!total && !done.length) {
     inner.innerHTML = emptyState(view, ctx);
   } else {
-    for (const g of groups) {
-      if (!g.tasks.length && !g.title) continue;
-      const showHead = !!g.title;
-      inner.innerHTML += `<div class="list-section" data-group="${g.key}">
-        ${showHead ? `<div class="section-head ${collapsed.has(g.key) ? 'collapsed' : ''}" data-section="${g.key}">
-          <span class="caret">${icon('chevronDown', 14)}</span>
-          <span style="color:${g.accent === 'red' ? 'var(--p1)' : 'inherit'}">${esc(g.title)}</span>
-          ${g.sub ? `<span style="color:var(--text-3);font-weight:400">${esc(g.sub)}</span>` : ''}
-          <span class="s-count">${g.tasks.length}</span>
-          <span class="s-line"></span>
-        </div>` : ''}
-        <div class="rows" ${collapsed.has(g.key) ? 'style="display:none"' : ''}>
-          ${g.tasks.map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery, showList: ctx.view.type !== 'project' })).join('')}
-        </div>
-      </div>`;
-    }
+    for (const g of groups.filter((group) => !group.afterCompleted)) inner.innerHTML += sectionHtml(g);
 
     if (!isCompleted && !isAbandoned && !isTrash && done.length && S.settings.showCompleted) {
       const k = 'completed';
+      const expanded = collapsed.has(k);
       inner.innerHTML += `<div class="list-section" data-group="${k}">
-        <div class="section-head ${collapsed.has(k) ? '' : 'collapsed'}">
+        <div class="section-head ${expanded ? '' : 'collapsed'}" data-completed-toggle role="button" tabindex="0" aria-expanded="${expanded}">
           <span class="caret">${icon('chevronDown', 14)}</span>
           <span>已完成</span><span class="s-count">${done.length}</span>
-          <button type="button" class="btn ghost s-more" aria-expanded="${collapsed.has(k)}">${collapsed.has(k) ? '收起' : '查看更多'}</button>
         </div>
-        <div class="rows" ${collapsed.has(k) ? '' : 'hidden'}>
+        <div class="rows" ${expanded ? '' : 'hidden'}>
           ${done.slice(0, 100).map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id })).join('')}
         </div>
       </div>`;
     }
+
+    for (const g of groups.filter((group) => group.afterCompleted)) inner.innerHTML += sectionHtml(g);
   }
 
   container.innerHTML = '';
@@ -153,17 +161,22 @@ export function renderList(container, ctx) {
 
   bindRows(inner, ctx);
 
-  const doneToggle = inner.querySelector('.s-more');
-  doneToggle?.addEventListener('click', () => {
-    const rows = doneToggle.parentElement.nextElementSibling;
+  const doneHead = inner.querySelector('[data-completed-toggle]');
+  const toggleCompleted = () => {
+    const rows = doneHead.nextElementSibling;
     const expand = rows.hidden;
     if (expand) collapsed.add('completed');
     else collapsed.delete('completed');
     ctx.collapsedSections = collapsed;
     rows.hidden = !expand;
-    doneToggle.parentElement.classList.toggle('collapsed', !expand);
-    doneToggle.setAttribute('aria-expanded', String(expand));
-    doneToggle.textContent = expand ? '收起' : '查看更多';
+    doneHead.classList.toggle('collapsed', !expand);
+    doneHead.setAttribute('aria-expanded', String(expand));
+  };
+  doneHead?.addEventListener('click', toggleCompleted);
+  doneHead?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    toggleCompleted();
   });
 
   // 分组折叠

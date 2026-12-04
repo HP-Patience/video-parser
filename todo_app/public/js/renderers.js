@@ -3,6 +3,7 @@ import { icon, checkIcon } from './icons.js';
 import { esc, startOfDay, addDays, fmtTime, WEEK_CN } from './util.js';
 import { S, repeatText } from './store.js';
 import { bindTaskDrag } from './task-drag.js';
+import { QUADRANTS, quadrantFor, quadrantPriority } from './quadrants.js';
 
 export function dateLabel(task) {
   if (!task.dueDate) return null;
@@ -35,12 +36,13 @@ export function metaHtml(task, opts = {}) {
   const proj = opts.showList ? S.project(task.projectId) : null;
   const list = proj ? esc(String(proj.name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '')) : '';
   const note = task.content && task.content.trim() ? `<span class="meta-chip">${icon('note', 13)}</span>` : '';
-  const flag = task.priority ? `<span class="prio-flag p${task.priority}">${icon(`priority-${task.priority}`, 13)}</span>` : '';
+  const priority = quadrantPriority(task.priority);
+  const flag = `<span class="prio-flag p${priority}">${icon(`priority-${priority}`, 13)}</span>`;
   if (opts.aligned) {
     const date = dl ? `<span class="meta-chip ${dl.cls}"${dl.cls.endsWith(' overdue') ? ' title="已过期"' : ''}><span>${esc(dl.text)}</span></span>` : '';
     return `<span class="task-meta-date">${date}</span>${abandoned}
       <span class="meta-chip task-meta-list" title="${list}">${list}</span>
-      <span class="task-meta-icons">${pinned}${repeat}${note}${flag}</span>`;
+      <span class="task-meta-icons">${flag}${pinned}${repeat}${note}</span>`;
   }
   const date = dl ? `<span class="meta-chip ${dl.cls}">${esc(dl.text)}</span>` : '';
   return abandoned + pinned + repeat + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + note + flag;
@@ -64,8 +66,9 @@ export function sublineHtml(task) {
 export function taskRowHtml(task, opts = {}) {
   const done = task.status === 2;
   const abandoned = done && task.abandoned;
+  const priority = quadrantPriority(task.priority);
   return `<div class="task-row${done ? ' done' : ''}${abandoned ? ' abandoned' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
-    <div class="check${task.priority ? ' p' + task.priority : ''}" data-check>${checkIcon(11)}</div>
+    <div class="check p${priority}" data-check>${checkIcon(11)}</div>
     <div class="task-main">
       <div class="task-line">
         <div class="task-title">${highlight(task.title, opts.highlight)}</div>
@@ -139,7 +142,7 @@ export function bindRows(root, ctx, opts = {}) {
   });
 }
 
-const FLAG_COLOR = { 3: '#e13e39', 2: '#f5a623', 1: '#4772fa' };
+const FLAG_COLOR = Object.fromEntries(QUADRANTS.map((quadrant) => [quadrant.priority, quadrant.color]));
 
 export function taskMenuItems(id, ctx) {
   const t = S.task(id);
@@ -160,16 +163,16 @@ export function taskMenuItems(id, ctx) {
     ]
   });
 
-  /* 优先级：四个旗子色块 */
-  items.push({ label2: '优先级' });
+  /* 四个旗子直接对应四象限 */
+  items.push({ label2: '四象限' });
   items.push({
-    icons: [3, 2, 1, 0].map((p) => ({
-      ico: `priority-${p}`,
-      title: p ? ['', '低优先级', '中优先级', '高优先级'][p] : '无优先级',
-      color: p ? FLAG_COLOR[p] : 'var(--text-3)',
+    icons: QUADRANTS.map((quadrant) => ({
+      ico: `priority-${quadrant.priority}`,
+      title: quadrant.title,
+      color: FLAG_COLOR[quadrant.priority],
       bg: true,
-      active: (t.priority || 0) === p,
-      run: () => { S.updateTask(id, { priority: p }); ctx.refresh(); }
+      active: quadrantFor(t.priority).priority === quadrant.priority,
+      run: () => { S.updateTask(id, { priority: quadrant.priority }); ctx.refresh(); }
     }))
   });
 

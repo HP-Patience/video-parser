@@ -4,8 +4,9 @@ import { S, repeatText } from './store.js';
 import { esc, fmtDateTime, fmtFullDate, renderMarkdown, fmtTime, WEEK_CN, startOfDay } from './util.js';
 import { datePicker, menu, toast, promptDialog, confirmDialog } from './ui.js';
 import { dateLabel } from './renderers.js';
+import { QUADRANTS, quadrantPriority } from './quadrants.js';
 
-const PRIO_LABEL = { 0: '无优先级', 1: '低优先级', 2: '中优先级', 3: '高优先级' };
+const PRIO_LABEL = Object.fromEntries(QUADRANTS.map((quadrant) => [quadrant.priority, quadrant.title]));
 
 export function renderDetail(card, ctx) {
   const t = S.task(ctx.selectedTaskId);
@@ -17,6 +18,7 @@ export function renderDetail(card, ctx) {
   card.classList.remove('hidden');
   const done = t.status === 2;
   const abandoned = done && t.abandoned;
+  const priority = quadrantPriority(t.priority);
   card.classList.toggle('abandoned', abandoned);
   const proj = S.project(t.projectId);
   const kids = S.children(t.id);
@@ -29,20 +31,21 @@ export function renderDetail(card, ctx) {
   card.innerHTML = `
     <div class="dc-top">
       <div class="dc-tab${t.dueDate ? ' has-date' : ''}">
-        <div class="check ${done ? 'done' : ''}${t.priority ? ' p' + t.priority : ''}" data-check
-          style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(11)}</div>
-        <span class="dc-sep"></span>
         <div class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
       </div>
       <span class="spacer"></span>
       ${abandoned ? `<span class="dc-status abandoned">${icon('abandon', 14)}已放弃</span>` : ''}
-      <button class="icon-btn" data-prop="priority" title="优先级">${icon(`priority-${t.priority}`, 22)}</button>
+      <button class="icon-btn" data-prop="priority" title="四象限">${icon(`priority-${priority}`, 22, 'dc-priority-flag')}</button>
       <button class="icon-btn" data-prop="reminder" title="${t.reminders && t.reminders.length ? esc(reminderText(t)) : '提醒'}" style="${t.reminders && t.reminders.length ? 'color:var(--accent)' : ''}">${icon('bell', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
     </div>
     <div class="dc-body">
-      <textarea class="dc-title" rows="1" placeholder="任务标题">${esc(t.title)}</textarea>
+      <div class="dc-title-row">
+        <div class="check p${priority}${done ? ' done' : ''}" data-check
+          style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(11)}</div>
+        <textarea class="dc-title" rows="1" placeholder="任务标题">${esc(t.title)}</textarea>
+      </div>
 
       <div class="dc-props">
         ${t.reminders && t.reminders.length ? propRow('reminder', 'bell', { text: reminderText(t) }, '提醒') : ''}
@@ -246,7 +249,7 @@ function detailMoreMenu(anchor, t, ctx) {
 function exportTask(t) {
   const lines = [`# ${t.title}`, ''];
   if (t.dueDate) lines.push(`- 日期：${fmtDateTime(t.dueDate)}`);
-  if (t.priority) lines.push(`- 优先级：${['', '低', '中', '高'][t.priority]}`);
+  lines.push(`- 四象限：${PRIO_LABEL[t.priority] || PRIO_LABEL[0]}`);
   if (t.tags && t.tags.length) lines.push(`- 标签：${t.tags.map((x) => '#' + x).join(' ')}`);
   lines.push('', t.content || '');
   const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
@@ -345,12 +348,12 @@ function openDatePicker(anchor, t, ctx) {
 }
 
 function openPriority(anchor, t, ctx) {
-  menu(anchor, [
-    { label: '高优先级', icon: 'priority-3', checked: t.priority === 3, onClick: () => { S.updateTask(t.id, { priority: 3 }); ctx.refreshAll(); } },
-    { label: '中优先级', icon: 'priority-2', checked: t.priority === 2, onClick: () => { S.updateTask(t.id, { priority: 2 }); ctx.refreshAll(); } },
-    { label: '低优先级', icon: 'priority-1', checked: t.priority === 1, onClick: () => { S.updateTask(t.id, { priority: 1 }); ctx.refreshAll(); } },
-    { label: '无优先级', icon: 'priority-0', checked: t.priority === 0, onClick: () => { S.updateTask(t.id, { priority: 0 }); ctx.refreshAll(); } }
-  ]);
+  menu(anchor, QUADRANTS.map((quadrant) => ({
+    label: quadrant.title,
+    icon: `priority-${quadrant.priority}`,
+    checked: (t.priority || 0) === quadrant.priority,
+    onClick: () => { S.updateTask(t.id, { priority: quadrant.priority }); ctx.refreshAll(); }
+  })));
 }
 
 function openReminder(anchor, t, ctx) {

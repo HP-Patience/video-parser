@@ -1,5 +1,6 @@
 // 通用 UI 组件：提示、菜单、弹窗、日期选择器
 import { icon } from './icons.js';
+import { quadrantPriority, quadrantFor } from './quadrants.js';
 import { esc, pad, startOfDay, addDays, addMonths, isSameDay, weekStartDate, WEEK_CN, fmtTime } from './util.js';
 
 /* -------------------------------- Toast -------------------------------- */
@@ -454,6 +455,6 @@ function fmtDateShort(d, diff) {
 }
 
 export function prioHtml(p) {
-  if (!p) return '';
-  return `<span class="prio-flag p${p}" title="${['', '低优先级', '中优先级', '高优先级'][p]}">${icon(`priority-${p}`, 13)}</span>`;
+  const priority = quadrantPriority(p);
+  return `<span class="prio-flag p${priority}" title="${quadrantFor(priority).title}">${icon(`priority-${priority}`, 13)}</span>`;
 }
