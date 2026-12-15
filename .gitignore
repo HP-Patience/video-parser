@@ -78,6 +78,7 @@ logs/
 /runtimes/
 /runtimes/models/
 /.local/
+/.codex/config.toml
 
 # Local-only publishing notes, agent context and historical machine reports
 /AGENTS.md

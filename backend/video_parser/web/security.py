@@ -25,7 +25,9 @@ def local_request(request: Request, response: Response):
             or (origin and origin != expected and not from_extension)
             or (not from_extension and request.headers.get('sec-fetch-site') == 'cross-site')):
         raise HTTPException(403, '工作台接口仅允许本机同源访问。')
-    expected_type = 'application/octet-stream' if request.url.path == '/api/workspace/transcriptions/upload' else 'application/json'
+    expected_type = 'application/octet-stream' if request.url.path in {
+        '/api/workspace/transcriptions/upload', '/api/workspace/books/import',
+    } else 'application/json'
     if request.method == 'POST' and request.headers.get('content-type', '').split(';')[0] != expected_type:
-        raise HTTPException(415, '上传音视频请使用二进制请求，其他接口请使用 JSON 请求。')
+        raise HTTPException(415, '上传文件请使用二进制请求，其他接口请使用 JSON 请求。')
     response.headers.update(FILE_HEADERS)

@@ -33,6 +33,22 @@ class StorageAlignmentTests(unittest.TestCase):
     def open(self):
         self.page.goto(self.f.url + '?page=settings&settings_section=maintenance')
         expect(self.page.locator('.service-status dd')).to_have_count(5 if self.f.version else 4)
+
+    def test_workspace_address_is_only_editable_in_android_app(self):
+        url = self.f.url + '?page=settings'
+        self.page.goto(url)
+        expect(self.page.locator('#cloud-base-url')).to_have_count(0)
+        expect(self.page.get_by_role('heading', name='登录与云端存储', exact=True)).to_be_visible()
+
+        self.page.add_init_script('window.androidBridge = {}')
+        self.page.reload()
+        address = self.page.locator('#cloud-base-url')
+        expect(address).to_be_visible()
+        address.fill(self.f.url.rstrip('/'))
+        address.press('Tab')
+        self.page.reload()
+        expect(address).to_have_value(self.f.url.rstrip('/'))
+
     def test_moved_sections_share_general_including_legacy_links(self):
         for section in ('', 'cloud', 'health', 'maintenance'):
             self.page.goto(self.f.url + '?page=settings' + (f'&settings_section={section}' if section else ''))

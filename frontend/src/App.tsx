@@ -15,6 +15,7 @@ import type { ToastPayload } from './components/Toast';
 import BiliLogin from './features/subtitles/BiliLogin';
 import Transcription from './features/transcription/Transcription';
 import Accounts from './features/accounts/Accounts';
+import BooksPage from './features/books/BooksPage';
 import ProjectPanel from './features/library/ProjectPanel';
 import ProjectOverview from './features/library/ProjectOverview';
 import LearningProgress, { LearningToggle } from './features/library/LearningProgress';
@@ -853,6 +854,9 @@ export default function App() {
             : <Panel className="naming-empty"><h2>文件重命名</h2><p>请先选择视频项目，再为已归档且有字幕的分集命名。</p>
               </Panel>}
         </section>
+        </WorkbenchPage>
+        <WorkbenchPage page="books" activePage={page}>
+          {page === 'books' && <BooksPage />}
         </WorkbenchPage>
         <WorkbenchPage page="tasks" activePage={page}>
           <TaskSemanticSearch visible={page === 'tasks'} version={libraryVersion} currentProjectId={parsed?.project.id} onSeek={async (id, time) => {

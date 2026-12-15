@@ -30,6 +30,8 @@ from video_parser.web.analysis_routes import router as analysis_router
 app.include_router(analysis_router)
 from video_parser.web.study_routes import router as study_router
 app.include_router(study_router)
+from video_parser.web.book_routes import router as book_router
+app.include_router(book_router)
 from video_parser.web.naming_routes import router as naming_router
 app.include_router(naming_router)
 from video_parser.web.embedding_routes import router as embedding_router

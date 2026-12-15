@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { request } from '../../lib/api';
 import type { AISettings, Configuration } from '../../lib/api';
 import { DEFAULT_SETTINGS } from './settings';
@@ -90,15 +91,14 @@ export default function SettingsPage({ settings, onChange, config, configError, 
             <label key={value} className={language === value ? 'checked' : ''} translate="no" lang={lang}>
               <input type="radio" name="interface-language" value={value} checked={language === value} onChange={() => setLanguage(value)} />{label}</label>)}</div>
         </section>
-        <section className="settings-card settings-card-wide" aria-labelledby="settings-cloud-base"><h3 id="settings-cloud-base">工作台服务地址</h3>
-          <label htmlFor="cloud-base-url">云端后端地址</label>
-          <input id="cloud-base-url" type="url" inputMode="url" value={cloudBaseUrl} placeholder="留空使用当前网站服务" onChange={event => { setCloudBaseUrl(event.target.value); setCloudBaseError(''); }} onBlur={() => {
+        {Capacitor.getPlatform() === 'android' && <section className="settings-card settings-card-wide" aria-labelledby="settings-cloud-base"><h3 id="settings-cloud-base">连接工作台</h3>
+          <label htmlFor="cloud-base-url">工作台地址</label>
+          <input id="cloud-base-url" type="url" inputMode="url" value={cloudBaseUrl} placeholder="https://video.example.com" onChange={event => { setCloudBaseUrl(event.target.value); setCloudBaseError(''); }} onBlur={() => {
             if (!setApiBaseUrl(cloudBaseUrl)) setCloudBaseError('请输入不含路径、参数或账号信息的 HTTP(S) 地址。');
             else setCloudBaseUrl(getApiBaseUrl());
           }} />
           {cloudBaseError && <p className="error-text" role="alert">{cloudBaseError}</p>}
-          <p className="settings-hint">APK 中填写已部署的 HTTPS 后端地址；桌面版留空即可使用当前服务。</p>
-        </section>
+        </section>}
         <section className="settings-card" aria-labelledby="settings-preferences"><h3 id="settings-preferences">下载偏好</h3>
           <label htmlFor="default-quality">默认画质</label>
           <select id="default-quality" value={settings.qualityPreference} onChange={event => onChange({ ...settings, qualityPreference: event.target.value as Settings['qualityPreference'] })}>
