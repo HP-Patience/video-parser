@@ -6,7 +6,7 @@ never contacts a platform and never calls a model. All screenshots use the dark 
 the README image set stays visually consistent. Run it after ``npm --prefix frontend
 run build``::
 
-    .\\.venv\\Scripts\\python.exe tests/browser/browser_readme_screenshots.py --home-only
+    .\\.venv\\Scripts\\python.exe tests/browser/browser_readme_screenshots.py --learning-only
 
 Review the produced images before committing them: they are documentation, not proof
 that a download, transcription, translation or analysis actually succeeded.
@@ -255,7 +255,7 @@ class StaticHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def run(home_only=False):
+def run(home_only=False, learning_only=False):
     assert (DIST / 'index.html').is_file(), 'Build the React frontend first: npm --prefix frontend run build'
     OUT.mkdir(parents=True, exist_ok=True)
     audio = b'' if home_only else media_audio()
@@ -332,9 +332,23 @@ def run(home_only=False):
         context.route('**/demo-subtitle.srt', lambda route: route.fulfill(content_type='text/plain', body=SUBTITLE_TEXT))
         return context
 
+    def learning_shot(page):
+        page.goto(url + f'/?page=learning&project={PID}', wait_until='networkidle')
+        page.wait_for_selector('.learning-materials')
+        page.wait_for_selector('.chapter-timeline')
+        shot(page, 'learning.png', 1200)
+
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
+            if learning_only:
+                session = context_for('dark')
+                learning_shot(session.new_page())
+                session.close()
+                browser.close()
+                assert not unexpected, f'Unmocked requests: {unexpected}'
+                return
+
             empty = context_for('dark')
             page = empty.new_page()
             page.goto(url + '/', wait_until='networkidle')
@@ -383,10 +397,7 @@ def run(home_only=False):
             page.wait_for_selector('.source-list .source-option.checked')
             shot(page, 'transcription.png', 1040)
 
-            page.goto(url + f'/?page=learning&project={PID}', wait_until='networkidle')
-            page.wait_for_selector('.learning-materials')
-            page.wait_for_selector('.chapter-timeline')
-            shot(page, 'learning.png', 1200)
+            learning_shot(page)
             session.close()
 
             browser.close()
@@ -398,5 +409,7 @@ def run(home_only=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--home-only', action='store_true', help='Capture only the initial workspace with an empty library.')
-    run(home_only=parser.parse_args().home_only)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--home-only', action='store_true', help='Capture only the initial workspace with an empty library.')
+    modes.add_argument('--learning-only', action='store_true', help='Capture only the demo lesson.')
+    run(**vars(parser.parse_args()))
