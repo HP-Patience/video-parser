@@ -31,6 +31,7 @@ Video Parser 面向个人视频资料整理与学习。粘贴视频链接，或�
 - **视频总览**把每个项目的归档、字幕、AI 分析与已生成材料放在同一张状态表里，可以搜索、按缺口筛选，并直接跳到对应视图继续处理。
 - **学习视图**围绕当前分集组织播放器、章节、字幕、学习材料、笔记与 AI 对话；笔记和对话都可以附带图片。
 - **任务中心**统一查看下载、字幕、转写、翻译、分析和命名任务，按类型、状态和项目筛选。
+- **书籍**支持在本机导入 EPUB 和 PDF（每本最多 128 MB），离线翻阅、续读和保存能跳回原文的笔记。PDF 笔记定位到页，不做 OCR。
 - **黑白双主题**、中文／英文界面，适配桌面与窄屏。
 
 > **本地优先不等于所有操作都离线。** 视频解析和下载需要访问平台；本地 Whisper 转写不上传音视频；翻译、分析、命名建议与对话会向你选定的模型服务发送对应内容。没有点击相应执行按钮，不会因切换页面或模型而自动开始生成。
@@ -84,52 +85,40 @@ Video Parser 面向个人视频资料整理与学习。粘贴视频链接，或�
 
 ### 公共视频库
 
+书籍使用独立的本机目录 `C:\Users\Public\Documents\VideoParser\Books`。导入会复制原书，续读位置和笔记随书保存在该目录；切换视频库不会移动书籍。
+
 网页版和桌面版默认使用同一个机器公共视频库：`C:\Users\Public\Documents\VideoParser\Library`。可在 **设置 → 存储与维护 → 更改视频库** 选择已有目录；设置保存在 `C:\Users\Public\Documents\VideoParser\library.json`，本机其他运行中的实例会在下一次请求时自动切换到同一目录。
 
 旧版安装目录已有 `outputs` 数据且尚未设置公共库时，应用会继续使用旧目录以避免资料突然消失；在设置中选择公共目录后即可完成切换。高级部署仍可用 `VIDEO_LIBRARY_ROOT` 覆盖设置，但该环境变量存在时应用内不会允许更改视频库。
 
 ## 当前界面
 
-以下截图由 **2026-11-07 的当前前端构建**生成，统一使用深色主题和隔离的演示数据，不展示个人归档、真实账号或密钥。封面、字幕和学习材料均为演示内容，不代表本次真实下载或模型调用。
+<img src="./docs/assets/readme/workspace-empty.png" width="100%" alt="视频工作台初始首页：尚未归档视频，输入框为空，左侧可选择本机视频。">
+
+首次打开工作台时，可以粘贴视频链接或分享文本，也可以点击输入框左侧的链条图标导入本机视频。
 
 ### 视频总览 · 每个项目走到哪一步
-
-<img src="./docs/assets/readme/overview.png" width="100%" alt="当前深色视频总览：当前项目的归档、字幕与 AI 分析进度卡，资料提醒，以及全部视频的状态表；演示项目为线性代数入门。">
 
 视频总览按“归档、字幕、AI 分析”三项统计每个项目的完整度。可以用标题、平台或分集搜索，只看缺字幕或没有 AI 分析的项目；表格会列出已生成的材料，并按缺口提供补字幕、去归档或做 AI 分析等操作入口。这里只读项目摘要，磁盘文件的缺失、重复和占用核对仍使用归档体检。
 
 ### 视频工作台 · 同一项目，四个视图
 
-<img src="./docs/assets/readme/workspace.png" width="100%" alt="当前深色视频工作台：左侧导航，顶部为视频、字幕与转写、AI 分析、文件重命名四个视图；演示项目为线性代数入门，显示已归档视频、项目归档信息和分集学习进度。">
-
 先选择项目和分集，再处理当前视频。解析时会将封面保存到项目，哔哩哔哩、抖音和 YouTube 的受支持链接可在工作台在线播放，不会把视频文件存入项目。需要保存时，手动点击「下载并归档」；画质以平台实际返回为准。平台限制嵌入播放时，可点「在原站观看」。切换字幕页的分集会同步工作台选择，避免看到另一集的正文。
 
-还没有选择视频时，页面从链接输入、平台示例和“继续已有学习”开始。点击链接框左侧的链条图标，可通过系统文件选择器导入本机视频。
-
-<img src="./docs/assets/readme/workspace-empty.png" width="100%" alt="当前深色视频工作台的初始状态：只有视频链接输入框、三个平台示例和继续已有学习入口，尚未选择项目。">
-
 ### 字幕与转写 · 先选来源，再看版本
-
-<img src="./docs/assets/readme/transcription.png" width="100%" alt="当前深色字幕与转写视图：左侧为已归档视频列表，右侧按平台字幕、本地转写、AI 译文区分来源和版本，共用一处正文。">
 
 “**查看来源／字幕版本**”与“**获取方式**”分开：选中了本地转写的操作方式，不代表当前显示的就是本地转写结果。平台字幕、本地转写、AI 译文按归档记录区分，不靠文字语言猜测；旧记录缺少来源或语言时明确标注。完成任务会加入可查看的版本，不抢占正在阅读的内容。
 
 ### 学习视图 · 内容与当前分集一起走
 
-<img src="./docs/assets/readme/learning.png" width="100%" alt="当前深色学习视图：分集选择、播放器、AI 章节时间轴、AI 学习材料和右侧学习工具；摘要采用隔离演示数据。">
-
 在播放器下阅读学习材料，在右侧查看字幕、章节、笔记或 AI 对话。摘要与章节可以并存；切换分集时同步内容，已学完状态在分集选择区域管理。生成／管理学习材料保留独立入口；个人笔记和 AI 对话都可以直接粘贴图片，随项目一起保存。
 
 ### 文件重命名 · 建议不是执行
 
-<img src="./docs/assets/readme/naming.png" width="100%" alt="当前深色文件重命名面板：模型选择、六个待命名分集的勾选与生成新名字按钮；确认修改实际文件是独立操作。">
-
 命名是工作台第四个视图，项目文件夹名与分集文件名分开管理。分集命名先选模型与分集 → 生成或编辑建议 → 查看真实文件改名预览 → **单独确认执行**；项目文件夹则是先生成或手写新名称，再预览并确认。支持视频与字幕一起改名，按顺序参考系列上下文；单个视频使用标题，不强加 `1.1` 编号。项目文件夹建议只修改主文件夹并同步界面名称，原始来源标题、分集名称和已归档文件名保持不变。
 
 <details>
-<summary><strong>账号与登录 · 查看当前深色界面</strong></summary>
-
-<img src="./docs/assets/readme/accounts.png" width="100%" alt="当前深色账号与登录界面，三个平台均为未登录的演示状态，不含真实Cookie、用户名或二维码。">
+<summary><strong>账号与登录</strong></summary>
 
 统一管理哔哩哔哩、抖音、小红书的登录状态。根据平台提供扫码或浏览器登录；遇到额外验证，按平台提示操作。登录信息只保存在本机，不在页面返回 Cookie 内容。YouTube 普通公开视频不要求登录，受限内容不保证可用。
 
@@ -207,7 +196,7 @@ outputs/
 
 ## Android 客户端
 
-`frontend/android/` 是基于 Capacitor 的 Android 外壳。先执行 `frontend` 目录中的 `npm run android:sync`，然后用 Android Studio 打开该目录，或执行 `npm run android:build` 生成 `frontend/android/app/build/outputs/apk/debug/app-debug.apk`。首次使用 APK 时，在**设置 → 常用设置 → 工作台服务地址**填写已部署的 HTTPS 后端地址；留空仅适用于桌面版同源服务。Android SDK 和 Java 是构建前置条件。
+`frontend/android/` 是基于 Capacitor 的 Android 外壳。先执行 `frontend` 目录中的 `npm run android:sync`，然后用 Android Studio 打开该目录，或执行 `npm run android:build` 生成 `frontend/android/app/build/outputs/apk/debug/app-debug.apk`。首次使用 APK 时，在**设置 → 常用设置 → 连接工作台**填写已部署的 HTTPS 后端地址。该入口仅在 Android APK 中显示。Android SDK 和 Java 是构建前置条件。
 
 
 CLI 不要求启动 Web 服务。以下命令在仓库根目录执行：
@@ -245,7 +234,7 @@ frontend/src/            React + TypeScript 前端
 scripts/                 安装、启动、校验与维护脚本
 configs/requirements/    主环境、Whisper 等依赖锁文件
 tests/                   离线、浏览器、运行时与真实平台测试
-docs/assets/readme/      本页的 SVG 与演示截图
+docs/assets/readme/      本页的 SVG 与首页截图
 outputs/                 持久业务成果
 runtimes/                项目内工具环境、浏览器与 models/
 .local/                  私有配置与任务；work/ 下为缓存、日志和验收证据
@@ -264,7 +253,7 @@ npm.cmd --prefix frontend run dev
 
 开发前端默认在 http://127.0.0.1:5173，API 代理到15001。后端提供 `/health` 与 `/docs`。GPU推理、真实平台访问和需要模型的验收必须显式执行，不能把离线测试通过当成真实转写成功。
 
-README 截图由 [`tests/browser/browser_readme_screenshots.py`](tests/browser/browser_readme_screenshots.py) 在构建后的前端上使用模拟 API 与演示数据生成；需要更新时先构建前端、再运行该脚本，并人工检查图片里没有出现本机真实项目或账号。
+更新首页截图时，先构建前端，再运行 `.\.venv\Scripts\python.exe tests/browser/browser_readme_screenshots.py --home-only`。脚本使用空视频库和全新的浏览器会话，不读取本机项目或账号。
 
 [项目架构](docs/architecture.md) · [开发指引](docs/development.md) · [分支与合并](docs/git-workflow.md) · [任务与缓存](docs/task-runtime.md) · [术语表](docs/GLOSSARY.md)
 

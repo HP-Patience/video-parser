@@ -6,11 +6,12 @@ never contacts a platform and never calls a model. All screenshots use the dark 
 the README image set stays visually consistent. Run it after ``npm --prefix frontend
 run build``::
 
-    .\\.venv\\Scripts\\python.exe tests/browser/browser_readme_screenshots.py
+    .\\.venv\\Scripts\\python.exe tests/browser/browser_readme_screenshots.py --home-only
 
 Review the produced images before committing them: they are documentation, not proof
 that a download, transcription, translation or analysis actually succeeded.
 """
+import argparse
 import base64
 import io
 import os
@@ -254,10 +255,10 @@ class StaticHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def run():
+def run(home_only=False):
     assert (DIST / 'index.html').is_file(), 'Build the React frontend first: npm --prefix frontend run build'
     OUT.mkdir(parents=True, exist_ok=True)
-    audio = media_audio()
+    audio = b'' if home_only else media_audio()
     unexpected = []
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), StaticHandler)
@@ -272,7 +273,7 @@ def run():
         if path == '/tasks':
             return route.fulfill(json={'jobs': []})
         if path == '/projects':
-            return route.fulfill(json={'projects': PROJECTS})
+            return route.fulfill(json={'projects': [] if home_only else PROJECTS})
         if path == '/accounts':
             return route.fulfill(json=ACCOUNTS)
         if path == '/ai/agents':
@@ -334,6 +335,18 @@ def run():
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
+            empty = context_for('dark')
+            page = empty.new_page()
+            page.goto(url + '/', wait_until='networkidle')
+            page.wait_for_selector('.workspace-start #source')
+            assert page.locator('#source').input_value() == ''
+            assert not unexpected, f'Unmocked requests: {unexpected}'
+            shot(page, 'workspace-empty.png', 900)
+            empty.close()
+            if home_only:
+                browser.close()
+                return
+
             session = context_for('dark')
             page = session.new_page()
             page.goto(url + f'/?page=workspace&project={PID}', wait_until='networkidle')
@@ -376,14 +389,6 @@ def run():
             shot(page, 'learning.png', 1200)
             session.close()
 
-            # A fresh context has no remembered project, so the workbench shows its initial state.
-            empty = context_for('dark')
-            page = empty.new_page()
-            page.goto(url + '/?page=workspace', wait_until='networkidle')
-            page.wait_for_selector('.workspace-start')
-            page.wait_for_selector('#source')
-            shot(page, 'workspace-empty.png', 1040)
-            empty.close()
             browser.close()
     finally:
         server.shutdown()
@@ -392,4 +397,6 @@ def run():
 
 
 if __name__ == '__main__':
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--home-only', action='store_true', help='Capture only the initial workspace with an empty library.')
+    run(home_only=parser.parse_args().home_only)
