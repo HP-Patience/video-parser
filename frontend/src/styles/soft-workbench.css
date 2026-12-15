@@ -76,18 +76,18 @@ body {
 .brand-mark .icon { width: 23px; height: 23px; }
 
 .fluid-nav-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.sidebar-nav { position: relative; z-index: 1; gap: 25px; padding: 2px 1px 18px; }
+.sidebar-nav { position: relative; z-index: 1; gap: 18px; padding: 2px 1px 18px; }
 .nav-group { gap: 7px; }
 .sidebar-nav > .nav-group + .nav-group {
-  padding-top: 15px;
+  padding-top: 12px;
   border-top: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent);
 }
 .nav-caption {
   padding: 0 12px 5px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.04em;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 .nav-group-items { gap: 5px; }
@@ -401,9 +401,7 @@ input:where([type=text], [type=number], [type=search], [type=url], [type=passwor
   padding: clamp(26px, 4vw, 48px);
   border: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent);
   border-radius: 28px;
-  background:
-    radial-gradient(circle at 96% 8%, var(--color-accent-soft), transparent 18rem),
-    color-mix(in srgb, var(--color-surface-raised) 95%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-surface-raised) 95%, var(--color-bg));
   box-shadow: var(--shadow-md);
 }
 .workspace-start-intro h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.045em; }

@@ -119,7 +119,7 @@ def main():
             page.evaluate('window.scrollTo({top:0,behavior:"instant"})'); page.wait_for_function('window.scrollY === 0')
             page.screenshot(path=str(ART/'03-analysis-and-numbering.png'), full_page=True)
             page.locator('.analysis-markdown .md-time').nth(1).click()
-            expect(page.get_by_role('heading', name='学习视图', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading', name='视频学习', exact=True)).to_be_visible()
             video = page.get_by_label('视频播放器'); page.wait_for_function('document.querySelector("video").currentTime >= 12'); video.evaluate('(v) => { v.pause(); v.currentTime = 20; }'); page.wait_for_function('!document.querySelector("video").seeking'); video.focus(); page.keyboard.press('ArrowRight')
             page.wait_for_function('Math.abs(document.querySelector("video").currentTime - 25) < .5')
             page.keyboard.press('ArrowLeft'); assert abs(video.evaluate('(v) => v.currentTime')-20) < .5

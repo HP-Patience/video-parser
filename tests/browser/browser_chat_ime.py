@@ -99,7 +99,7 @@ class ChatIMEBrowserTests(unittest.TestCase):
         self.page.get_by_role('textbox', name='视频链接或分享文本').fill(self.f.parsed()['source_url'])
         self.page.get_by_role('button', name='解析视频', exact=True).click()
         expect(self.page.locator('.preview-panel video')).to_be_visible()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         self.field = self.chat()
         self.field.focus()
         self.page.evaluate('''()=>{window.imeEvents=[];const e=document.querySelector('#ai-chat-question');

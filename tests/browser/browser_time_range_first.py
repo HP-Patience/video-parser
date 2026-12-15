@@ -67,7 +67,7 @@ class TimeRangeFirstTests(unittest.TestCase):
         self.h.open('- 测试要点 ([00:12]–[00:24])')
         for n,seconds in enumerate((12,24)):
             self.page.locator('.analysis-markdown .md-time-range .md-time').nth(n).click()
-            expect(self.page.get_by_role('heading',name='学习视图',exact=True)).to_be_visible()
+            expect(self.page.get_by_role('heading',name='视频学习',exact=True)).to_be_visible()
             self.page.wait_for_function('(x)=>document.querySelector("video").currentTime>=x',arg=seconds)
             self.page.locator('video').evaluate('(v)=>v.pause()');self.assertLess(self.page.locator('video').evaluate('(v)=>v.currentTime'),seconds+1)
     def test_other_markdown_chat_does_not_opt_in(self):

@@ -72,5 +72,5 @@ class ChapterTrackSeekTests(unittest.TestCase):
         self.h.open(TEXT,learning=True);expect(self.slider).to_have_attribute('aria-disabled','true');expect(self.slider).to_have_attribute('tabindex','-1')
         self.video.evaluate('(v)=>v.pause()');before=self.video.evaluate('(v)=>v.currentTime');self.slider.scroll_into_view_if_needed();b=self.slider.bounding_box();self.page.mouse.click(b['x']+b['width']*.37,b['y']+b['height']/2)
         self.slider.focus();self.slider.press('End');self.assertAlmostEqual(self.video.evaluate('(v)=>v.currentTime'),before,delta=.05)
-        self.h.record['video_resource']='videos/other.mp4';self.h.f.parse();self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.h.record['video_resource']='videos/other.mp4';self.h.f.parse();self.page.get_by_role('button',name='视频学习',exact=True).click()
         expect(self.page.locator('.learning-materials')).to_contain_text('还没有当前视频的 AI 学习材料');expect(self.slider).to_have_count(0)

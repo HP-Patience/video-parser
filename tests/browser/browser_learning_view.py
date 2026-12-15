@@ -258,14 +258,14 @@ def main(timeline_test=False, study_test=False, agent_test=False):
             url = f'http://127.0.0.1:{server.server_port}'
             page.goto(url + '?page=unknown', wait_until='networkidle')
             expect(page.get_by_role('heading', name='视频工作台', exact=True)).to_be_visible()
-            learning_nav = page.locator('.app-sidebar').get_by_role('button', name='学习视图', exact=True)
+            learning_nav = page.locator('.app-sidebar').get_by_role('button', name='视频学习', exact=True)
             expect(learning_nav).to_be_visible()
             expect(page.locator('.sidebar-nav .nav-button')).to_have_count(4)
             expect(page.locator('.sidebar-utility .nav-button')).to_have_count(3)
             learning_nav.click()
             expect(learning_nav).to_have_attribute('aria-current', 'page')
             expect(page.get_by_test_id('page-learning')).to_be_visible()
-            expect(page.get_by_role('heading', name='学习视图', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading', name='视频学习', exact=True)).to_be_visible()
             expect(page.get_by_role('tablist')).to_be_hidden()
             expect(page.locator('.learning-notes-panel')).to_be_visible()
             assert parse_qs(urlsplit(page.url).query)['page'] == ['learning']
@@ -579,7 +579,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                     expect(page.get_by_role('combobox',name='选择分析记录',exact=True)).to_have_value('20261016-003000-abcd0005')
                     records[f'{2:032x}']=[row for row in records[f'{2:032x}'] if row['id']!='20261016-003000-abcd0005']
                     state['analysis_calls']=1
-                    page.get_by_role('button',name='学习视图',exact=True).click()
+                    page.get_by_role('button',name='视频学习',exact=True).click()
                     page.get_by_role('tab',name='AI 对话',exact=True).click()
                     for width in (1440,1280,390,320,280):
                         page.set_viewport_size({'width':width,'height':900})
@@ -621,12 +621,12 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 page.get_by_role('button', name='生成新材料', exact=True).click()
                 page.locator('#prompt').fill('管理参数草稿，不属于个人笔记')
                 expect(page.locator('.independent-conversations')).to_have_count(0)
-                page.get_by_role('button', name='学习视图', exact=True).click()
+                page.get_by_role('button', name='视频学习', exact=True).click()
                 expect(page.locator('#prompt')).to_be_hidden()
                 page.get_by_role('button', name='生成/管理 AI 学习材料', exact=True).click()
                 expect(page.locator('#prompt')).to_have_value('管理参数草稿，不属于个人笔记')
                 expect(page.locator('#analysis-conversation-question')).to_have_count(0)
-                page.get_by_role('button', name='学习视图', exact=True).click()
+                page.get_by_role('button', name='视频学习', exact=True).click()
                 page.get_by_role('tab', name='AI 对话', exact=True).click()
                 expect(page.locator('#ai-chat-question')).to_have_value('尚未发送的追问')
                 # Missing either prerequisite hides the chat input; no implicit generation.
@@ -648,7 +648,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 page.get_by_role('button', name='章节时间轴', exact=True).click()
                 page.get_by_role('button', name='开始分析', exact=True).click()
                 expect(page.get_by_role('combobox', name='选择分析记录', exact=True)).to_have_value('20261016-003000-abcd0005')
-                page.get_by_role('button', name='学习视图', exact=True).click()
+                page.get_by_role('button', name='视频学习', exact=True).click()
                 expect(select).to_have_value('20261015-202200-abcd0004')
                 page.get_by_role('button', name='生成/管理 AI 学习材料', exact=True).click()
                 page.get_by_role('button', name='用于当前学习', exact=True).click()
@@ -673,7 +673,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 page.get_by_role('button', name='生成/管理 AI 学习材料', exact=True).click()
                 page.get_by_role('combobox', name='选择分析记录', exact=True).select_option('20261015-202300-abcd0003')
                 expect(page.get_by_role('button', name='用于当前学习', exact=True)).to_be_disabled()
-                page.get_by_role('button', name='学习视图', exact=True).click()
+                page.get_by_role('button', name='视频学习', exact=True).click()
                 expect(timeline).to_be_visible()  # Current-video chapters are independent of the chosen summary.
                 select.select_option('20261015-202500-abcd0001')
                 for width in (1440, 1024, 760, 390, 320, 280):
@@ -755,7 +755,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
             expect(page.get_by_role('heading', name='任务中心', exact=True)).to_be_focused()
             page.get_by_role('button', name='打开导航菜单', exact=True).click()
             learning_nav.click()
-            expect(page.get_by_role('heading', name='学习视图', exact=True)).to_be_focused()
+            expect(page.get_by_role('heading', name='视频学习', exact=True)).to_be_focused()
             expect(page.locator('.app-sidebar')).not_to_have_class('app-sidebar open')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 

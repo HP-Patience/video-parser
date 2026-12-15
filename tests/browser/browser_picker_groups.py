@@ -85,7 +85,7 @@ class PickerGroupsTests(unittest.TestCase):
         self.page.locator('.learning-project-refresh').first.click();expect(self.trigger).to_be_enabled()
         self.trigger.click();expect(self.popup.get_by_role('button',name='新出现的课程',exact=True)).to_have_attribute('aria-expanded','true')
         expect(self.popup.get_by_role('option')).to_have_count(1);self.field.press('Escape')
-        self.page.get_by_role('button',name='学习视图',exact=True).click();learning=self.page.get_by_role('combobox',name='学习项目',exact=True);expect(learning).to_be_enabled();learning.click()
+        self.page.get_by_role('button',name='视频学习',exact=True).click();learning=self.page.get_by_role('combobox',name='学习项目',exact=True);expect(learning).to_be_enabled();learning.click()
         expect(self.popup.get_by_role('button',name='全部收起')).to_be_visible();expect(self.popup.get_by_role('option')).to_have_count(5)
         self.popup.get_by_role('button',name='全部收起').click();expect(self.popup.get_by_role('option')).to_have_count(0)
         self.assert_no_submission()

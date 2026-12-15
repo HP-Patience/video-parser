@@ -380,7 +380,7 @@ export default function AnalysisPanel(props: Props) {
         {!learning && record.prompt && <p className="analysis-meta">要求：{record.prompt}</p>}
         <div className="analysis-record-actions" hidden={learning}>
           <button type="button" className="primary" disabled={!recordMatches} onClick={useForLearning}
-            title={recordMatches ? '在学习视图中使用这份材料' : '这份记录不是当前归档视频的材料'}>用于当前学习</button>
+            title={recordMatches ? '在视频学习中使用这份材料' : '这份记录不是当前归档视频的材料'}>用于当前学习</button>
           <button type="button" onClick={() => { void copyRecord(); }}><Icon name="copy" />复制</button>
           <a className="button" href={workspaceUrl(`/projects/${projectId}/analyses/${record.id}/export?format=md`)} download><Icon name="file-down" />导出 Markdown</a>
           <a className="button" href={workspaceUrl(`/projects/${projectId}/analyses/${record.id}/export?format=docx`)} download><Icon name="file-down" />导出 Word</a>

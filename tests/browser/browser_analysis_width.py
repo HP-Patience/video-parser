@@ -52,5 +52,5 @@ class AnalysisWidthTests(unittest.TestCase):
                 expect(self.page.locator('.analysis-markdown '+selector)).to_have_css('overflow-x','auto')
         expect(self.page.locator('.analysis-markdown .katex')).to_have_count(1)
         self.page.locator('.analysis-markdown .md-time').click()
-        expect(self.page.get_by_role('heading',name='学习视图',exact=True)).to_be_visible();self.page.wait_for_function('document.querySelector("video").currentTime>=12')
+        expect(self.page.get_by_role('heading',name='视频学习',exact=True)).to_be_visible();self.page.wait_for_function('document.querySelector("video").currentTime>=12')
         self.page.locator('video').evaluate('(v)=>v.pause()');self.assert_width();self.assertEqual(self.h.record['text'],text)

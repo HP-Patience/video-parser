@@ -136,7 +136,7 @@ def main():
             page.screenshot(path=str(ART/'01-missing-subtitles.png'), full_page=True)
             expect(page.locator('.independent-conversations')).to_have_count(0)
             expect(page.get_by_role('button', name='返回学习', exact=True)).to_have_count(0)
-            page.get_by_role('button', name='学习视图', exact=True).click()
+            page.get_by_role('button', name='视频学习', exact=True).click()
             page.get_by_role('tab', name='AI 对话', exact=True).click()
             expect(page.locator('#study-panel-chat')).to_contain_text('请先准备字幕（中文或英文均可）')
             state['subtitles'] = True
@@ -162,7 +162,7 @@ def main():
             page.evaluate('window.scrollTo({top:0,behavior:"instant"})'); page.wait_for_function('window.scrollY === 0')
             page.screenshot(path=str(ART/'03-analysis-and-numbering.png'), full_page=True)
             page.locator('.analysis-markdown .md-time').nth(1).click()
-            expect(page.get_by_role('heading', name='学习视图', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading', name='视频学习', exact=True)).to_be_visible()
             expect(page.locator('.video-context-more')).to_have_count(0)
             video = page.get_by_label('视频播放器'); page.wait_for_function('document.querySelector("video").currentTime >= 12'); video.evaluate('(v) => { v.pause(); v.currentTime = 20; }'); page.wait_for_function('!document.querySelector("video").seeking'); video.focus(); page.keyboard.press('ArrowRight')
             page.wait_for_function('Math.abs(document.querySelector("video").currentTime - 25) < .5')
@@ -197,7 +197,7 @@ def main():
             assert search_box['y'] + search_box['height'] <= filters_box['y']
             page.screenshot(path=str(ART/'05-semantic-search.png'), full_page=True)
             semantic.locator('ol button').first.click()
-            expect(page.get_by_role('heading', name='学习视图', exact=True)).to_be_visible()
+            expect(page.get_by_role('heading', name='视频学习', exact=True)).to_be_visible()
             page.wait_for_function('Math.abs(document.querySelector("video").currentTime - 12) < 1')
             expect(page.get_by_text('语义检索 · 当前视频字幕', exact=True)).not_to_be_visible()
             page.get_by_role('button', name='任务中心', exact=True).click()

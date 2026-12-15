@@ -89,7 +89,7 @@ class UXImprovementsBrowserTests(unittest.TestCase):
 
     def learn(self):
         self.f.parse()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.study-sidebar')).to_be_visible()
 
     def chat(self):
@@ -108,7 +108,7 @@ class UXImprovementsBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('(k)=>JSON.parse(localStorage.getItem(k))', self.storage_key()),
                          {'f' * 32: '课程 A 的未发送问题'})
         self.page.locator('.sidebar-settings button').click()
-        self.page.locator('.app-sidebar').get_by_role('button', name='学习视图', exact=True).click()
+        self.page.locator('.app-sidebar').get_by_role('button', name='视频学习', exact=True).click()
         expect(question).to_have_value('课程 A 的未发送问题')
         self.page.reload()
         expect(self.chat()).to_have_value('课程 A 的未发送问题')

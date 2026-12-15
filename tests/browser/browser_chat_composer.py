@@ -52,7 +52,7 @@ class ChatComposerLayoutTests(unittest.TestCase):
         self.page.get_by_role('textbox', name='视频链接或分享文本').fill(self.f.parsed()['source_url'])
         self.page.get_by_role('button', name='解析视频', exact=True).click()
         expect(self.page.locator('.preview-panel video')).to_be_visible()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         self.page.get_by_role('tab', name='AI 对话', exact=True).click()
         expect(self.page.locator('.ai-chat-log > li')).to_have_count(3)
 

@@ -13,10 +13,6 @@ export default function VideoSourceForm({ value, parsing, importingLocal, inputR
       <button className="source-import-button" type="button" aria-label="选择本机视频" title="选择本机视频"
         aria-busy={importingLocal} disabled={parsing || importingLocal} onClick={onImportLocal}>
         <Icon name="link-2" />
-        <span className="source-local-marker" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M5 19 19 5M9 5h10v10" /></svg>
-          <span translate="no">local</span>
-        </span>
       </button>
       <textarea ref={inputRef} id="source" value={value} maxLength={8192} rows={1}
         placeholder="粘贴视频链接，或带链接的分享文本…" onChange={event => onChange(event.target.value)}

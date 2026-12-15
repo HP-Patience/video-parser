@@ -50,6 +50,6 @@ class ChatListLayoutTests(unittest.TestCase):
         self.page.wait_for_function('()=>document.querySelector("video").currentTime>=1.9');self.page.locator('video').evaluate('(v)=>v.pause()')
         self.assertEqual(self.h.f.sessions,self.original)
     def test_reload_preserves_original_markdown_and_message_layout(self):
-        self.page.reload();self.page.get_by_role('button',name='学习视图',exact=True).click();self.page.get_by_role('tab',name='AI 对话',exact=True).click()
+        self.page.reload();self.page.get_by_role('button',name='视频学习',exact=True).click();self.page.get_by_role('tab',name='AI 对话',exact=True).click()
         expect(self.answer).to_contain_text('行图像');self.geometry();self.assertEqual(self.h.f.sessions,self.original)
         self.assertEqual(self.h.f.sessions[0]['messages'][0]['answer'],ANSWER)

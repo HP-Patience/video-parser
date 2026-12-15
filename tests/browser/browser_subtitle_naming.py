@@ -272,7 +272,7 @@ class SubtitleNamingBrowserTests(unittest.TestCase):
         tabs.get_by_role('tab', name='视频', exact=True).click(); self.page.keyboard.press('End')
         expect(tabs.get_by_role('tab', name='文件重命名')).to_be_focused()
         expect(self.dialog.get_by_role('textbox', name='P1 新名称')).to_have_value('保留的命名草稿')
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.video-context-more')).to_have_count(0)
         expect(self.page.locator('#naming-workpanel')).to_be_hidden()
         self.page.get_by_role('button', name='视频工作台', exact=True).click()

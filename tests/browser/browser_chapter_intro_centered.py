@@ -56,7 +56,7 @@ class ChapterIntroCenteredTests(unittest.TestCase):
         self.page.get_by_role('combobox',name='选择学习材料',exact=True).select_option(self.second['id'])
         expect(self.details).to_have_attribute('open','');expect(self.details.locator('p')).to_be_visible();expect(self.details).to_contain_text('另一份记录的介绍')
         self.assertTrue(self.video.evaluate('(v)=>v===window.chapterPlayerBefore'))
-        self.details.locator('summary').click();self.page.reload();self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.details.locator('summary').click();self.page.reload();self.page.get_by_role('button',name='视频学习',exact=True).click()
         expect(self.details).to_have_attribute('open','');expect(self.details.locator('p')).to_be_visible()
 
     def test_short_title_is_centered_not_time_title_group(self):

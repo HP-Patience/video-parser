@@ -184,7 +184,7 @@ def main():
             after = frame.bounding_box()
             assert abs(before['height'] - after['height']) < 1 and abs(before['width'] - after['width']) < 1, (before, after)
             expect(page.get_by_role('complementary', name='学习侧栏', exact=True)).to_be_hidden()
-            page.get_by_role('button', name='学习视图', exact=True).click()
+            page.get_by_role('button', name='视频学习', exact=True).click()
             expect(page.get_by_role('complementary', name='学习侧栏', exact=True)).to_be_visible()
             assert state['count'] == 3
             page.reload(wait_until='networkidle')

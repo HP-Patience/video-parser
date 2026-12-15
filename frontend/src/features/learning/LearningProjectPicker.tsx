@@ -43,7 +43,8 @@ export default function LearningProjectPicker({ context = 'learning', current, v
     {/* The list read is announced for assistive tech only: a transient visible line here moved the toolbar and learning header. */}
     {reading ? <p role="status" className="sr-only">正在读取项目列表…</p>
       : loading ? <p role="status">正在从本地归档切换视频…</p>
-      : error ? <p className="error-text" role="alert">{error}</p> : projects.length === 0 ? <p>{workspace ? '暂无已归档视频，可先解析链接并归档。' : '暂无已归档项目。先在视频工作台准备视频，再来这里学习。'}</p>
+      : error ? <p className="error-text" role="alert">{error}</p>
+      : projects.length === 0 ? !workspace && <p>暂无已归档项目。先在视频工作台准备视频，再来这里学习。</p>
       : query && matching.length === 0 ? <p>没有匹配的已归档项目；当前视频保持不变。</p> : null}
   </div>;
 }

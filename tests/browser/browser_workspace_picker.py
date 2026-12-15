@@ -62,6 +62,17 @@ class WorkspacePickerTests(unittest.TestCase):
         expect(self.page.get_by_role('combobox',name='已归档视频',exact=True)).to_be_enabled()
         expect(self.page.locator('.info-title')).to_have_text('第一讲')
     def picker(self):return self.page.get_by_role('combobox',name='已归档视频',exact=True)
+    def test_sidebar_groups_on_desktop_and_mobile(self):
+        self.page.goto(self.f.url)
+        nav = self.page.get_by_role('navigation', name='工作区导航')
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 844})
+            if width == 390:
+                self.page.get_by_role('button', name='打开导航菜单').click()
+            expect(nav.get_by_role('group', name='视频处理').get_by_role('button')).to_have_text(['视频工作台', '视频总览', '任务中心'])
+            expect(nav.get_by_role('group', name='学习与计划').get_by_role('button')).to_have_text(['视频学习', '书籍阅读', '待办清单'])
+        nav.get_by_role('button', name='任务中心').click()
+        expect(self.page.get_by_role('heading', name='任务中心', level=1)).to_be_visible()
     def test_grouped_popup_keyboard_search_width_and_single_identity(self):
         self.open(); original = self.f.parsed_for
         self.page.route('**/api/workspace/projects', lambda route: route.fulfill(json={'projects':[
@@ -127,7 +138,7 @@ class WorkspacePickerTests(unittest.TestCase):
         self.page.get_by_role('searchbox',name='筛选视频列表',exact=True).fill('不存在的分集')
         self.page.get_by_role('searchbox',name='筛选视频列表',exact=True).press('Escape')
         expect(self.page.locator('.workspace-toolbar')).to_contain_text('当前视频保持不变')
-        self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.page.get_by_role('button',name='视频学习',exact=True).click()
         expect(self.page.get_by_role('combobox',name='学习项目',exact=True)).to_have_attribute('data-value', FIRST)
         self.assertFalse(any(method=='POST' and (path=='/parse' or path.endswith('/prepare-task')) for method,path,_ in self.f.requests))
     def test_failed_restore_keeps_current_video_and_reports_error(self):
@@ -148,7 +159,13 @@ class WorkspacePickerTests(unittest.TestCase):
     def test_empty_and_failed_list_are_safe_and_refreshable(self):
         self.f.empty=True;self.page.goto(self.f.url)
         expect(self.picker()).to_be_disabled()
-        expect(self.page.locator('.workspace-toolbar')).to_contain_text('暂无已归档视频')
+        expect(self.page.locator('.workspace-toolbar .learning-project-picker')).to_have_attribute('aria-busy','false')
+        expect(self.page.locator('.workspace-toolbar')).not_to_contain_text('暂无已归档视频')
+        start = self.page.locator('.workspace-start')
+        expect(start).to_have_css('background-image', 'none')
+        local = start.get_by_role('button', name='选择本机视频', exact=True)
+        expect(local).to_be_enabled()
+        expect(local).to_have_text('')
         self.f.fail_list=True
         self.page.locator('.learning-project-refresh').first.click()
         expect(self.page.locator('.workspace-toolbar [role=alert]')).to_contain_text('模拟项目列表读取失败')
@@ -167,6 +184,8 @@ class WorkspacePickerTests(unittest.TestCase):
         self.assertAlmostEqual(download['y'], transcription['y'], delta=1)
         self.page.screenshot(path=str(self.f.output/'general-aligned.png'),full_page=True)
         self.page.locator('.language-switch label',has_text='English').click()
+        expect(self.page.get_by_role('group', name='Video processing').get_by_role('button')).to_have_text(['Video workbench', 'Video overview', 'Task center'])
+        expect(self.page.get_by_role('group', name='Study & planning').get_by_role('button')).to_have_text(['Video learning', 'Book reader', 'To-do list'])
         expect(self.page.locator('#default-quality option[value="1080p"]')).to_have_text('1080P HD')
         expect(self.page.locator('#default-quality option[value="720p"]')).to_have_text('720P HD Ready')
         self.page.goto(self.f.url+'/?project='+FIRST)

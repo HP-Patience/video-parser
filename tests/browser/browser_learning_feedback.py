@@ -87,7 +87,7 @@ class LearningFeedbackBrowserTests(unittest.TestCase):
 
     def learn(self):
         self.f.parse()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.study-sidebar')).to_be_visible()
 
     def test_empty_notes_can_create_save_edit_and_restore(self):

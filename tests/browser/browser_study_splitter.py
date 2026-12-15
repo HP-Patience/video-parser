@@ -50,7 +50,7 @@ class StudySplitterTests(unittest.TestCase):
         self.page.get_by_role('textbox', name='视频链接或分享文本').fill(self.f.parsed()['source_url'])
         self.page.get_by_role('button', name='解析视频', exact=True).click()
         expect(self.page.locator('.preview-panel video')).to_be_visible()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.study-sidebar')).to_be_visible()
         expect(self.page.locator('.study-splitter')).to_be_visible()
         self.page.wait_for_function('''() => {
@@ -141,7 +141,7 @@ class StudySplitterTests(unittest.TestCase):
         self.assertAlmostEqual(widened['rail']['width'], 436, delta=2, msg=widened)
         self.assertAlmostEqual(float(self.page.evaluate("() => localStorage.getItem('video-parser:study-rail-width')")), widened['rail']['width'], delta=2)
         self.page.reload()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.study-sidebar')).to_be_visible()
         restored = self.geometry()
         self.assertAlmostEqual(restored['rail']['width'], widened['rail']['width'], delta=2, msg=restored)

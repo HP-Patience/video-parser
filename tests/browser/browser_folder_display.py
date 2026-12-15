@@ -50,7 +50,7 @@ class FolderDisplayTests(unittest.TestCase):
         self.page.get_by_role('button',name='重命名',exact=True).click()
         field=self.page.get_by_role('textbox',name='项目标题',exact=True)
         expect(field).to_have_value('简短新项目名');field.press('Escape')
-        self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.page.get_by_role('button',name='视频学习',exact=True).click()
         expect(heading.locator('span')).to_have_text('P1 · 简短新项目名')
         picker=self.page.get_by_role('combobox',name='学习项目',exact=True)
         picker.click();popup=self.page.locator('.project-picker-popup')

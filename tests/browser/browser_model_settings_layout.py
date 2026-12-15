@@ -172,7 +172,7 @@ class ModelSettingsLayoutTests(unittest.TestCase):
         self.page.get_by_role('button', name='AI 模型', exact=True).click()
         expect(self.page.locator('#model-sources-title')).to_be_visible()
         expect(self.page.locator('#ai-provider')).to_be_hidden()
-        self.page.get_by_role('button', name='学习视图', exact=True).click()
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
         expect(self.page.locator('.learning-materials')).to_be_visible()
         self.page.get_by_role('tab', name='AI 对话', exact=True).click()
         expect(self.page.locator('#study-panel-chat .ai-chat')).to_be_visible()

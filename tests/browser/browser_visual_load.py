@@ -88,7 +88,7 @@ class ReadingAndDisclosureTests(unittest.TestCase):
                 self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
                 self.page.screenshot(path=str(self.f.output/f'filters-{theme}-{width}.png'),animations='disabled')
     def test_reading_sizes_and_mobile_overflow(self):
-        self.f.parse(); self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.f.parse(); self.page.get_by_role('button',name='视频学习',exact=True).click()
         md=self.page.locator('.learning-materials .analysis-markdown')
         expect(md).to_have_css('font-size','14px')
         expect(md.locator('h4').first).to_have_css('font-size','18px')

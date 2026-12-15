@@ -79,7 +79,7 @@ class MarkdownMathBrowserTests(unittest.TestCase):
         self.record['text'] = text
         self.f.parse()
         if learning:
-            self.page.get_by_role('button', name='学习视图', exact=True).click()
+            self.page.get_by_role('button', name='视频学习', exact=True).click()
         else:
             self.page.get_by_role('tab', name='AI 分析', exact=True).click()
         self.md = self.page.locator('.analysis-markdown')
@@ -112,7 +112,7 @@ class MarkdownMathBrowserTests(unittest.TestCase):
         expect(self.md.locator('tbody td')).to_have_count(2)
         expect(self.md.locator('.md-time')).to_have_count(1)
         self.md.locator('.md-time').click()
-        expect(self.page.get_by_role('heading', name='学习视图', exact=True)).to_be_visible()
+        expect(self.page.get_by_role('heading', name='视频学习', exact=True)).to_be_visible()
         self.page.wait_for_function('document.querySelector("video").currentTime >= 12')
         self.page.locator('video').evaluate('(v) => v.pause()')
         self.assertLess(self.page.locator('video').evaluate('(v) => v.currentTime'), 13)

@@ -90,7 +90,7 @@ class SubtitleSelectionTests(unittest.TestCase):
         expect(self.page.locator('.video-context-heading strong')).to_have_text('第一讲')
         self.page.get_by_role('tab',name='字幕与转写',exact=True).click();self.radio(1).click();self.aligned(SECOND,1)
         expect(self.page.get_by_role('searchbox',name='搜索归档视频',exact=True)).to_have_value('讲')
-        self.page.get_by_role('button',name='学习视图',exact=True).click()
+        self.page.get_by_role('button',name='视频学习',exact=True).click()
         expect(self.page.get_by_role('combobox',name='学习项目',exact=True)).to_have_attribute('data-value',SECOND)
         self.assertEqual([(m,p) for m,p,_ in self.f.requests if m=='POST' and not p.endswith('/conversations/migrate') and p!='/subtitles/inventory'],[])
     def test_failed_restore_does_not_change_either_selection_or_subtitle(self):
