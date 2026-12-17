@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from video_parser.services import ai_analysis, conversations, ai_settings, ai_startup, ai_runtime, ai_files, docx_export, library, task_runtime, workflows, local_agents, model_calls, subtitle_edits, scrub_frames
 from video_parser.web import routes
 from video_parser.web.security import local_request
+from video_parser.services import covers
 
 router = APIRouter(prefix='/api/workspace', dependencies=[Depends(local_request)])
 NOT_CONFIGURED = '尚未配置 AI 模型，请在“设置 → AI 模型”里填写。'
@@ -200,6 +201,60 @@ def agent_inventory():
 def discover_agents(body: AgentDiscoveryBody):
     # Metadata only. Never send a course, user question, authentication details or account object here.
     return handled(local_agents.discover, body.engine, body.model)
+
+
+@router.get('/image/settings')
+def image_settings():
+    return handled(covers.public)
+
+
+@router.post('/image/settings')
+def save_image_settings(body: object = Body(default=None)):
+    if not isinstance(body, dict) or body.keys() - {'base_url', 'model', 'api_key', 'clear_key'} or type(body.get('clear_key', False)) is not bool:
+        raise HTTPException(422, '生图模型配置格式不正确。')
+    return handled(lambda: covers.save(**body))
+
+
+class CoverBody(BaseModel):
+    model_config = {'extra': 'forbid'}
+    resource: str = Field(min_length=1, max_length=1000)
+    title: str = Field(min_length=1, max_length=200)
+    mode: Literal['local', 'ai']
+    time: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    caption: str | None = Field(default=None, max_length=80)
+    consent: bool = Field(default=False, strict=True)
+    base_url: str = Field(default='', max_length=500)
+    model: str = Field(default='', max_length=200)
+
+
+@router.get('/projects/{project_id}/cover/references')
+def cover_references(project_id: str, resource: str):
+    return handled(covers.references, project_id, resource)
+
+
+class CoverPlanBody(BaseModel):
+    model_config = {'extra': 'forbid'}
+    resource: str = Field(min_length=1, max_length=1000)
+    source: Literal['summary', 'transcript', 'frames']
+    consent: bool = Field(strict=True)
+    base_url: str = Field(min_length=1, max_length=500)
+    model: str = Field(min_length=1, max_length=200)
+
+
+@router.post('/projects/{project_id}/cover/plan')
+def plan_cover(project_id: str, body: CoverPlanBody):
+    return handled(covers.plan, project_id, body.resource, body.source, body.consent, body.base_url, body.model)
+
+
+@router.post('/projects/{project_id}/cover/generate')
+def generate_cover(project_id: str, body: CoverBody):
+    return handled(covers.generate, project_id, body.resource, body.title, body.mode, body.consent, body.base_url, body.model,
+                   body.time, body.caption)
+
+
+@router.post('/projects/{project_id}/cover/apply')
+def apply_cover(project_id: str, image: str = Body(embed=True)):
+    return handled(covers.apply, project_id, image)
 
 
 @router.get('/ai/settings')

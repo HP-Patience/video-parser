@@ -120,6 +120,28 @@ class LearningWorkflowBrowserTests(unittest.TestCase):
         self.page.get_by_role('button', name=re.compile(rf'^P{part}\s')).click()
         expect(self.page.get_by_label(f'当前这一讲 P{part} 已学完', exact=True)).to_be_visible()
 
+    def test_reload_preserves_learning_layout_during_restore(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        stage = self.page.locator('#video-stage')
+        before = stage.bounding_box()
+        pending = []
+        self.page.route('**/resume?*', lambda route: pending.append(route))
+        with self.page.expect_request('**/resume?*'):
+            self.page.reload(wait_until='domcontentloaded')
+        expect(self.page.get_by_role('group', name='学习项目切换')).to_have_attribute('aria-busy', 'true')
+        try:
+            self.assertFalse(self.page.get_by_text('还没有选择学习视频').is_visible())
+            expect(self.page.locator('.video-context-heading')).to_contain_text('合成课程甲')
+            expect(stage).to_be_visible()
+            self.assertAlmostEqual(stage.bounding_box()['width'], before['width'], delta=1)
+            self.assertAlmostEqual(stage.bounding_box()['y'], before['y'], delta=2)
+            self.assertGreaterEqual(self.page.locator('.study-sidebar').bounding_box()['height'], before['height'] - 1)
+        finally:
+            pending[0].fulfill(json=self.parsed(1))
+        expect(self.page.locator('video')).to_be_visible()
+        expect(self.page.locator('.study-sidebar')).to_be_visible()
+
     def test_summary_does_not_hide_current_video_chapters(self):
         self.open()
         choices = self.page.get_by_role('combobox', name='选择学习材料', exact=True)
@@ -214,6 +236,7 @@ class LearningWorkflowBrowserTests(unittest.TestCase):
         self.assertNotIn(('POST', '/parse'), self.calls)
         for width in (1440, 760, 390, 280):
             self.page.set_viewport_size({'width': width, 'height': 1000})
+            self.page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), width)
 
 

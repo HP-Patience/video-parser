@@ -1,6 +1,7 @@
 import MathText from '../../components/MathText';
-import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import Icon from '../../components/Icon';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import type { Media } from '../../lib/api';
 import { workspaceUrl } from '../../lib/api-base';
 import { t } from '../../lib/i18n';
@@ -10,6 +11,16 @@ import type { NoteDraft, PersonalNote } from './studyApi';
 import ImageTray from './ImageTray';
 import { IMAGE_LIMIT, clipboardImages, uploadClipboard } from './pastedImages';
 import './study.css';
+
+function NoteMenu({ label, trigger, children }: { label: string; trigger: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return <>
+    <button type="button" popoverTarget={id} aria-label={label} title={label}>{trigger}</button>
+    <div id={id} popover="auto" className="timestamp-note-menu" onClick={event => {
+      if ((event.target as Element).closest('button, a')) event.currentTarget.hidePopover();
+    }}>{children}</div>
+  </>;
+}
 
 type Props = { projectId: string; media: Media; videoRef: RefObject<HTMLVideoElement | null>; onSeek: (time: number) => void };
 export default function TimestampNotes({ projectId, media, videoRef, onSeek }: Props) {
@@ -80,7 +91,7 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
           const server = result.notes.find(note => note.id === local.id);
           if (server && server.text === local.text.trim() && server.time === local.time
               && JSON.stringify(server.images ?? []) === JSON.stringify(local.images ?? [])) {
-            clearBackup(key); current.current = { ...server, dirty: false }; setDraft(current.current);
+            clearBackup(key); current.current = { ...server, dirty: false, editing: local.editing }; setDraft(current.current);
           } else if (local.dirty || !server) {
             stage({ ...local, dirty: true }); setStatus('已恢复未保存草稿，请确认后保存');
             if (server && server.revision !== local.revision) setError('服务器笔记已有更新。草稿未覆盖它，可另存为新笔记。');
@@ -121,7 +132,7 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
       const stored = await uploadClipboard(projectId, files, room);
       if (!mounted.current) return;
       const value = current.current;
-      if (!value) return;
+      if (value?.id !== base.id) return;
       stage({ ...value, images: [...(value.images ?? []), ...stored].slice(0, IMAGE_LIMIT), dirty: true });
       setStatus('等待自动保存…');
       removeTimer(); timer.current = setTimeout(() => { void flushRef.current(); }, 700);
@@ -139,10 +150,12 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
   async function start(note?: PersonalNote) {
     const video = videoRef.current;
     const at = Math.max(0, Math.min(video?.currentTime || 0, Math.max(0, (video?.duration || media.duration) - .01)));
-    if (!(await flush()) || !mounted.current) return;
+    const previous = current.current;
+    const blank = previous?.revision === 0 && !previous.text.trim() && !previous.images?.length;
+    if ((!blank && !(await flush())) || !mounted.current) return;
     const target = note && current.current?.id === note.id ? current.current : note;
-    stage(target ? { ...target, dirty: false } : { id: noteId(), time: at, text: '', revision: 0, dirty: true, images: [] });
-    setError(''); setStatus(note ? '正在编辑；修改后自动保存' : '已记录当前时间，输入内容后自动保存');
+    stage(target ? { ...target, dirty: false, editing: true } : { id: noteId(), time: at, text: '', revision: 0, dirty: true, images: [] });
+    setImageError(''); setError(''); setStatus(note ? '' : '已记录当前时间，输入内容后自动保存');
     requestAnimationFrame(() => editor.current?.focus());
   }
   // Closing only hides the draft once it is safely on the server; a failed save keeps it in the box.
@@ -172,38 +185,61 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
   }
   function copyAsNew() {
     if (!current.current || saving) return;
-    stage({ ...current.current, id: noteId(), revision: 0, dirty: true });
+    stage({ ...current.current, id: noteId(), revision: 0, dirty: true, editing: false });
     setError(''); void flush();
   }
   return <section className="timestamp-notes" aria-label="我的时间戳笔记">
-    {!!notes.length && <div className="timestamp-notes-tools" aria-label="导出个人笔记">
-      <a className="button" download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=md`)}>导出笔记</a>
-      <a className="button" download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=csv`)}>导出 CSV</a>
-      <a className="button" download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=anki`)}>导出 Anki</a>
+    {!!notes.length && <div className="timestamp-notes-tools">
+      <span>{`${notes.length} 条笔记`}</span>
+      <NoteMenu label="导出个人笔记" trigger={<><Icon name="download" />导出<Icon name="chevron-down" /></>}>
+        {([['md', 'Markdown'], ['csv', 'CSV'], ['anki', 'Anki']] as const).map(([format, label]) =>
+          <a key={format} download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=${format}`)}>{label}</a>)}
+      </NoteMenu>
     </div>}
-    {(loading || draft || error) && <p className="study-save-status" role="status">{status}</p>}
+    {(loading || error) && <p className="study-save-status" role="status">{status}</p>}
     {error && <div className="study-error" role="alert"><p>{error}</p>
       {draft && <><button type="button" disabled={saving} onClick={() => { void flush(); }}>重试保存笔记</button>
         <button type="button" disabled={saving || !draft.text.trim()} onClick={copyAsNew}>另存为新笔记</button></>}
       {!draft && <button type="button" onClick={() => reloadNotes.current()}>重新载入笔记</button>}</div>}
     <ol className="timestamp-notes-list">{notes.map(note => <li key={note.id}>
-      <div className="timestamp-note-meta"><button type="button" className="timestamp-note-seek" onClick={() => onSeek(note.time)} aria-label={`跳到笔记 ${chapterTime(note.time)}`}><time>{chapterTime(note.time)}</time></button>
-        <button type="button" disabled={saving} onClick={() => { void start(note); }} aria-label={`编辑 ${chapterTime(note.time)} 的笔记`}>编辑</button>
-        <button type="button" disabled={saving} onClick={() => { void remove(note); }} aria-label={`删除 ${chapterTime(note.time)} 的笔记`}>删除</button></div>
+      <div className="timestamp-note-meta"><button type="button" className="timestamp-note-seek" onClick={() => onSeek(note.time)} aria-label={`跳到笔记 ${chapterTime(note.time)}`}><Icon name="play" /><time>{chapterTime(note.time)}</time></button>
+        <NoteMenu label={`更多操作 · ${chapterTime(note.time)}`} trigger={<Icon name="ellipsis" />}>
+          <button type="button" disabled={saving || pasting} onClick={() => { void start(note); }} aria-label={`编辑 ${chapterTime(note.time)} 的笔记`}><Icon name="pencil" />编辑</button>
+          <button type="button" disabled={saving} onClick={() => { void remove(note); }} aria-label={`删除 ${chapterTime(note.time)} 的笔记`}><Icon name="trash-2" />删除</button>
+        </NoteMenu></div>
       {!!note.text && <p><MathText text={note.text} /></p>}
       <ImageTray projectId={projectId} images={note.images ?? []} label={`${chapterTime(note.time)} 的笔记图片`} /></li>)}</ol>
     <div className="timestamp-note-composer">
-      <label htmlFor="personal-note-text">{draft ? <>{draft.revision ? '编辑笔记' : '新笔记'} · {chapterTime(draft.time)}</> : '新笔记'}</label>
+      {draft && <div className="timestamp-note-draft">
+        {draft.editing && <span>编辑笔记</span>}
+        <time>{chapterTime(draft.time)}</time>
+        {!loading && !error && <span role="status">{status}</span>}
+        {!draft.editing && <button type="button" disabled={saving || pasting} onClick={() => { void closeEditor(); }} aria-label="关闭编辑" title="关闭编辑"><Icon name="x" /></button>}
+      </div>}
       <ImageTray projectId={projectId} images={draft?.images ?? []} disabled={saving || pasting} onRemove={dropImage} />
-      <textarea ref={editor} id="personal-note-text" maxLength={5000} value={draft?.text ?? ''} onChange={event => changed(event.target.value)}
+      <textarea key={draft?.editing ? draft.id : 'new'} ref={editor} id="personal-note-text" maxLength={5000} value={draft?.text ?? ''} onChange={event => changed(event.target.value)}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+          event.preventDefault();
+          if (event.ctrlKey) {
+            const field = event.currentTarget;
+            const { selectionStart, selectionEnd } = field;
+            if (selectionStart === selectionEnd && field.value.length >= field.maxLength) return;
+            field.setRangeText('\n', selectionStart, selectionEnd, 'end');
+            changed(field.value);
+          } else if (!event.repeat && !pasting) {
+            void closeEditor();
+          }
+        }}
         onPaste={event => { const files = clipboardImages(event); if (!files.length) return; event.preventDefault(); void pasteImages(files); }}
-        placeholder="写下自己的理解、疑问或重点，也可以直接粘贴图片。" rows={4} />
+        aria-label={draft?.revision ? '编辑笔记' : '新笔记'} placeholder="写下你的想法…" rows={3} />
       {pasting && <p className="study-save-status" role="status">正在保存图片…</p>}
       {imageError && <p className="error-text" role="alert">{imageError}</p>}
       <div className="timestamp-note-editor-actions"><small>{(draft?.text.length ?? 0)} / 5000</small>
-        {draft && (!!draft.text.trim() || !!draft.images?.length) && <button type="button" disabled={saving || !draft.dirty} onClick={() => { void flush(); }}>立即保存笔记</button>}
-        {draft && <button type="button" disabled={saving} onClick={() => { void closeEditor(); }}>关闭编辑</button>}
-        <button type="button" disabled={loading || saving} onClick={() => { void start(); }}>记下当前时刻</button></div>
+        {draft && (!!draft.text.trim() || !!draft.images?.length) && <button type="button" disabled={saving || !draft.dirty} onClick={() => { void flush(); }} aria-label="立即保存笔记" title="立即保存笔记"><Icon name="save" /></button>}
+        {draft?.editing
+          ? <button type="button" disabled={saving || pasting} onClick={() => { void closeEditor(); }}>完成</button>
+          : <button type="button" disabled={loading || saving || pasting} onClick={() => { void start(); }}><Icon name="plus" />记下当前时刻</button>}</div>
     </div>
   </section>;
 }

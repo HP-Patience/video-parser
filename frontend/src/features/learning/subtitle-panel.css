@@ -10,6 +10,8 @@
 .subtitle-toast{position:fixed;top:16px;right:16px;z-index:300;margin:0;padding:8px 14px;border-radius:8px;background:#468b7b;color:#fff;font-size:var(--font-size-control);box-shadow:0 8px 28px #0006;animation:subtitle-toast-in .16s ease}
 @keyframes subtitle-toast-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .subtitle-draft-mark{margin-left:auto;flex:none;align-self:flex-start;padding:0 6px;border:1px solid #468b7b66;border-radius:999px;font-size:var(--font-size-control);opacity:.8}
+/* Playback shortcuts can trigger :focus-visible on a previously clicked cue. */
+.subtitle-scroll-list button[data-pointer-focus]:focus-visible:not([aria-current=true]) { outline: none; }
 .subtitle-cue-editor{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #468b7b66;border-radius:8px;background:#468b7b12}
 .subtitle-cue-editor time{flex:none;font-variant-numeric:tabular-nums;opacity:.7}
 .subtitle-cue-editor textarea{width:100%;box-sizing:border-box;min-height:52px;resize:vertical;font:inherit;line-height:1.6;color:inherit;background:transparent;padding:8px;border:1px solid var(--border,#8885);border-radius:6px}

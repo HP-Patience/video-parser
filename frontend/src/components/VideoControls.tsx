@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import Icon from './Icon';
 import { Segmented } from './ChoiceControls';
 import type { IconName } from './Icon';
@@ -12,8 +12,6 @@ import './video-controls.css';
 /** Idle delay before the bar fades out while playing. */
 const HIDE_MS = 2200;
 const VOLUME_STEP = 0.05;
-/** Scrub thumbnails cost one ffmpeg run each, so a moving pointer waits this long before asking. */
-const THUMB_DELAY_MS = 140;
 /** A drag fires far more pointer events than a video can seek to; keep the seek rate human. */
 const SEEK_INTERVAL_MS = 80;
 const MODE_ICONS: Record<PlayMode, IconName> = { list: 'list-video', loop: 'repeat-1', shuffle: 'shuffle' };
@@ -35,6 +33,7 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
   const [rate, setRate] = useState(readRate);
   const [mode, setMode] = useState<PlayMode>(readPlayMode);
   const [idle, setIdle] = useState(false);
+  const [ctrlHeld, setCtrlHeld] = useState(false);
   // True once the pointer has left the video area: the bar then hides even while paused.
   const [away, setAway] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -49,7 +48,7 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
   const speedMenu = useRef<HTMLDivElement>(null), rateButton = useRef<HTMLButtonElement>(null);
   const dragging = useRef(false);
   const idleTimer = useRef<number | null>(null);
-  const thumbTimer = useRef<number | null>(null);
+  const loadingThumb = useRef(false);
   const wantedThumb = useRef<number | null>(null);
   const lastSeek = useRef(0);
   const pendingSeek = useRef<number | null>(null);
@@ -80,12 +79,10 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
     if (video) video.loop = mode === 'loop';
   }, [videoRef, mediaKey, mode]);
 
-  // A new video invalidates whatever thumbnail was pending, and the timer must not outlive the bar.
   useEffect(() => {
-    wantedThumb.current = null;
-    setThumbSecond(null);
-    return () => { if (thumbTimer.current) clearTimeout(thumbTimer.current); };
-  }, [mediaKey]);
+    setHover(null);
+    clearThumb();
+  }, [mediaKey, resource]);
 
   // An open speed menu closes on an outside click or Escape.
   // 第 009 期：它是一块非模态浮层，但也必须有完整的焦点路径——打开时把焦点送进去，
@@ -113,7 +110,8 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
   // Idle fading while playing still applies for a pointer that sits still on the video.
   useEffect(() => {
     const stage = videoRef.current?.closest('.media-stage');
-    function wake() {
+    function wake(event?: Event) {
+      if (event instanceof PointerEvent) setCtrlHeld(event.ctrlKey);
       setAway(false);
       setIdle(false);
       if (idleTimer.current) clearTimeout(idleTimer.current);
@@ -123,7 +121,12 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
       if (idleTimer.current) clearTimeout(idleTimer.current);
       setAway(true); setIdle(false); setHover(null); clearThumb();
     }
-    function keys() { byKeyboard.current = true; wake(); }
+    function keys(event: KeyboardEvent) {
+      setCtrlHeld(event.ctrlKey);
+      if (event.ctrlKey || event.type === 'keyup') return;
+      byKeyboard.current = true; wake();
+    }
+    function resetCtrl() { setCtrlHeld(false); }
     function press() { byKeyboard.current = false; wake(); }
     if (stage) {
       stage.addEventListener('pointerenter', wake);
@@ -131,7 +134,9 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
       stage.addEventListener('pointerdown', press);
       stage.addEventListener('pointerleave', leave);
     }
-    window.addEventListener('keydown', keys);
+    window.addEventListener('keydown', keys, true);
+    window.addEventListener('keyup', keys, true);
+    window.addEventListener('blur', resetCtrl);
     return () => {
       if (stage) {
         stage.removeEventListener('pointerenter', wake);
@@ -139,7 +144,9 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
         stage.removeEventListener('pointerdown', press);
         stage.removeEventListener('pointerleave', leave);
       }
-      window.removeEventListener('keydown', keys);
+      window.removeEventListener('keydown', keys, true);
+      window.removeEventListener('keyup', keys, true);
+      window.removeEventListener('blur', resetCtrl);
       if (idleTimer.current) clearTimeout(idleTimer.current);
     };
   }, [videoRef, mediaKey]);
@@ -223,21 +230,26 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
     return rect.width ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0;
   }
 
-  /** Ask for a thumbnail only once the pointer settles, so a drag does not queue a frame per pixel. */
+  // Keep one frame in flight and skip intermediate positions while it loads.
   function queueThumb(seconds: number) {
-    const second = Math.max(0, Math.floor(seconds));
+    if (!projectId || !resource || !duration) return;
+    const second = Math.max(0, Math.min(Math.floor(seconds), Math.ceil(duration) - 1));
     if (second === wantedThumb.current) return;
-    const entering = wantedThumb.current === null;
     wantedThumb.current = second;
-    if (thumbTimer.current) clearTimeout(thumbTimer.current);
-    if (entering) { setThumbSecond(second); return; }
-    thumbTimer.current = window.setTimeout(() => {
-      if (wantedThumb.current === second) setThumbSecond(second);
-    }, THUMB_DELAY_MS);
+    if (loadingThumb.current) return;
+    loadingThumb.current = true;
+    setThumbSecond(second);
+  }
+
+  function finishThumb(event: React.SyntheticEvent<HTMLImageElement>) {
+    event.currentTarget.style.visibility = event.type === 'error' ? 'hidden' : '';
+    const next = wantedThumb.current;
+    loadingThumb.current = next !== null && next !== thumbSecond;
+    if (loadingThumb.current) setThumbSecond(next);
   }
 
   function clearThumb() {
-    if (thumbTimer.current) clearTimeout(thumbTimer.current);
+    loadingThumb.current = false;
     wantedThumb.current = null;
     setThumbSecond(null);
   }
@@ -246,7 +258,7 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
     ? workspaceUrl(`/projects/${projectId}/preview-frame?resource=${encodeURIComponent(resource)}&time=${thumbSecond}`)
     : '';
 
-  return <div className={'video-controls' + (hidden ? ' is-hidden' : '') + (playing ? ' is-playing' : '')}
+  return <div className={'video-controls' + (ctrlHeld ? ' is-ctrl-hidden' : hidden ? ' is-hidden' : '') + (playing ? ' is-playing' : '')}
     onFocusCapture={() => setFocusWithin(byKeyboard.current)} onBlurCapture={event => {
       // Keep the bar up while focus stays somewhere inside it (tabbing between buttons).
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false);
@@ -286,8 +298,8 @@ export default function VideoControls({ videoRef, projectId, resource, mediaKey 
         <div className="vc-played" style={{ width: `${shownPercent}%` }} />
         <div className="vc-knob" style={{ left: `${shownPercent}%` }} />
       </div>
-      {hover && duration > 0 && <div className="vc-preview" style={{ left: hover.left }}>
-        {thumb && <img src={thumb} alt="" draggable={false} />}
+      {hover && duration > 0 && <div className="vc-preview" style={{ '--pointer-x': `${hover.left}px` } as CSSProperties}>
+        {thumb && <img src={thumb} alt="" draggable={false} onLoad={finishThumb} onError={finishThumb} />}
         <span>{formatClock(hover.seconds)}</span>
       </div>}
     </div>

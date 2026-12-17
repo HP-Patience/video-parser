@@ -155,8 +155,8 @@ export default function LearningTargets({ api, children, focusRequest = 0 }: { a
             <fieldset className="learning-target-group" aria-label={group.name}>
               <ul>{rows.map(row => <li key={row.key} className={row.key === current ? 'is-default' : undefined}>
                 <label className="settings-check"><input type="checkbox" checked={row.key === current || isEnabled(preferences, row.target)} disabled={row.key === current}
-                  onChange={event => toggle(row, event.target.checked)} /><span className="learning-model-copy"><span translate={row.target.model ? 'no' : undefined}>{row.label}</span>
-                  {showIds[group.id] && row.target.model && <code translate="no">{row.target.model}</code>}</span></label>
+                  onChange={event => toggle(row, event.target.checked)} /><span className="learning-model-copy"><span title={row.label} translate={row.target.model ? 'no' : undefined}>{row.label}</span>
+                  {showIds[group.id] && row.target.model && <code title={row.target.model} translate="no">{row.target.model}</code>}</span></label>
                 {row.key === current && <small className="learning-model-default-badge">当前默认</small>}
               </li>)}</ul>
               {!rows.length && <p className="settings-hint" role="status">没有匹配的模型。</p>}

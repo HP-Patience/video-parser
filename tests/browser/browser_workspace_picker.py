@@ -62,6 +62,89 @@ class WorkspacePickerTests(unittest.TestCase):
         expect(self.page.get_by_role('combobox',name='已归档视频',exact=True)).to_be_enabled()
         expect(self.page.locator('.info-title')).to_have_text('第一讲')
     def picker(self):return self.page.get_by_role('combobox',name='已归档视频',exact=True)
+    def test_switch_shows_target_without_shifting_the_player(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        stage = self.page.locator('#video-stage')
+        before = stage.bounding_box()
+        self.f.hold_resume = True
+        with self.page.expect_request('**/projects/' + SECOND + '/resume*'):
+            select_project(self.picker(), SECOND)
+        try:
+            expect(self.picker()).to_contain_text('第二讲', timeout=1000)
+            self.assertEqual(stage.bounding_box(), before)
+            self.assertIn('project=' + FIRST, self.page.url)
+        finally:
+            self.f.held_resume.fulfill(json=self.f.parsed_for(SECOND))
+        expect(self.picker()).to_have_attribute('data-value', SECOND)
+        expect(self.page.locator('.info-title')).to_have_text('第二讲')
+
+    def test_selection_follows_overview_workspace_and_learning(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        def visit(name):
+            self.page.get_by_role('button', name=name, exact=True).click()
+        title = self.page.locator('#overview-current-title')
+        learning = self.page.get_by_role('combobox', name='学习项目', exact=True)
+        visit('视频总览')
+        visit('在上方预览 第二讲')
+        expect(title).to_have_text('第二讲')
+        visit('视频工作台')
+        expect(self.picker()).to_have_attribute('data-value', SECOND)
+        expect(self.page.locator('video')).to_have_attribute('src', '/product-fixture.wav?id=' + SECOND)
+        select_project(self.picker(), FIRST)
+        expect(self.picker()).to_have_attribute('data-value', FIRST)
+        visit('视频学习')
+        expect(learning).to_have_attribute('data-value', FIRST)
+        visit('视频总览')
+        expect(title).to_have_text('第一讲')
+        visit('列表')
+        self.page.locator('.overview-table tbody tr').nth(1).locator('.overview-cover-cell').click()
+        expect(title).to_have_text('第二讲')
+        visit('视频学习')
+        expect(learning).to_have_attribute('data-value', SECOND)
+        select_project(learning, FIRST)
+        expect(learning).to_have_attribute('data-value', FIRST)
+        visit('视频总览')
+        expect(title).to_have_text('第一讲')
+        expect(self.page.locator('.overview-select-video[aria-pressed=true]')).to_contain_text('第一讲')
+        self.assertIn('project=' + FIRST, self.page.url)
+        self.assertEqual(self.page.evaluate("localStorage.getItem('video-parser:last-project')"), FIRST)
+
+    def test_last_overview_click_wins_and_survives_back_and_reload(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        self.page.get_by_role('button', name='视频总览', exact=True).click()
+        first = self.page.get_by_role('button', name='在上方预览 第一讲')
+        second = self.page.get_by_role('button', name='在上方预览 第二讲')
+        self.f.hold_resume = True
+        with self.page.expect_request('**/projects/' + SECOND + '/resume*'):
+            second.click()
+        late = self.f.held_resume
+        self.f.hold_resume = False
+        first.click()
+        late.fulfill(json=self.f.parsed_for(SECOND))
+        self.page.wait_for_load_state('networkidle')
+        expect(first).to_have_attribute('aria-pressed', 'true')
+        self.assertIn('project=' + FIRST, self.page.url)
+        second.click()
+        expect(second).to_have_attribute('aria-pressed', 'true')
+        self.page.go_back()
+        expect(self.picker()).to_have_attribute('data-value', SECOND)
+        self.assertIn('project=' + SECOND, self.page.url)
+        self.page.reload()
+        expect(self.picker()).to_have_attribute('data-value', SECOND)
+        expect(self.page.locator('.info-title')).to_have_text('第二讲')
+
+    def test_failed_overview_selection_keeps_previous_video(self):
+        self.open()
+        self.f.fail_resume = True
+        self.page.get_by_role('button', name='视频总览', exact=True).click()
+        self.page.get_by_role('button', name='在上方预览 第二讲').click()
+        expect(self.page.get_by_role('alert')).to_be_visible()
+        expect(self.page.locator('#overview-current-title')).to_have_text('第一讲')
+        self.assertIn('project=' + FIRST, self.page.url)
+
     def test_sidebar_groups_on_desktop_and_mobile(self):
         self.page.goto(self.f.url)
         nav = self.page.get_by_role('navigation', name='工作区导航')

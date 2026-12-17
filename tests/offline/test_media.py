@@ -74,6 +74,19 @@ class MediaTests(unittest.TestCase):
         cls.thread.join(timeout=5)
         cls.workspace.cleanup()
 
+    def test_scrub_preview_generates_decodable_jpeg(self):
+        from PIL import Image
+        from video_parser.services import scrub_frames
+        project = {'directory': self.root, 'resources': {self.video.name: {'kind': 'video'}}}
+        with (patch.object(scrub_frames.library, 'get', return_value=project),
+              patch.object(scrub_frames.library, 'LIBRARY_ROOT', self.root),
+              patch.object(scrub_frames, 'CACHE', self.root / 'scrub')):
+            preview = scrub_frames.frame('fixture', self.video.name, 1)
+        with Image.open(preview) as image:
+            image.load()
+            self.assertEqual(image.format, 'JPEG')
+            self.assertEqual(image.size, (320, 180))
+
     def test_split_video_audio_download_merge_and_verify(self):
         parsed = self.cli.ParsedVideo({'platform': '哔哩哔哩', 'title': 'fixture', 'duration': 2}, {},
                                      [self.base + '/video'], [self.base + '/audio'])

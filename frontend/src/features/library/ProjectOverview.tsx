@@ -29,7 +29,9 @@ const morphName = (id: string) => `overview-video-${id}`;
 type Props = {
   visible: boolean;
   version?: number;
-  currentId?: string | null;
+  selected: ParsedVideo | null;
+  quality: string;
+  onSelect: (id: string) => void;
   onOpen: (project: VideoProjectSummary, target: OpenTarget) => Promise<void>;
   /** Files were renamed in place: reload the cards and let the page re-read the open project. */
   onRenamed?: (project: VideoProject) => void;
@@ -85,7 +87,7 @@ function ProjectCover({ url }: { url?: string | null }) {
   </span>;
 }
 
-export default function ProjectOverview({ visible, version = 0, currentId, onOpen, onRenamed }: Props) {
+export default function ProjectOverview({ visible, version = 0, selected, quality, onSelect, onOpen, onRenamed }: Props) {
   const [projects, setProjects] = useState<VideoProjectSummary[]>([]);
   // Start in the loading state, so the first paint is the skeleton instead of the empty state.
   const [loading, setLoading] = useState(true);
@@ -95,7 +97,6 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
   const [view, setView] = useState<'list' | 'grid'>('grid');
   const [reload, setReload] = useState(0);
   const [openingId, setOpeningId] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bindingId, setBindingId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -129,21 +130,20 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
     attention: projects.filter(project => completionCount(project) < 3).length,
   }), [projects]);
 
-  const current = useMemo(() => projects.find(project => project.id === (selectedId || currentId)) || projects[0],
-    [currentId, projects, selectedId]);
+  const current = selected ? projects.find(project => project.id === selected.project.id) : projects[0];
 
-  // Archive facts (duration, pixels, size, quality) live in the project detail, not in the list payload.
-  const [detail, setDetail] = useState<ParsedVideo | null>(null);
+  // Only the initial, unselected preview needs a separate detail request.
+  const [preview, setPreview] = useState<ParsedVideo | null>(null);
+  const previewId = visible && !selected ? current?.id : undefined;
   useEffect(() => {
-    const id = current?.id;
-    setDetail(null);
-    if (!id) return;
+    setPreview(null);
+    if (!previewId) return;
     const controller = new AbortController();
-    request<ParsedVideo>(`/projects/${id}/resume`, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setDetail(value); })
+    request<ParsedVideo>(`/projects/${previewId}/resume`, controller.signal)
+      .then(value => { if (!controller.signal.aborted) setPreview(value); })
       .catch(() => { /* The card falls back to dashes when the detail is unavailable. */ });
     return () => controller.abort();
-  }, [current?.id, version, reload]);
+  }, [previewId, version, reload]);
   const attention = useMemo(() => projects
     .filter(project => completionCount(project) < 3)
     .sort((a, b) => completionCount(a) - completionCount(b))
@@ -159,7 +159,6 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
   }, [filter, projects, query]);
 
   async function bindLocalVideo(project: VideoProjectSummary) {
-    setSelectedId(project.id);
     setBindingId(project.id);
     fileInput.current?.click();
   }
@@ -200,7 +199,6 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
       return;
     }
     const action = actionFor(project);
-    setSelectedId(project.id);
     setOpeningId(project.id);
     setError('');
     try {
@@ -218,8 +216,9 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
     { label: '字幕资料', done: subtitleCount(current) > 0 },
     { label: 'AI 分析', done: analysisCount(current) > 0 },
   ] : [];
-  const archivedMedia = detail?.media || null;
-  const archivedQuality = detail?.qualities.find(item => item.media) || null;
+  const detail = selected ?? (preview?.project.id === current?.id ? preview : null);
+  const archivedQuality = detail?.qualities.find(item => item.id === quality && item.media) ?? detail?.qualities.find(item => item.media);
+  const archivedMedia = archivedQuality?.media ?? detail?.media;
   const archivedDuration = archivedMedia?.duration ?? detail?.duration ?? null;
 
   return <section className="video-overview" aria-labelledby="video-overview-title">
@@ -411,7 +410,7 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
             return <li key={project.id} className={`overview-video-card ${isSelected ? 'is-current' : ''}`}
               style={{ viewTransitionName: morphName(project.id) }}>
               <button type="button" className="overview-card-select" aria-pressed={isSelected}
-                aria-label={`在上方预览 ${videoDisplayTitle(project)}`} onClick={() => setSelectedId(project.id)}>
+                aria-label={`在上方预览 ${videoDisplayTitle(project)}`} onClick={() => onSelect(project.id)}>
                 <ProjectCover url={project.cover_url} />
                 <span className="overview-card-copy">
                   <ProjectTitle className="overview-video-title" text={videoDisplayTitle(project)} full={projectDisplayTitle(project)} />
@@ -441,12 +440,12 @@ export default function ProjectOverview({ visible, version = 0, currentId, onOpe
               return <tr key={project.id} className={isSelected ? 'is-current' : undefined}
                 style={{ viewTransitionName: morphName(project.id) }}
                 onClick={event => {
-                  if (!(event.target as HTMLElement).closest('button, a, input, select, textarea')) setSelectedId(project.id);
+                  if (!(event.target as HTMLElement).closest('button, a, input, select, textarea')) onSelect(project.id);
                 }}>
                 <td className="overview-cover-cell" data-label="封面"><ProjectCover url={project.cover_url} /></td>
                 <th scope="row" data-label="视频">
                   <button type="button" className="overview-select-video" aria-pressed={isSelected}
-                    aria-label={`在上方预览 ${videoDisplayTitle(project)}`} onClick={() => setSelectedId(project.id)}>
+                    aria-label={`在上方预览 ${videoDisplayTitle(project)}`} onClick={() => onSelect(project.id)}>
                     <ProjectTitle className="overview-video-title" text={videoDisplayTitle(project)} full={projectDisplayTitle(project)} />
                     <span className="overview-video-meta">
                       <span>{project.platform}</span>{project.part ? <span>P{project.part}</span> : null}

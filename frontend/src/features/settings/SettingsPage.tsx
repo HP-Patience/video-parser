@@ -8,6 +8,7 @@ import CacheManager from './CacheManager';
 import AISettingsSection from './AISettingsSection';
 import LearningTargets from './LearningTargets';
 import EmbeddingSettings from './EmbeddingSettings';
+import ImageSettings from '../covers/ImageSettings';
 import UsageDashboard from './UsageDashboard';
 import ArchiveHealthPanel from './ArchiveHealth';
 import UpdatePanel from './UpdatePanel';
@@ -28,7 +29,7 @@ function groupFromURL(): Group {
 type Props = { settings: Settings; onChange: (value: Settings) => void; config: Configuration | null;
   configError: string; saveStatus: string; activeCount: number | null; onAIChange: (value: AISettings) => void;
   onArchiveRootChange: (archiveRoot: string) => void;
-  visible: boolean; focusAIRequest: number; focusAITarget?: 'api' | 'sources'; onTranscriptionReady: (ready: boolean) => void };
+  visible: boolean; focusAIRequest: number; focusAITarget?: 'api' | 'sources' | 'image'; onTranscriptionReady: (ready: boolean) => void };
 
 export default function SettingsPage({ settings, onChange, config, configError, saveStatus, activeCount, onAIChange, onArchiveRootChange, visible, focusAIRequest, focusAITarget = 'api', onTranscriptionReady }: Props) {
   const [group, setGroup] = useState<Group>(() => focusAIRequest ? 'ai' : groupFromURL());
@@ -153,6 +154,7 @@ export default function SettingsPage({ settings, onChange, config, configError, 
         <LearningTargets api={config?.ai ?? loadedAI} focusRequest={focusAI && visible && focusAITarget === 'sources' ? focusAIRequest : 0}>
           <AISettingsSection onChange={onAIChange} onLoad={setLoadedAI} autoFocus={focusAI && visible && focusAITarget === 'api'} visible={visible && group === 'ai'} />
         </LearningTargets>
+        <ImageSettings focusRequest={focusAI && visible && group === 'ai' && focusAITarget === 'image' ? focusAIRequest : 0} />
         <section className="model-sources" aria-labelledby="settings-retrieval-title">
           <h3 id="settings-retrieval-title">检索模型</h3>
           <EmbeddingSettings />

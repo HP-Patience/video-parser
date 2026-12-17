@@ -152,12 +152,12 @@ export default function useTranscription({ projectId, media, uploadLimit, reuseM
     setModeState(next);
     setDestination(current => next === 'video' ? (current === 'default' ? 'source' : current) : (current === 'source' ? 'default' : current));
   }
-  // Each new selection starts from its natural method: Bilibili → platform subtitles first.
+  // Only an unarchived Bilibili link requires platform captions.
   // A platform-subtitle task restored from the task center keeps showing until the user picks a source.
   const keepPlatform = useRef(false);
   useEffect(() => {
-    if (!keepPlatform.current) setMethod(isBilibili ? 'platform' : 'transcribe');
-  }, [selectedKey, isBilibili]);
+    if (visible && !keepPlatform.current) setMethod(isBilibili && !archived ? 'platform' : 'transcribe');
+  }, [selectedKey, isBilibili, archived, visible]);
   function selectSourceLocally(key: string) {
     keepPlatform.current = false; setSelectedKey(key); setError(''); setBatchNotice('');
     const cached = jobsBySource.current.get(key);

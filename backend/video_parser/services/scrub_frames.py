@@ -36,10 +36,10 @@ def frame(identifier, resource, seconds):
         return target
     folder.mkdir(parents=True, exist_ok=True)
     try:
-        # One thread pool of ffmpeg's size costs more than the single frame it renders here:
-        # -cpucount 1 alone roughly halves the run time on a many-core machine.
-        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-cpucount', '1',
-                        '-ss', str(second), '-i', str(video), '-frames:v', '1', '-an', '-sn', '-dn',
+        # Decode the run from the preceding keyframe in parallel; only one frame needs scaling/encoding.
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-filter_threads', '1',
+                        '-ss', str(second), '-threads', '6', '-i', str(video), '-threads', '1',
+                        '-frames:v', '1', '-an', '-sn', '-dn',
                         '-vf', SCALE, '-q:v', '5', str(target)],
                        capture_output=True, timeout=TIMEOUT)
     except (OSError, subprocess.SubprocessError) as error:

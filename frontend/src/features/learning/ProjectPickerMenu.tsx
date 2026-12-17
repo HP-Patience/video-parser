@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Icon from '../../components/Icon';
 import type { VideoProject, VideoProjectSummary } from '../../lib/api';
 import { projectDisplayTitle, videoDisplayTitle } from '../../lib/projectTitles';
 
@@ -11,8 +12,8 @@ const courseName = (p: Item) => p.display_title || projectDisplayTitle(p).replac
 
 const keyOf = (p: Item) => single(p) ? 'single' : `${p.location?.split('/')[0] || p.platform}:${p.video_id || p.id}`;
 
-type Props = { items: Item[]; current: Item | null; label: string; disabled: boolean; query: string; setQuery: (v: string) => void; onSelect: (id: string) => void };
-export default function ProjectPickerMenu({ items, current, label, disabled, query, setQuery, onSelect }: Props) {
+type Props = { items: Item[]; current: Item | null; pending?: Item; label: string; disabled: boolean; query: string; setQuery: (v: string) => void; onSelect: (id: string) => void };
+export default function ProjectPickerMenu({ items, current, pending, label, disabled, query, setQuery, onSelect }: Props) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null), popup = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   const pendingFocus = useRef(false);
@@ -87,7 +88,8 @@ export default function ProjectPickerMenu({ items, current, label, disabled, que
       aria-expanded={open} aria-controls={open ? id : undefined} data-value={current?.id || ''} disabled={disabled}
       onClick={() => { setActive(enabled.find(p => p.id === current?.id)?.id || enabled[0]?.id || ''); setOpen(!open); }}
       onKeyDown={e => { if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); setActive(enabled.find(p => p.id === current?.id)?.id || enabled[0]?.id || ''); setOpen(true); } }}>
-      <span translate={current ? "no" : undefined}>{current ? projectLabel(current) : '选择已归档视频…'}</span><span aria-hidden="true">⌄</span>
+      <span translate={pending || current ? 'no' : undefined}>{pending ? projectLabel(pending) : current ? projectLabel(current) : '选择已归档视频…'}</span>
+      {pending ? <Icon name="loader-circle" className="spinner" /> : <span aria-hidden="true">⌄</span>}
     </button>
     {open && createPortal(<div ref={popup} className="project-picker-popup" style={position}
       onKeyDown={e => {
@@ -97,19 +99,18 @@ export default function ProjectPickerMenu({ items, current, label, disabled, que
         else if (selecting && (['ArrowDown', 'ArrowUp'].includes(e.key) || (e.target !== input.current && ['Home', 'End'].includes(e.key)))) { e.preventDefault(); navigate(e.key); }
         else if (selecting && e.key === 'Enter' && activeItem) { e.preventDefault(); choose(activeItem); }
       }}>
-      <div className="project-picker-filter"><input ref={input} type="search" aria-label="筛选视频列表" placeholder="搜索课程、分集或 P 号" value={query}
-        aria-controls={id} aria-activedescendant={activeItem ? `${id}-${activeItem.id}` : undefined}
-        onChange={e => { setQuery(e.target.value); setActive(''); }} /></div>
+      <div className="project-picker-filter">
+        <input ref={input} type="search" aria-label="筛选视频列表" placeholder="搜索课程、分集或 P 号" value={query}
+          aria-controls={id} aria-activedescendant={activeItem ? `${id}-${activeItem.id}` : undefined}
+          onChange={e => { setQuery(e.target.value); setActive(''); }} />
+        {!!ordered.length && <button type="button" className="project-picker-collapse" aria-controls={id} onClick={toggleAll}>{allCollapsed ? '全部展开' : '全部收起'}</button>}
+      </div>
       <div id={id} role="listbox" aria-label={label} className="project-picker-options" tabIndex={0} aria-activedescendant={activeItem ? `${id}-${activeItem.id}` : undefined}>
         {ordered.map(([key, group], index) => <div key={key} role="group" aria-label={group.full}>
-          {/* The collapse toggle shares the first group's row instead of taking a line of its own. */}
-          <div className="project-picker-group-row">
-            <button type="button" className="project-picker-group" aria-expanded={!folded.has(key)} aria-controls={`${id}-group-${index}`} onClick={() => toggleGroup(key)}>
-              <svg className="project-picker-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span translate={key === 'single' ? undefined : "no"}>{group.name}</span>
-            </button>
-            {index === 0 && <button type="button" className="project-picker-collapse" onClick={toggleAll}>{allCollapsed ? '全部展开' : '全部收起'}</button>}
-          </div>
+          <button type="button" className="project-picker-group" aria-expanded={!folded.has(key)} aria-controls={`${id}-group-${index}`} onClick={() => toggleGroup(key)}>
+            <Icon name="chevron-down" className="project-picker-chevron" />
+            <span translate={key === 'single' ? undefined : "no"} title={group.full}>{group.name}</span>
+          </button>
           <div id={`${id}-group-${index}`} hidden={folded.has(key)}>
           {group.items.map(p => {
             const canSelect = selectable(p), hasVideo = available(p);

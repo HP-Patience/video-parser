@@ -74,6 +74,77 @@ class NotesUiTrimTests(unittest.TestCase):
         self.create = self.panel.get_by_role('button', name='记下当前时刻', exact=True)
         expect(self.create).to_be_enabled()
 
+    def test_note_menus_keep_the_text_in_place_and_edit_the_selected_note(self):
+        self.f.notes = {str(i) * 32: {'id': str(i) * 32, 'time': i, 'text': f'笔记 {i}', 'revision': 1}
+                        for i in (1, 2)}
+        self.notes()
+        row = self.panel.locator('.timestamp-notes-list li').last
+        expect(row).to_contain_text('笔记 2')
+        self.assertFalse(self.panel.locator('a[download]').first.is_visible())
+        before = row.bounding_box()
+        export = self.panel.get_by_role('button', name='导出个人笔记')
+        export.click()
+        links = self.panel.get_by_role('link')
+        expect(links).to_have_count(3)
+        trigger = export.bounding_box()
+        self.assertAlmostEqual(links.first.bounding_box()['y'], trigger['y'] + trigger['height'], delta=10)
+        for i, fmt in enumerate(('md', 'csv', 'anki')):
+            expect(links.nth(i)).to_have_attribute('href', re.compile(f'&format={fmt}$'))
+        self.assertEqual(row.bounding_box(), before)
+        self.page.keyboard.press('Escape')
+        expect(links).to_have_count(0)
+        row.get_by_role('button', name='更多操作').click()
+        expect(row.get_by_role('button', name='删除 00:02 的笔记')).to_be_visible()
+        self.assertEqual(row.bounding_box(), before)
+        row.get_by_role('button', name='编辑 00:02 的笔记').click()
+        expect(self.panel.locator('textarea')).to_have_value('笔记 2')
+        expect(row.get_by_role('button', name='删除 00:02 的笔记')).to_have_count(0)
+
+    def test_edit_replaces_blank_draft_and_only_updates_selected_timestamp(self):
+        self.f.notes = {str(i) * 32: {'id': str(i) * 32, 'time': i, 'text': f'笔记 {i}', 'revision': 1}
+                        for i in (1, 2)}
+        self.notes()
+        self.create.click()
+        editor = self.panel.locator('textarea')
+        self.panel.get_by_role('button', name='更多操作 · 00:02').click()
+        self.panel.get_by_role('button', name='编辑 00:02 的笔记').click()
+        expect(editor).to_have_value('笔记 2')
+        expect(self.panel.locator('.timestamp-note-draft time')).to_have_text('00:02')
+        expect(self.create).to_be_hidden()
+        editor.fill('第二条修改')
+        self.panel.get_by_role('button', name='更多操作 · 00:01').click()
+        self.panel.get_by_role('button', name='编辑 00:01 的笔记').click()
+        expect(editor).to_have_value('笔记 1')
+        expect(self.panel.locator('.timestamp-note-draft time')).to_have_text('00:01')
+        self.panel.get_by_role('button', name='完成', exact=True).click()
+        expect(editor).to_be_empty()
+        expect(self.create).to_be_enabled()
+        self.assertEqual([(n['time'], n['text'], n['revision']) for n in self.f.notes.values()],
+                         [(1, '笔记 1', 1), (2, '第二条修改', 2)])
+
+    def test_enter_finishes_note_and_ctrl_enter_inserts_at_caret(self):
+        self.notes()
+        editor = self.panel.locator('textarea')
+        editor.fill('第一行第二行')
+        editor.evaluate('e => e.setSelectionRange(3, 3)')
+        editor.press('Control+Enter')
+        expect(editor).to_have_value('第一行\n第二行', timeout=1000)
+        self.assertEqual(editor.evaluate('e => e.selectionStart'), 4)
+        editor.dispatch_event('keydown', {'key': 'Enter', 'isComposing': True})
+        expect(editor).to_have_value('第一行\n第二行')
+        editor.press('Enter')
+        expect(editor).to_be_empty()
+        expect(self.panel.locator('.timestamp-note-draft')).to_have_count(0)
+        expect(self.panel.locator('.timestamp-notes-list li')).to_have_count(1)
+        self.assertEqual(next(iter(self.f.notes.values()))['text'], '第一行\n第二行')
+        self.panel.get_by_role('button', name='更多操作').click()
+        self.panel.get_by_role('button', name='编辑 00:00 的笔记').click()
+        editor.fill('修改后的笔记')
+        editor.press('Enter')
+        expect(editor).to_be_empty()
+        expect(self.create).to_be_enabled()
+        expect(self.panel.locator('.timestamp-notes-list > li > p')).to_have_text(['修改后的笔记'])
+
     def test_timestamp_action_is_inside_notes_and_uses_current_time(self):
         self.notes()
         self.page.wait_for_function('document.querySelector("video").readyState >= 1')

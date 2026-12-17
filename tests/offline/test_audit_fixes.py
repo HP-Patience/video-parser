@@ -117,6 +117,26 @@ class MediaValidationTests(unittest.TestCase):
                 self.assertEqual(result.status_code, 206); self.assertEqual(result.content, b'v' * 16)
         self.assertEqual(digest.call_count, 1)
 
+    def test_playback_does_not_probe_or_hash_another_quality(self):
+        library.import_file(self.project['id'], self.root / 'source.mp4', 'videos/other.mp4', 'video',
+                            {'media': self.project['resources'][self.key]['media']})
+        with patch.object(library, 'digest', wraps=library.digest) as digest:
+            response = routes.project_file(self.project['id'], self.key)
+            self.assertEqual(response.filename, 'fixture_720p.mp4')
+            digest.assert_called_once_with(self.path)
+
+    def test_resume_and_playback_share_video_verification(self):
+        identifier = self.project['id']
+        self.addCleanup(routes.entries.pop, identifier, None)
+        with patch.object(routes, 'WORKSPACE_ROOT', self.root / 'cache'), patch.object(library, 'digest', wraps=library.digest) as digest:
+            first = routes.resume_project(identifier)['media']
+            self.assertEqual(first['resource'], self.key)
+            routes.project_file(identifier, self.key)
+            self.assertEqual(routes.resume_project(identifier)['media'], first)
+            self.assertEqual(digest.call_count, 1)
+            with self.path.open('r+b') as stream: stream.write(b'x')
+            self.assertIsNone(routes.resume_project(identifier)['media'])
+
     def test_same_size_edit_even_with_restored_mtime_invalidates(self):
         media_validation.resource(self.project, self.key)
         before = self.path.stat()

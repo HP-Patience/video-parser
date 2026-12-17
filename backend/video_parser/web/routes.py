@@ -143,15 +143,24 @@ def media_response(identifier, relative=None, quality_id=None, *, use_validation
     saved = videos.archived_videos(identifier, use_validation_cache=True) if use_validation_cache else videos.archived_videos(identifier)
     item = next((video for video in saved if relative is None or video['path'] == relative), None)
     if item is None: return None
+    return _archived_media(identifier, item, quality_id)
+
+
+def _video_filename(project, relative, height):
+    return project['resources'][relative].get('download_name') or videos.safe_name(project['title']) + (f'_{height}p' if height else '') + '.mp4'
+
+
+def _archived_media(identifier, item, quality_id=None, *, project=None):
     media = item['media']
+    project = project or library.get(identifier)
     url = f"/api/workspace/projects/{identifier}/files/{item['path']}"
     return {'preview_url': url, 'download_url': url + '?download=true', 'resource': item['path'],
             'quality_id': quality_id or item['id'],
-            'filename': library.get(identifier)['resources'][item['path']].get('download_name') or videos.safe_name(library.get(identifier)['title']) + (f"_{item['height']}p" if item['height'] else '') + '.mp4',
+            'filename': _video_filename(project, item['path'], item['height']),
             'size_bytes': item['size_bytes'], 'duration': float(media['format']['duration']), 'width': item['width'], 'height': item['height']}
 
 
-def session_qualities(entry):
+def session_qualities(entry, *, use_validation_cache=False, project=None):
     options = []
     used = set()
     if entry.parsed.video_urls:
@@ -159,10 +168,10 @@ def session_qualities(entry):
             saved = videos.saved_quality(entry.project_id, choice)
             if saved: used.add(saved['path'])
             options.append({**choice, 'media': media_response(entry.project_id, saved['path'], choice['id']) if saved else None})
-    for saved in videos.archived_videos(entry.project_id):
+    for saved in videos.archived_videos(entry.project_id, use_validation_cache=use_validation_cache, project=project):
         if saved['path'] in used: continue
         choice = {key: saved[key] for key in ('id','label','width','height','codec')}
-        options.append({**choice, 'media': media_response(entry.project_id, saved['path'], choice['id'])})
+        options.append({**choice, 'media': _archived_media(entry.project_id, saved, project=project)})
     return options
 
 
@@ -274,7 +283,8 @@ def parse(body: ParseBody):
                 formats = {'JPEG': ('image/jpeg', '.jpg'), 'PNG': ('image/png', '.png'),
                            'WEBP': ('image/webp', '.webp'), 'AVIF': ('image/avif', '.avif')}
                 entry.cover_type, entry.cover_extension = formats[image_format]
-            library.import_file(entry.project_id, cover_path, 'cover' + entry.cover_extension, 'cover')
+            if not saved:
+                library.import_file(entry.project_id, cover_path, 'cover' + entry.cover_extension, 'cover')
         except Exception as error:
             logger.warning('Workspace cover failed: %s', type(error).__name__)
             warning = '封面暂时无法加载，仍可预览和下载视频。'
@@ -461,15 +471,8 @@ def available_resource_count(project, kinds):
 
 
 def project_cover_url(project):
-    for name, info in project.get('resources', {}).items():
-        if not isinstance(info, dict) or info.get('kind') != 'cover':
-            continue
-        try:
-            library.resource_from_project(project, name)
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-        return f"/api/workspace/projects/{project['id']}/files/{name}"
-    return None
+    cover = library.find_in_project(project, 'cover')
+    return f"/api/workspace/projects/{project['id']}/files/{cover[0]}" if cover else None
 
 
 def material_summaries(project):
@@ -809,9 +812,11 @@ def project_file(identifier: str, relative: str, download: bool = False):
         raise HTTPException(404, '未找到已校验的项目资源。') from None
     info = project['resources'][relative]
     filename = info.get('download_name', path.name)
-    if info['kind'] == 'video':
-        current = media_response(identifier, relative, use_validation_cache=True)
-        if current: filename = current['filename']
+    if info['kind'] == 'video' and not info.get('download_name'):
+        # Range requests need only this file's name, not the other archived qualities.
+        streams = (info.get('media') or {}).get('streams', [])
+        height = next((s.get('height') for s in streams if s.get('codec_type') == 'video'), None)
+        filename = _video_filename(project, relative, height)
     return FileResponse(path, filename=filename, content_disposition_type='attachment' if download else 'inline', headers=FILE_HEADERS)
 
 
@@ -855,17 +860,17 @@ def resume_project(identifier: str, quality_id: str | None = None):
                     'video_id': project['video_id'], 'source_url': project['source_url']}
         entry = Entry(videos.ParsedVideo(metadata, {}, [], []), WORKSPACE_ROOT / identifier, project_id=identifier)
         entry.directory.mkdir(parents=True, exist_ok=True)
-        choices = session_qualities(entry)
+        choices = session_qualities(entry, use_validation_cache=True, project=project)
         selected = next((choice for choice in choices if choice['id'] == quality_id or (choice['media'] and choice['media']['resource'] == quality_id)), None)
         selected = selected or (choices[0] if choices else None)
         entry.media = selected['media'] if selected else None
-        cover = library.find(identifier, 'cover')
+        cover = library.find_in_project(project, 'cover')
         if cover:
             entry.cover_type = {'.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif'}.get(cover[1].suffix, 'image/jpeg')
         with entries_lock: entries[identifier] = entry
         cover_url = f'/api/workspace/projects/{identifier}/files/{cover[0]}' if cover else None
         reports = [name for name, item in project['resources'].items() if item['kind'] == 'analysis' and (not item.get('video_resource') or (entry.media and item['video_resource'] == entry.media['resource']))]
-        text = library.resource(identifier, reports[-1]).read_text(encoding='utf-8') if reports else ''
+        text = library.resource_from_project(project, reports[-1]).read_text(encoding='utf-8') if reports else ''
         return {'id': identifier, **metadata, 'project': library.public(project), 'media': entry.media,
                 'cover_url': cover_url, 'cover_download_url': cover_url + '?download=true' if cover_url else None,
                 'warning': None, 'analysis': text, 'qualities': choices, 'default_quality_id': selected['id'] if selected else None,

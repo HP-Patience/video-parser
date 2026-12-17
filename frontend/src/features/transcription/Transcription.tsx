@@ -213,8 +213,8 @@ export default function Transcription({ projectId, media, ready, subtitlesReady,
       <div className="method-picker" role="group" aria-label="字幕功能">
         <span className="option-label">功能</span>
         <div className="source-switch method-switch">
-          <button type="button" aria-pressed={platformMode} disabled={locked || !isBilibili} title={isBilibili ? '下载 B站平台字幕，部分视频没有字幕' : '该视频不是带链接的 B站视频，无法下载平台字幕'} onClick={() => chooseMethod('platform')}>平台下载字幕</button>
           <button type="button" aria-pressed={!platformMode} disabled={locked || !archived} title={archived ? '在本机识别语音，音频不上传' : '本地生成需要先归档视频'} onClick={() => chooseMethod('transcribe')}>本地生成字幕</button>
+          <button type="button" aria-pressed={platformMode} disabled={locked || !isBilibili} title={isBilibili ? '下载 B站平台字幕，部分视频没有字幕' : '该视频不是带链接的 B站视频，无法下载平台字幕'} onClick={() => chooseMethod('platform')}>平台下载字幕</button>
         </div>
       </div>
       {compactControls}

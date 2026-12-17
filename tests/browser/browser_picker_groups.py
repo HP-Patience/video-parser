@@ -26,7 +26,8 @@ class PickerGroupsTests(unittest.TestCase):
     def test_default_titles_and_independent_disclosures(self):
         expect(self.headers()).to_have_text(['示例课程',self.course,'单个视频'])
         for h in self.headers().all():
-            expect(h).to_have_attribute('aria-expanded','true');expect(h).to_have_css('font-size','15px');expect(h).to_have_css('font-weight','700');expect(h).to_have_css('justify-content','flex-start')
+            expect(h).to_have_attribute('aria-expanded','true');expect(h).to_have_css('font-size','15px');expect(h).to_have_css('font-weight','700')
+            self.assertAlmostEqual(h.locator('svg path').bounding_box()['x'],self.field.bounding_box()['x'],delta=1)
             self.assertTrue(h.evaluate('(e)=>!!document.getElementById(e.getAttribute("aria-controls"))'))
         expect(self.popup.get_by_role('option')).to_have_count(4)
         self.headers().first.click();expect(self.headers().first).to_have_attribute('aria-expanded','false');expect(self.popup.get_by_role('option')).to_have_count(2)
@@ -51,17 +52,14 @@ class PickerGroupsTests(unittest.TestCase):
         self.field.fill('');expect(self.popup.get_by_role('option')).to_have_count(0)
         self.assert_no_submission()
     def test_keyboard_controls_do_not_select_and_navigation_skips_hidden_items(self):
-        # The collapse toggle sits on the first heading row, so it follows that heading in tab order.
-        self.field.press('Tab');expect(self.popup.get_by_role('listbox')).to_be_focused()
-        self.page.keyboard.press('Tab');expect(self.headers().first).to_be_focused()
-        self.page.keyboard.press('Tab')
+        self.field.press('Tab')
         all_button=self.popup.get_by_role('button',name='全部收起');expect(all_button).to_be_focused()
         all_button.press('Enter');expect(self.popup.get_by_role('option')).to_have_count(0);expect(self.trigger).to_have_attribute('data-value',picker.FIRST)
         expand=self.popup.get_by_role('button',name='全部展开')
         expand.focus();self.page.keyboard.press('Space');expect(self.popup.get_by_role('option')).to_have_count(4)
-        self.page.keyboard.press('Tab');expect(self.headers().nth(1)).to_be_focused()
-        # Heading reachability is checked directly; its tab position relative to the toggle is covered above.
-        self.headers().first.focus();self.headers().first.press('Enter')
+        self.page.keyboard.press('Tab');expect(self.popup.get_by_role('listbox')).to_be_focused()
+        self.page.keyboard.press('Tab');expect(self.headers().first).to_be_focused()
+        self.headers().first.press('Enter')
         expect(self.headers().first).to_have_attribute('aria-expanded','false');expect(self.trigger).to_have_attribute('data-value',picker.FIRST)
         self.field.focus();self.field.press('ArrowDown');active=self.field.get_attribute('aria-activedescendant')
         self.assertEqual(self.page.locator('[id="'+active+'"]').get_attribute('data-project-id'),THIRD)
@@ -74,9 +72,27 @@ class PickerGroupsTests(unittest.TestCase):
                 self.page.set_viewport_size({'width':width,'height':800});self.page.wait_for_timeout(50)
                 self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
                 self.assertTrue(self.popup.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
-                for h in self.headers().all():self.assertTrue(h.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+                search=self.field.bounding_box()
+                toggle=self.popup.get_by_role('button',name='全部收起').bounding_box()
+                self.assertAlmostEqual(search['y'],toggle['y'],delta=1)
+                self.assertAlmostEqual(search['height'],toggle['height'],delta=1)
+                self.assertGreater(toggle['x'],search['x']+search['width'])
+                title=self.headers().nth(1).locator('span')
+                expect(title).to_have_attribute('title',self.course)
+                expect(title).to_have_css('text-overflow','ellipsis')
+                self.assertTrue(title.evaluate('e=>e.scrollWidth>e.clientWidth && e.scrollHeight<=e.clientHeight+1'))
+                self.assertAlmostEqual(self.headers().first.bounding_box()['height'],self.headers().nth(1).bounding_box()['height'],delta=1)
+                arrow=self.headers().first.locator('svg path')
+                self.assertAlmostEqual(arrow.bounding_box()['x'],search['x'],delta=1)
+                for group in self.popup.get_by_role('group').all():
+                    header=group.locator('.project-picker-group')
+                    self.assertTrue(header.evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+                    left=header.locator('span').bounding_box()['x']
+                    for label in group.locator('.project-picker-option > span:first-child').all():
+                        self.assertAlmostEqual(label.bounding_box()['x'],left,delta=1)
                 box=self.popup.bounding_box();self.assertGreaterEqual(box['x'],15);self.assertLessEqual(box['x']+box['width'],width-15)
                 self.popup.get_by_role('button',name='全部收起').click();expect(self.popup.get_by_role('option')).to_have_count(0)
+                self.assertAlmostEqual(arrow.bounding_box()['x'],search['x'],delta=1)
                 self.popup.get_by_role('button',name='全部展开').click();expect(self.popup.get_by_role('option')).to_have_count(4)
         self.assert_no_submission()
     def test_new_group_is_expanded_and_learning_picker_has_same_controls(self):

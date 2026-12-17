@@ -4,11 +4,12 @@ import { cachedProjects, loadProjects } from '../../lib/projectCatalog';
 import './learning-project-picker.css';
 import ProjectPickerMenu, { projectSearch } from './ProjectPickerMenu';
 
-type Props = { context?: 'learning' | 'workspace'; current: VideoProject | null; version?: number; compact?: boolean; disabled: boolean; loading: boolean; onSelect: (id: string) => void };
+type Props = { context?: 'learning' | 'workspace'; current: VideoProject | null; version?: number; compact?: boolean; disabled: boolean; loadingId: string | null; onSelect: (id: string) => void };
 type LearningOption = VideoProject | VideoProjectSummary;
 
 
-export default function LearningProjectPicker({ context = 'learning', current, version = 0, compact = false, disabled, loading, onSelect }: Props) {
+export default function LearningProjectPicker({ context = 'learning', current, version = 0, compact = false, disabled, loadingId, onSelect }: Props) {
+  const loading = !!loadingId;
   const workspace = context === 'workspace';
   const selectLabel = workspace ? '已归档视频' : '学习项目';
   const [projects, setProjects] = useState<VideoProjectSummary[]>(() => cachedProjects(version) || []);
@@ -35,14 +36,14 @@ export default function LearningProjectPicker({ context = 'learning', current, v
   const options = current && !matching.some(item => item.id === current.id) ? [current, ...matching] : matching;
   return <div className={'learning-project-picker' + (compact ? ' is-compact' : '')} role="group" aria-label={workspace ? '已归档视频' : '学习项目切换'} aria-busy={reading || loading}>
     <div className="learning-project-select"><span className={compact ? 'sr-only' : undefined}>{selectLabel}</span>
-      <ProjectPickerMenu label={selectLabel} current={current} items={options} query={query} setQuery={setQuery}
+      <ProjectPickerMenu label={selectLabel} current={current} pending={projects.find(item => item.id === loadingId)} items={options} query={query} setQuery={setQuery}
         disabled={disabled || reading || available.length === 0} onSelect={onSelect} />
     </div>
     {/* Stays outside the popup: an empty or failed list disables the picker, and refresh must still be reachable. */}
     <button type="button" className="learning-project-refresh" disabled={reading || loading} onClick={() => setReload(value => value + 1)}>刷新</button>
     {/* The list read is announced for assistive tech only: a transient visible line here moved the toolbar and learning header. */}
     {reading ? <p role="status" className="sr-only">正在读取项目列表…</p>
-      : loading ? <p role="status">正在从本地归档切换视频…</p>
+      : loading ? <p role="status" className="sr-only">正在从本地归档切换视频…</p>
       : error ? <p className="error-text" role="alert">{error}</p>
       : projects.length === 0 ? !workspace && <p>暂无已归档项目。先在视频工作台准备视频，再来这里学习。</p>
       : query && matching.length === 0 ? <p>没有匹配的已归档项目；当前视频保持不变。</p> : null}

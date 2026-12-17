@@ -120,6 +120,16 @@ class EmptyAcquireTests(unittest.TestCase):
     def platform(self):
         self.panel.get_by_role('button',name='平台下载字幕',exact=True).click()
         return self.panel.get_by_role('group',name='平台字幕获取确认',exact=True)
+    def test_local_first_on_each_open_without_starting_a_job(self):
+        buttons = self.panel.get_by_role('group', name='字幕功能').get_by_role('button')
+        expect(buttons).to_have_text(['本地生成字幕', '平台下载字幕'])
+        expect(buttons.first).to_have_attribute('aria-pressed', 'true')
+        self.platform()
+        expect(buttons.last).to_have_attribute('aria-pressed', 'true')
+        self.page.get_by_role('tab', name='视频', exact=True).click()
+        self.page.get_by_role('tab', name='字幕与转写', exact=True).click()
+        expect(buttons.first).to_have_attribute('aria-pressed', 'true')
+        self.assertEqual(self.submissions(), [])
     def test_initial_platform_is_compact_history_hidden_and_explicit_submission(self):
         self.page.evaluate("localStorage.setItem('video-parser:task:subtitles','"+'b'*32+"')")
         self.h.h.open();self.h.h.choose(1);panel=self.platform()

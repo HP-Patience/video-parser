@@ -8,6 +8,7 @@
   opacity: 1; transition: opacity .1s ease;
 }
 .video-controls.is-hidden { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.video-controls.is-ctrl-hidden { opacity: 0; pointer-events: none; transition: none; }
 
 .vc-track-wrap { position: relative; padding: 10px 0 4px; }
 .vc-track {
@@ -23,14 +24,18 @@
 .vc-track:hover .vc-knob, .vc-track:focus-visible .vc-knob { transform: translateY(-50%) scale(1); }
 
 .vc-preview {
-  position: absolute; bottom: 26px; transform: translateX(-50%); display: grid; gap: 3px;
-  justify-items: center; pointer-events: none;
+  --preview-width: min(160px, 100%);
+  position: absolute; bottom: 26px; width: var(--preview-width);
+  left: clamp(0px, var(--pointer-x) - var(--preview-width) / 2, 100% - var(--preview-width));
+  display: grid; justify-items: center; align-items: end; pointer-events: none;
 }
-.vc-preview img {
-  width: 160px; height: 90px; object-fit: cover; border-radius: 6px;
+.vc-preview > * { grid-area: 1 / 1; }
+.media-stage .vc-preview img {
+  box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, .3); background: #000;
 }
 .vc-preview span {
+  margin-bottom: 4px;
   font-size: 12px; font-variant-numeric: tabular-nums; padding: 1px 6px;
   border-radius: 4px; background: rgba(0, 0, 0, .7);
 }
@@ -76,7 +81,6 @@
 
 @media (max-width: 560px) {
   .vc-volume input { display: none; }
-  .vc-preview img { width: 120px; height: 68px; }
 }
 
 /* 速度预设现在是分段控件（第 020 期），但它活在一块深色浮层里：

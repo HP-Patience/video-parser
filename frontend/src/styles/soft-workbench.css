@@ -32,6 +32,7 @@ body {
 }
 
 .modern-app {
+  --sidebar-motion: var(--duration-slow) cubic-bezier(.32, 0, .18, 1);
   min-height: 100vh;
   min-height: 100dvh;
   padding: var(--soft-shell-inset);
@@ -50,19 +51,26 @@ body {
   background: color-mix(in srgb, var(--color-surface-raised) 84%, transparent);
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(18px) saturate(1.05);
-  transition:
-    width var(--duration-slow) var(--ease-enter),
-    padding var(--duration-slow) var(--ease-enter);
+  transition: width var(--sidebar-motion), padding var(--sidebar-motion);
 }
 
 .brand {
   gap: 11px;
   padding: 2px 8px 27px;
   font-size: var(--font-size-control);
+  transition: padding var(--sidebar-motion);
 }
 
-.brand-copy { display: grid; gap: 2px; min-width: 0; line-height: 1.2; }
-.brand-copy strong { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+.brand-copy { line-height: 1.2; }
+.brand-copy, .nav-button-label, .nav-caption {
+  min-width: 0;
+  overflow: clip;
+  white-space: nowrap;
+  transition: opacity var(--duration-base) var(--ease-standard) var(--duration-fast),
+    transform var(--duration-base) var(--ease-standard) var(--duration-fast),
+    height var(--sidebar-motion);
+}
+.brand-copy strong { font-size: 15px; font-weight: 650; letter-spacing: 0; }
 
 .brand-mark {
   width: 40px;
@@ -76,14 +84,15 @@ body {
 .brand-mark .icon { width: 23px; height: 23px; }
 
 .fluid-nav-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.sidebar-nav { position: relative; z-index: 1; gap: 18px; padding: 2px 1px 18px; }
-.nav-group { gap: 7px; }
+.sidebar-nav { position: relative; z-index: 1; gap: 18px; padding: 2px 1px 18px; overflow-x: hidden; }
+.nav-group { gap: 0; }
 .sidebar-nav > .nav-group + .nav-group {
   padding-top: 12px;
   border-top: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent);
 }
 .nav-caption {
-  padding: 0 12px 5px;
+  height: calc(1lh + 12px);
+  padding: 0 12px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-medium);
@@ -140,13 +149,14 @@ body {
 }
 
 .nav-button[aria-current=page] .icon { opacity: 1; }
-.nav-button .icon { width: 17px; height: 17px; opacity: 0.8; }
+.nav-button .icon { width: 17px; height: 17px; opacity: 0.8; transition: transform var(--sidebar-motion); }
 .modern-app:not(.sidebar-collapsed) .nav-button > .icon { transform: translateX(-4px); }
 .nav-count { border-radius: var(--radius-full); font-size: 11px; }
 
 .sidebar-utility {
   position: relative;
   z-index: 1;
+  overflow-x: clip;
   gap: 4px;
   padding-top: 13px;
   border-top-color: color-mix(in srgb, var(--color-border) 78%, transparent);
@@ -163,40 +173,38 @@ body {
   color: var(--color-text-secondary);
 }
 .sidebar-collapse:hover:not(:disabled) { background: var(--color-fill-hover); color: var(--color-text); }
-.sidebar-collapse .icon { width: 16px; height: 16px; transform: rotate(90deg); }
+.sidebar-collapse .icon { width: 16px; height: 16px; transform: rotate(90deg); transition: transform var(--sidebar-motion); }
 .sidebar-collapsed .sidebar-collapse .icon { transform: rotate(-90deg); }
 
 .sidebar-collapsed { --sidebar-width: 76px; }
 .sidebar-collapsed .app-sidebar { padding-inline: 10px; }
-.sidebar-collapsed .brand {
-  display: grid;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  gap: 6px;
-  padding: 0 0 20px;
+.sidebar-collapsed .brand { padding: 0 7px 20px; }
+.sidebar-collapsed :is(.brand-copy, .nav-caption, .nav-button-label) {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--duration-fast) cubic-bezier(.3, 0, .4, 1),
+    transform var(--duration-fast) var(--ease-standard), height var(--sidebar-motion);
 }
-.sidebar-collapsed .brand-copy { display: none; }
-.sidebar-collapsed .brand-mark { display: grid; flex: none; }
-.sidebar-collapsed :is(.nav-caption, .nav-button-label) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.sidebar-collapsed .nav-caption { height: 0; }
+@media (min-width: 761px) {
+  /* Keep the same grid and left anchor while the rail changes width. */
+  .sidebar-nav { scrollbar-gutter: auto; }
+  .modern-app .app-sidebar .nav-button {
+    width: auto;
+    min-width: 0;
+    height: 38px;
+    justify-self: stretch;
+    transition: margin var(--sidebar-motion), padding var(--sidebar-motion), height var(--sidebar-motion),
+      background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
 }
-.modern-app.sidebar-collapsed .nav-button {
-  width: 44px;
+.modern-app.sidebar-collapsed .app-sidebar .nav-button {
   height: 44px;
-  min-height: 44px;
-  margin-inline: auto;
-  padding: 0;
-  justify-content: center;
+  margin-inline: 4px;
+  padding: 0 0 0 12.5px;
 }
-.sidebar-collapsed .nav-button .icon { flex: none; }
+.modern-app.sidebar-collapsed .sidebar-utility .nav-button { margin-inline: 5px; }
 .sidebar-collapsed .nav-count { position: absolute; top: 2px; right: 2px; }
-.sidebar-collapsed .sidebar-nav { scrollbar-gutter: auto; }
 
 .app-shell {
   margin-left: calc(var(--sidebar-width) + var(--soft-shell-gap));
@@ -206,7 +214,7 @@ body {
   border-radius: 26px;
   background: color-mix(in srgb, var(--color-surface-raised) 64%, var(--color-bg));
   box-shadow: var(--shadow-md);
-  transition: margin-left var(--duration-slow) var(--ease-enter);
+  transition: margin-left var(--sidebar-motion);
 }
 
 .app-topbar {
@@ -414,13 +422,15 @@ input:where([type=text], [type=number], [type=search], [type=url], [type=passwor
 .modern-app .settings-section-nav button[aria-current=true] { border-radius: var(--radius-full); background: var(--color-fill-primary); color: var(--color-on-primary); }
 .modern-app .task-list > li { border-color: color-mix(in srgb, var(--color-border) 82%, transparent); }
 .modern-app .study-sidebar { border-radius: 22px; }
-.modern-app .study-sidebar-tabs button { border-radius: var(--radius-full); }
-.modern-app .study-sidebar-tabs button[aria-selected=true] { background: var(--color-fill-primary); color: var(--color-on-primary); border-color: var(--color-fill-primary); }
-/* Hover and press keep the primary fill: the shared button hover fill would leave on-primary
-   text on a surface with no contrast (white on cream in light, black on charcoal in dark). */
-.modern-app .study-sidebar-tabs button[aria-selected=true]:is(:hover, :active):not(:disabled) {
-  --button-edge: var(--color-fill-primary-hover);
-  background: var(--color-fill-primary-hover); border-color: var(--color-fill-primary-hover); color: var(--color-on-primary);
+.modern-app .study-sidebar .study-sidebar-tabs button,
+.modern-app .study-sidebar .study-sidebar-tabs button:hover:not(:disabled) {
+  position: relative; background: transparent; border: 0; box-shadow: none; border-radius: 0;
+  color: var(--color-text-secondary); font-weight: 400;
+}
+.modern-app .study-sidebar .study-sidebar-tabs button:is([aria-selected=true], :hover:not(:disabled)) { color: var(--color-text); }
+.modern-app .study-sidebar .study-sidebar-tabs button[aria-selected=true] { font-weight: 600; }
+.study-sidebar-tabs button[aria-selected=true]::after {
+  content: ''; position: absolute; inset: auto 15% -1px; height: 2px; background: currentColor; border-radius: 2px;
 }
 .modern-app .learning-materials { border-radius: 22px; }
 .modern-app .analysis-record-bar { border-radius: 18px; }

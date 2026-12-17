@@ -8,17 +8,42 @@
 .study-error button { margin: 4px 6px 0 0; }
 .timestamp-notes { min-width: 0; padding: 18px; margin-bottom: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
 /* The note box is always on screen, anchored under the list like the chat composer. */
-.timestamp-note-composer { margin-top: 12px; }
-.timestamp-note-composer label { display: block; margin-bottom: 7px; font-size: var(--font-size-control); font-weight: 600; }
-.timestamp-note-composer textarea { width: 100%; min-width: 0; box-sizing: border-box; font-size: var(--font-size-body); line-height: 1.7; }
-.timestamp-note-editor-actions { justify-content: flex-end; margin-top: 6px; }
-.timestamp-note-editor-actions small { margin-right: auto; color: var(--color-text-secondary); }
-.timestamp-notes-list { list-style: none; padding: 0; margin: 12px 0 0; }
-.timestamp-notes-list li { padding: 12px 0; border-top: 1px solid var(--color-border); min-width: 0; }
+.timestamp-note-composer { flex: none; margin-top: 10px; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-sunken); }
+.timestamp-note-composer:focus-within { border-color: var(--color-border-focus); }
+.modern-app .timestamp-note-composer textarea, .modern-app .timestamp-note-composer textarea:focus {
+  display: block; width: 100%; min-width: 0; min-height: 72px; padding: 5px; box-sizing: border-box;
+  font-size: var(--font-size-body); line-height: 1.7; resize: vertical; border: 0; background: transparent; box-shadow: none; outline: 0;
+}
+.timestamp-note-editor-actions { justify-content: flex-end; margin-top: 4px; gap: 2px; }
+.timestamp-note-editor-actions small { margin-right: auto; padding-left: 5px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.timestamp-notes-list { list-style: none; padding: 0; margin: 0; }
+.timestamp-notes-list li { padding: 8px 2px 14px; min-width: 0; }
+.timestamp-notes-list li + li { border-top: 1px solid var(--color-border); }
 .timestamp-note-meta > button:first-child { margin-right: auto; font-variant-numeric: tabular-nums; }
-.timestamp-notes-list li > p { margin: 9px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: var(--font-size-sm); }
-@media(max-width:560px) { .timestamp-notes { padding: 12px; } .timestamp-note-editor-actions { justify-content: flex-start; } }
+.timestamp-notes-list li > p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: var(--font-size-sm); }
 
-/* Notes export mirrors the analysis record exports; it never modifies personal data. */
-.timestamp-notes-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.timestamp-notes-tools .button { min-height: 30px; padding: 4px 10px; font-size: var(--font-size-xs); box-shadow: none; }
+.timestamp-notes-tools, .timestamp-note-draft { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-caption); color: var(--color-text-secondary); }
+.timestamp-notes-tools { justify-content: space-between; padding: 0 0 6px 2px; border-bottom: 1px solid var(--color-border); }
+.timestamp-note-draft { padding-left: 5px; }
+.timestamp-note-draft button { margin-left: auto; }
+.modern-app .timestamp-notes :is(.timestamp-notes-tools, .timestamp-note-meta, .timestamp-note-draft, .timestamp-note-editor-actions) button,
+.modern-app .timestamp-notes .timestamp-note-menu a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 7px; min-height: 32px; min-width: 32px;
+  color: var(--color-text-secondary); font-size: var(--font-size-control); font-weight: 500; text-decoration: none;
+  background: transparent; border: 0; border-radius: 8px; box-shadow: none;
+}
+.modern-app .timestamp-notes :is(.timestamp-notes-tools, .timestamp-note-meta, .timestamp-note-draft, .timestamp-note-editor-actions) :is(button, a):hover:not(:disabled) {
+  background: var(--color-fill-hover); box-shadow: none; color: var(--color-text);
+}
+.modern-app .timestamp-notes .timestamp-note-meta button.timestamp-note-seek { color: var(--color-text); padding-inline: 0 6px; font-weight: 600; }
+.timestamp-notes .icon { width: 16px; height: 16px; }
+.timestamp-note-seek .icon { width: 13px; }
+.modern-app .timestamp-notes .timestamp-note-editor-actions button:last-child { color: var(--color-text); font-weight: 600; }
+/* Native popovers use their trigger as the implicit anchor, outside the scrolling list's clip. */
+.timestamp-note-menu {
+  position: fixed; position-anchor: auto; inset: anchor(bottom) anchor(right) auto auto; margin: 3px 0; position-try-fallbacks: flip-block;
+  min-width: 120px; padding: 4px; border: 1px solid var(--color-border); border-radius: 10px;
+  background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-md);
+}
+.timestamp-note-menu:popover-open { display: grid; }
+.modern-app .timestamp-notes .timestamp-note-menu :is(button, a) { justify-content: flex-start; gap: 9px; color: var(--color-text); padding: 8px 12px; }

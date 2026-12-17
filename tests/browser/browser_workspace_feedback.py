@@ -119,7 +119,7 @@ def main():
             expect(page.locator('.episode-refresh > button')).to_have_text('解析视频集数')
             page.screenshot(path=str(ART/'11-episode-title.png'), full_page=True)
             worktabs = page.get_by_role('tablist', name='内容类型')
-            expect(worktabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析', '文件重命名'])
+            expect(worktabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析', '文件重命名', '图像生成'])
             expect(page.locator('.preview-panel [aria-label="滚动字幕"]')).to_have_count(0)
             worktabs.get_by_role('tab', name='视频', exact=True).focus()
             page.keyboard.press('ArrowRight')

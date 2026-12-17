@@ -91,7 +91,7 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
             {'id': 'c' * 32, 'kind': 'subtitles', 'state': 'failed', 'part': 2, 'project_id': f'{2:032x}'},
             {'id': 'd' * 32, 'kind': 'transcriptions', 'state': 'empty', 'part': None, 'project_id': None},
         ]
-        self.context = self.browser.new_context(viewport={'width': 1440, 'height': 1000}, service_workers='block')
+        self.context = self.browser.new_context(viewport={'width': 1440, 'height': 1000}, service_workers=getattr(self, 'service_workers', 'block'))
         self.context.route('**/*', self.route)
         self.context.on('page', lambda page: page.on('pageerror', lambda error: self.errors.append(str(error))))
         self.page = self.context.new_page()
@@ -159,7 +159,7 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
                 return route.fulfill(json={'platforms': ['哔哩哔哩'], 'ai_configured': True, 'media_ready': True,
                     'subtitles_ready': True, 'transcription_ready': True, 'transcription_upload_limit': 1000000,
                     'archive_root': 'fixture/library', 'ai': self.ai})
-            if path == '/embedding/settings':
+            if path in ('/embedding/settings', '/image/settings'):
                 return route.fulfill(json={'base_url': '', 'model': '', 'key_saved': False, 'configured': False})
             if path.endswith('/subtitle-cues'):
                 return route.fulfill(json={'sources': [], 'resource': None, 'cues': []})
@@ -265,7 +265,7 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
         self.page.goto(self.url)
         self.page.get_by_role('textbox', name='视频链接或分享文本').fill(self.parsed()['source_url'])
         self.page.get_by_role('button', name='解析视频', exact=True).click()
-        expect(self.page.get_by_role('button', name='重命名', exact=True)).to_be_visible()
+        expect(self.page.get_by_role('heading', name=self.title, exact=True)).to_be_visible()
 
     def subtitle_panel(self):
         self.parse()
@@ -279,6 +279,7 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
         return panel
 
     def test_default_model_is_primary_and_visibility_management_is_optional(self):
+        self.page.emulate_media(reduced_motion='reduce')
         self.page.goto(self.url + '?page=settings&settings_section=ai')
         targets = self.page.locator('.learning-targets')
         default = targets.get_by_role('combobox', name='默认模型', exact=True)
@@ -298,11 +299,63 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
         row = self.model_row(targets, 'Codex fixture')
         expect(row.get_by_role('checkbox')).to_be_checked()
         expect(row.locator('code')).to_have_count(0)
+        height = row.bounding_box()['height']
         targets.locator('#models-codex').get_by_label('显示调用 ID', exact=True).check()
         expect(row.locator('code')).to_have_text('codex-fixture')
+        self.assertEqual(row.bounding_box()['height'], height)
+        name = row.get_by_text('Codex fixture', exact=True).bounding_box()
+        self.assertGreater(row.locator('code').bounding_box()['x'], name['x'] + name['width'])
         self.assertEqual(self.page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))', PREFERENCES), saved)
         self.assertFalse(any(method == 'POST' for method, _, _ in self.requests))
         self.fit('separated-model-controls')
+
+    def test_ctrl_suppresses_video_controls_until_release(self):
+        self.with_media = True
+        self.page.goto(self.url + '?project=' + PROJECT_ID)
+        controls = self.page.locator('.video-controls')
+        self.page.locator('video').hover()
+        expect(controls).to_have_css('opacity', '1')
+        self.page.keyboard.down('Control')
+        expect(controls).to_have_css('opacity', '0', timeout=1000)
+        self.page.locator('video').hover(position={'x': 30, 'y': 30})
+        self.page.keyboard.press('c')
+        expect(controls).to_have_css('pointer-events', 'none')
+        self.page.keyboard.up('Control')
+        expect(controls).to_have_css('opacity', '1')
+        self.page.mouse.move(0, 0)
+        expect(controls).to_have_css('opacity', '0')
+        self.page.keyboard.press('Control')
+        expect(controls).to_have_css('pointer-events', 'none')
+
+    def test_scrub_preview_updates_during_motion_and_stays_inside_track(self):
+        self.with_media = True
+        audio = io.BytesIO()
+        with wave.open(audio, 'wb') as clip:
+            clip.setparams((1, 2, 8000, 0, 'NONE', ''))
+            clip.writeframes(b'\0\0' * 8000 * 60)
+        self.audio = audio.getvalue()
+        self.page.goto(self.url + '?project=' + PROJECT_ID)
+        track = self.page.locator('.vc-track')
+        expect(track).to_have_attribute('aria-valuemax', '60')
+        track.scroll_into_view_if_needed()
+        box = track.bounding_box()
+        left, right = box['x'], box['x'] + box['width']
+        preview = self.page.locator('.vc-preview img')
+        sizes = []
+        for x in (left + 1, (left + right) / 2, right - 1):
+            self.page.mouse.move(x, box['y'] + 2, steps=18 if sizes else 1)
+            if sizes:
+                self.assertNotEqual(preview.get_attribute('src'), previous)
+            preview.evaluate('img => img.decode()')
+            previous = preview.get_attribute('src')
+            rect = preview.bounding_box()
+            self.assertGreaterEqual(rect['x'], left)
+            self.assertLessEqual(rect['x'] + rect['width'], right)
+            sizes.append((rect['width'], rect['height']))
+        self.assertEqual(sizes, [(160, 90)] * 3)
+        expect(track).to_have_attribute('aria-valuenow', '0')
+        self.page.mouse.move(0, 0)
+        expect(preview).to_have_count(0)
 
     def test_workspace_empty_state_keeps_import_and_learning_navigation(self):
         self.with_media = True

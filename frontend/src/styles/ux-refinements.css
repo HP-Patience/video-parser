@@ -62,9 +62,10 @@
   .chapter-timeline-player.is-compact .chapter-timeline-intro-header .chapter-timeline-current-heading { grid-row: 1; }
 }
 .modern-app .study-sidebar-heading { padding: 0; position: relative; }
-.modern-app .study-sidebar:not(.is-collapsed) .study-sidebar-toggle { position: absolute; z-index: 2; top: 10px; right: 10px; }
-.modern-app .study-sidebar-tabs { margin: 0; padding: 10px 50px 10px 10px; gap: 4px; }
-.modern-app .study-sidebar-tabs button { padding-inline: 5px; }
+.modern-app .study-sidebar:not(.is-collapsed) .study-sidebar-toggle { position: absolute; z-index: 2; top: 8px; right: 8px; min-height: 32px; border: 0; background: transparent; color: var(--color-text-secondary); box-shadow: none; }
+.modern-app .study-sidebar:not(.is-collapsed) .study-sidebar-toggle:hover { background: var(--color-fill-hover); color: var(--color-text); }
+.modern-app .study-sidebar .study-sidebar-tabs { margin: 0; padding: 0 46px 0 8px; gap: 2px; grid-template-columns: 1fr 1.45fr 1.25fr 1fr; }
+.modern-app .study-sidebar .study-sidebar-tabs button { min-height: 48px; padding: 6px 1px; white-space: normal; }
 .modern-app .study-sidebar.is-collapsed .study-sidebar-heading { padding: 7px; min-height: 38px; justify-content: center; }
 .modern-app .study-sidebar.is-collapsed .study-sidebar-heading h2 { display: none; }
 .modern-app .study-sidebar .chapter-timeline-hint { margin: 0; }
@@ -85,6 +86,13 @@
   .modern-app .study-sidebar.is-collapsed .study-sidebar-heading { justify-content: space-between; padding: 8px 12px; }
   .modern-app .study-sidebar.is-collapsed .study-sidebar-heading h2 { display: block; }
   .modern-app .study-sidebar:not([data-aligned]) .study-sidebar-body { max-height: 320px; }
+  .modern-app .study-sidebar:not([data-aligned]) .study-sidebar-body[data-tab=notes] { height: clamp(360px, 50dvh, 480px); max-height: none; }
+}
+@media (max-width: 320px) {
+  .modern-app .study-sidebar .study-sidebar-tabs { grid-template-columns: auto auto auto auto; padding-inline: 4px 40px; gap: 0; }
+  .modern-app .study-sidebar .study-sidebar-tabs button { font-size: var(--font-size-caption); }
+  .study-sidebar .timestamp-notes { padding-inline: 8px; }
+  .modern-app .timestamp-notes .timestamp-note-editor-actions button { padding-inline: 3px; font-size: var(--font-size-caption); }
 }
 @media (max-width: 760px) {
   :is(.learning-context-header, .workspace-context-header) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
@@ -145,9 +153,12 @@
 .modern-app .study-sidebar .subtitle-toolbar { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; margin:0; }
 .modern-app .subtitle-toolbar select { flex:1; min-width:0; width:0; }
 .modern-app .subtitle-toolbar button { flex:none; font-size: var(--font-size-control); padding-inline:8px; }
-/* Square help trigger: no horizontal padding, so the glyph stays centred in its 30px box. */
-.modern-app .subtitle-toolbar .subtitle-help-trigger { padding:0; }
 .modern-app .subtitle-toolbar :is(select,button) { min-height:30px; }
+.modern-app .study-sidebar .subtitle-toolbar :is(select, button[aria-pressed], .subtitle-help-trigger) {
+  box-sizing: border-box; height: var(--control-height-md); min-height: var(--control-height-md); padding-block: 0;
+}
+.modern-app .study-sidebar .subtitle-toolbar button[aria-pressed] { padding-inline: 8px; }
+.modern-app .study-sidebar .subtitle-toolbar .subtitle-help-trigger { width: var(--control-height-md); padding: 0; }
 .modern-app .study-sidebar :is(.subtitle-scroll-list, .chapter-timeline-list) { flex:1; min-height:0; max-height:none; overflow:auto; }
 @media(max-width:1170px) {
  .modern-app .study-sidebar-body:is([data-tab=subtitles],[data-tab=chapters]) { height:clamp(320px, 60dvh, 560px); max-height:none; }

@@ -39,6 +39,15 @@ function savedHeight() {
 
 export default function StudySidebar({ projectId, media, videoRef, timeline, enabled, collapsed, onToggle, onSeek, assistant, alignTo, active, subtitles }: Props) {
   const [tab, setTab] = useState<Tab>('chapters');
+  // Defer hidden editors until first use, then keep their drafts mounted for this video.
+  const videoKey = `${projectId}:${media.resource}`;
+  const [visited, setVisited] = useState<Partial<Record<Tab, string>>>({});
+  useEffect(() => {
+    if (active && !collapsed && (tab === 'notes' || tab === 'subtitles')) {
+      setVisited(previous => previous[tab] === videoKey ? previous : { ...previous, [tab]: videoKey });
+    }
+  }, [active, collapsed, tab, videoKey]);
+  const showEditor = (id: Tab) => visited[id] === videoKey || (active && !collapsed && tab === id);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const aside = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -155,10 +164,10 @@ export default function StudySidebar({ projectId, media, videoRef, timeline, ena
         </div>
         <div id="study-panel-notes" role="tabpanel" aria-labelledby="study-tab-notes" hidden={tab !== 'notes'}>
           {/* Hidden rather than unmounted: switching tabs or collapsing must not lose the editor/draft. */}
-          <TimestampNotes key={`${projectId}:${media.resource}`} projectId={projectId} media={media} videoRef={videoRef} onSeek={onSeek} />
+          {showEditor('notes') && <TimestampNotes key={videoKey} projectId={projectId} media={media} videoRef={videoRef} onSeek={onSeek} />}
         </div>
         <div id="study-panel-subtitles" role="tabpanel" aria-labelledby="study-tab-subtitles" hidden={tab !== 'subtitles'}>
-          {subtitles && <SubtitlePanel {...subtitles} />}
+          {subtitles && showEditor('subtitles') && <SubtitlePanel key={videoKey} {...subtitles} />}
         </div>
         <div id="study-panel-chat" role="tabpanel" aria-labelledby="study-tab-chat" hidden={tab !== 'chat'}>
           <AIChat key={`chat:${projectId}:${media.resource}`} {...assistant} videoRef={videoRef} duration={media.duration} onSeek={onSeek}

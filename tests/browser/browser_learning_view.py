@@ -376,6 +376,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 editor.fill('第一条个人笔记：<script>不能执行</script>')
                 expect(notes_panel.locator('.timestamp-notes-list')).to_contain_text('第一条个人笔记')
                 notes_panel.get_by_role('button', name='关闭编辑', exact=True).click()
+                notes_panel.get_by_role('button', name='更多操作 · 00:07').click()
                 notes_panel.get_by_role('button', name='编辑 00:07 的笔记', exact=True).click()
                 editor.fill('编辑后的笔记')
                 expect(notes_panel.locator('.timestamp-notes-list')).to_contain_text('编辑后的笔记')
@@ -404,7 +405,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 state['fail_notes'] = False
                 notes_panel.get_by_role('button', name='立即保存笔记', exact=True).click()
                 expect(notes_panel.locator('.timestamp-notes-list')).to_contain_text('保存失败后仍要恢复的草稿')
-                notes_panel.get_by_role('button', name='关闭编辑', exact=True).click()
+                notes_panel.get_by_role('button', name='完成', exact=True).click()
                 page.get_by_role('button', name='从头播放', exact=True).click()
                 page.wait_for_function('document.querySelector("video").currentTime < 1')
                 page.locator('video').evaluate('v => v.pause()')
@@ -417,6 +418,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                 page.wait_for_function('document.querySelector("video").currentTime >= 7 && document.querySelector("video").currentTime < 8')
                 page.locator('video').evaluate('v => v.pause()')
                 page.once('dialog', lambda dialog: dialog.accept())
+                notes_panel.get_by_role('button', name='更多操作 · 00:12').click()
                 notes_panel.get_by_role('button', name='删除 00:12 的笔记', exact=True).click()
                 expect(notes_panel.locator('.timestamp-notes-list li')).to_have_count(1)
                 for width in (1440,1024,760,390,320,280):

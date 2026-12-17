@@ -57,6 +57,7 @@ class MathSurfacesBrowserTests(unittest.TestCase):
         self.f.notes={'1'*32:{'id':'1'*32,'text':source,'time':2,'revision':1}}
         self.learn();self.page.get_by_role('tab',name='个人笔记',exact=True).click()
         notes=self.page.locator('.timestamp-notes-list');expect(notes.locator('.katex')).to_have_count(1)
+        notes.get_by_role('button',name='更多操作 · 00:02').click()
         notes.get_by_role('button',name='编辑 00:02 的笔记',exact=True).click()
         expect(self.page.locator('#personal-note-text')).to_have_value(source)
         self.assertEqual(self.f.notes['1'*32]['text'],source);self.shot('notes-math-and-source')

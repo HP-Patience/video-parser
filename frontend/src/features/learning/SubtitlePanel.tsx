@@ -178,7 +178,12 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
             </div>
           </div>;
           return <button type="button" key={cue.time} data-cue={cue.time} aria-current={active === i ? 'true' : undefined}
-            onClick={() => activate(cue.time)} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); begin(cue.time); } }}>
+            onClick={event => {
+              if (event.detail > 0 && event.currentTarget === document.activeElement) event.currentTarget.dataset.pointerFocus = '';
+              activate(cue.time);
+            }}
+            onBlur={event => { delete event.currentTarget.dataset.pointerFocus; }}
+            onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); begin(cue.time); } }}>
             <time>{stamp(cue.time)}</time><MathText text={draftOf(cue.time) ?? cue.text} />
             {draftOf(cue.time) !== undefined && <span className="subtitle-draft-mark">未保存</span>}
           </button>;

@@ -486,13 +486,19 @@ def resource_from_project(project, relative):
     return path
 
 
-def find(identifier, kind):
-    project = get(identifier)
-    for name, info in project['resources'].items():
-        if info['kind'] == kind:
-            try: return name, resource_from_project(project, name)
-            except (ValueError, OSError): continue
+def find_in_project(project, kind):
+    items = [(name, info) for name, info in project.get('resources', {}).items()
+             if isinstance(info, dict) and info.get('kind') == kind]
+    if kind == 'cover':
+        items.sort(key=lambda pair: pair[1].get('cover_selected_at', 0), reverse=True)
+    for name, _ in items:
+        try: return name, resource_from_project(project, name)
+        except (ValueError, OSError, KeyError, TypeError): continue
     return None
+
+
+def find(identifier, kind):
+    return find_in_project(get(identifier), kind)
 
 
 def save_text(identifier, kind, text, details=None):

@@ -236,9 +236,10 @@ class SubtitleNamingBrowserTests(unittest.TestCase):
         expect(self.dialog.locator('details, .naming-steps')).to_have_count(0)
 
     def assert_controls(self):
-        expect(self.dialog.get_by_role('combobox', name='引擎与模型')).to_be_visible()
+        model_bar = self.page.locator('#naming-workpanel .naming-model-bar')
+        expect(model_bar.get_by_role('combobox', name='引擎与模型')).to_be_visible()
         expect(self.dialog.locator('.naming-scope')).to_be_visible()
-        self.assertLess(self.dialog.locator('.naming-analysis').bounding_box()['y'], self.dialog.locator('.naming-scope').bounding_box()['y'])
+        self.assertLess(model_bar.bounding_box()['y'], self.dialog.locator('.naming-scope').bounding_box()['y'])
         self.assert_removed()
 
     def test_inventory_failure_does_not_show_permanent_loading_or_mutate(self):
@@ -263,13 +264,16 @@ class SubtitleNamingBrowserTests(unittest.TestCase):
         expect(self.dialog.get_by_role('region', name='真实文件改名预览')).to_contain_text('subtitles/1.1 变量基础-B站平台字幕.srt')
 
     def test_fourth_tab_preserves_draft_keyboard_navigation_and_no_learning_menu(self):
+        self.page.route('**/cover/references?*', lambda r: r.fulfill(json={'references': [{'time': 10, 'caption': '片段'}], 'default_time': 10}))
         self.open(); self.suggest(); self.validate()
         tabs = self.page.get_by_role('tablist', name='内容类型')
-        expect(tabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析', '文件重命名'])
+        expect(tabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析', '文件重命名', '图像生成'])
         expect(tabs.get_by_role('tab', name='文件重命名')).to_have_attribute('aria-controls', 'naming-workpanel')
         expect(self.page.get_by_role('dialog', name='文件重命名')).to_have_count(0)
         self.dialog.get_by_role('textbox', name='P1 新名称').fill('保留的命名草稿')
         tabs.get_by_role('tab', name='视频', exact=True).click(); self.page.keyboard.press('End')
+        expect(tabs.get_by_role('tab', name='图像生成')).to_be_focused()
+        self.page.keyboard.press('ArrowLeft')
         expect(tabs.get_by_role('tab', name='文件重命名')).to_be_focused()
         expect(self.dialog.get_by_role('textbox', name='P1 新名称')).to_have_value('保留的命名草稿')
         self.page.get_by_role('button', name='视频学习', exact=True).click()
