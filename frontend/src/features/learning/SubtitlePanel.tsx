@@ -152,7 +152,7 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     {error && <p role="alert">{error}</p>}
     {!data?.cues.length ? <p>暂无字幕。<button type="button" onClick={onGenerate}>生成字幕</button></p> : <>
       <div className="subtitle-toolbar"><select aria-label="字幕版本" value={data.resource} onChange={e => { setNotice(''); setResource(e.target.value); }}>{data.sources.map(source => <option key={source.resource} value={source.resource}>{source.label}</option>)}</select>
-      <button type="button" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? '自动跟随：开启' : '自动跟随：关闭'}</button>
+      <button type="button" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? '字幕跟随：已开启' : '字幕跟随：已关闭'}</button>
       {pending > 0 && <><button type="button" className="primary" aria-busy={saving} disabled={saving} onClick={() => { void publish(); }}>{saving ? '正在保存…' : `保存为新版本（${pending} 处修改）`}</button>
         <button type="button" disabled={saving} onClick={() => { setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(source + '\u0000')))); setEditError(''); }}>放弃修改</button></>}
       <span className="subtitle-help" ref={helpBox}>

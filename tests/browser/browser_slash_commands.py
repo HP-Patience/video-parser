@@ -205,5 +205,5 @@ class SlashCommandBrowserTests(unittest.TestCase):
         expect(self.field).to_have_value('/review '); self.assert_not_dispatched()
         self.page.set_viewport_size({'width': 390, 'height': 844})
         self.field.fill('/'); expect(self.menu).to_be_visible()
-        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        self.page.wait_for_function('document.documentElement.scrollWidth<=innerWidth', timeout=2000)
         self.page.screenshot(path=str(self.f.output / 'slash-commands-mobile.png'), full_page=False)

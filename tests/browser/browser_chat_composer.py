@@ -25,15 +25,6 @@ GEOMETRY = '''() => {
 }'''
 
 
-COUNT = '''() => {
-  const actions = document.querySelector('.ai-chat-actions');
-  const box = element => { const value = element.getBoundingClientRect(); return { left: value.left, right: value.right, top: value.top, bottom: value.bottom }; };
-  const count = actions.querySelector(':scope > small');
-  const clear = Array.from(actions.querySelectorAll(':scope > button')).find(button => button.textContent.trim() === '清空上下文');
-  return { count: box(count), clear: box(clear), submit: box(actions.querySelector('button[type=submit]')), actions: box(actions) };
-}'''
-
-
 class ChatComposerLayoutTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -89,16 +80,28 @@ class ChatComposerLayoutTests(unittest.TestCase):
             self.assertEqual(data['logOverflowY'], 'visible', (width, data))
             self.assertEqual(data['logTop'], 0, (width, data))
             self.assert_composer_at_bottom(data)
+            heading = self.page.get_by_role('button', name='选择或新建对话', exact=True).bounding_box()
+            self.assertGreaterEqual(heading['y'], data['body']['top'] - 1, (width, data))
+            self.assertLessEqual(heading['y'] + heading['height'], data['form']['top'], (width, data))
             self.assertGreaterEqual(data['form']['top'], data['body']['top'] - 1, (width, data))
         self.page.set_viewport_size({'width': 1440, 'height': 1000})
 
-    def test_character_count_sits_beside_the_composer_tools(self):
-        # The count belongs with 插入当前时间/清空上下文; the send button keeps the right edge.
-        data = self.page.evaluate(COUNT)
-        self.assertGreaterEqual(data['count']['left'], data['clear']['right'], data)
-        self.assertAlmostEqual(data['submit']['right'], data['actions']['right'], delta=1, msg=data)
-        expect(self.page.locator('.ai-chat-actions > small')).to_have_text('0 / 2000')
-        expect(self.page.locator('.ai-chat-submit-actions small')).to_have_count(0)
+    def test_composer_tools_and_counter_are_contextual(self):
+        form = self.page.locator('#study-panel-chat .ai-chat-form')
+        field = form.locator('textarea')
+        expect(form.get_by_text('0 / 2000')).to_be_hidden()
+        expect(form.get_by_role('button', name='清空上下文')).to_have_count(0)
+        more = form.get_by_role('button', name='更多操作')
+        field.fill('前后'); field.press('ArrowLeft')
+        more.click()
+        expect(form.get_by_role('button', name='添加图片')).to_be_visible()
+        form.get_by_role('button', name='插入当前时间').click()
+        expect(field).to_be_focused()
+        self.assertRegex(field.input_value(), r'^前\[[\d:]+\] 后$')
+        more.click(); self.page.keyboard.press('Escape')
+        expect(form.get_by_role('button', name='添加图片')).to_be_hidden()
+        field.fill('字' * 1900)
+        expect(form.get_by_text('1900 / 2000')).to_be_visible()
 
     def test_returning_to_the_chat_tab_shows_the_latest_answer(self):
         self.page.locator('.ai-chat-log').evaluate('log => { log.scrollTop = 0; }')
@@ -113,5 +116,42 @@ class ChatComposerLayoutTests(unittest.TestCase):
     def test_model_and_submit_share_the_bottom_row(self):
         model = self.page.locator('#study-panel-chat').get_by_label('引擎与模型').bounding_box()
         submit = self.page.get_by_role('button', name='提问', exact=True).bounding_box()
+        self.assertEqual(submit['width'], submit['height'])
         self.assertAlmostEqual(model['y'] + model['height'] / 2, submit['y'] + submit['height'] / 2, delta=2)
         self.assertLessEqual(model['x'] + model['width'], submit['x'])
+
+    def test_chat_pickers_open_on_screen_without_moving_the_composer(self):
+        panel = self.page.locator('#study-panel-chat')
+        model = panel.get_by_label('引擎与模型')
+        model.select_option('codex|codex-fixture')
+        before = model.bounding_box()
+        model.click()
+        selected = model.locator('option:checked')
+        expect(selected).to_be_in_viewport(ratio=1, timeout=2000)
+        option = selected.bounding_box()
+        self.assertAlmostEqual(option['x'], before['x'], delta=10)
+        self.assertLessEqual(option['y'] + option['height'], before['y'])
+        self.assertEqual(model.bounding_box(), before)
+        self.page.keyboard.press('Escape')
+        expect(model).to_be_focused()
+        trigger = panel.get_by_role('button', name='推理强度', exact=True)
+        expect(trigger).to_be_visible(timeout=2000)
+        before = trigger.bounding_box()
+        trigger.click()
+        slider = panel.get_by_role('slider', name='推理强度')
+        expect(slider).to_be_in_viewport(ratio=1)
+        popup = panel.locator('.effort-popup').bounding_box()
+        self.assertAlmostEqual(popup['x'] + popup['width'] / 2, before['x'] + before['width'] / 2, delta=1)
+        self.assertAlmostEqual(popup['y'] + popup['height'], before['y'] - 6, delta=1)
+        self.assertEqual(trigger.bounding_box(), before)
+        panel.get_by_role('button', name='深度', exact=True).click()
+        expect(trigger).to_have_text('深度')
+        slider.press('ArrowLeft')
+        expect(trigger).to_have_text('简单')
+        panel.get_by_role('button', name='默认', exact=True).click()
+        expect(trigger).to_have_text('默认')
+        self.page.keyboard.press('Escape')
+        expect(slider).to_be_hidden()
+        expect(trigger).to_be_focused()
+        model.select_option('api|')
+        expect(trigger).to_have_count(0)

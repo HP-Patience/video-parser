@@ -171,7 +171,7 @@ export default function StudySidebar({ projectId, media, videoRef, timeline, ena
         </div>
         <div id="study-panel-chat" role="tabpanel" aria-labelledby="study-tab-chat" hidden={tab !== 'chat'}>
           <AIChat key={`chat:${projectId}:${media.resource}`} {...assistant} videoRef={videoRef} duration={media.duration} onSeek={onSeek}
-            floating visible={active && !collapsed && tab === 'chat'} pickerVisible={active && (collapsed || tab === 'chat')} onReveal={() => { if (collapsed) onToggle(); show('chat'); }} />
+            visible={active && !collapsed && tab === 'chat'} />
         </div>
       </div>
     </div>

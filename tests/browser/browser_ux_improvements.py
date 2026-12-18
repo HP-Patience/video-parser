@@ -1,8 +1,10 @@
 """Synthetic-only regression tests for the six UX changes. Never contacts real services."""
 import json
 import os
+from io import BytesIO
 from urllib.parse import quote, urlsplit
 import unittest
+from PIL import Image, ImageChops
 from playwright.sync_api import expect
 from tests.browser import browser_product_improvements as harness
 
@@ -207,6 +209,26 @@ class UXImprovementsBrowserTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('window.originalVideo===document.querySelector("video")'))
         expect(self.page.locator('.video-context-actions').get_by_role('button', name='AI 对话', exact=True)).to_have_count(0)
         expect(self.page.get_by_role('tab', name='AI 对话', exact=True)).to_have_attribute('aria-selected', 'true')
+
+    def test_learning_header_stays_unchanged_on_wheel_scroll(self):
+        self.page.set_viewport_size({'width': 1440, 'height': 740})
+        self.learn()
+        bar = self.page.locator('.app-topbar')
+        self.page.evaluate('window.scrollTo(0, 0)')
+        initial = bar.bounding_box()
+        # Include the top inset and rounded corner, but exclude the live task count.
+        clip = {'x': initial['x'] - 1, 'y': 0, 'width': 500, 'height': initial['y'] + initial['height']}
+        def header_image():
+            return Image.open(BytesIO(self.page.screenshot(clip=clip, animations='disabled'))).convert('RGB')
+
+        before = header_image()
+        self.page.mouse.move(initial['x'] + 12, 310)
+        self.page.mouse.wheel(0, 440)
+        self.page.wait_for_function('scrollY > 100')
+        self.assertEqual(bar.bounding_box(), initial)
+        # Allow one level of rounding when Chromium composites the sticky layer.
+        difference = ImageChops.difference(before, header_image())
+        self.assertLessEqual(max(high for _, high in difference.getextrema()), 1)
 
     def test_selected_study_tab_stays_readable_while_hovered_and_pressed(self):
         self.learn()

@@ -48,15 +48,16 @@ export default function SlashCommandMenu({ id, commands, selected, refreshing, h
     if (item.top < box.top) container.scrollTop += item.top - box.top;
     else if (item.bottom > box.bottom) container.scrollTop += item.bottom - box.bottom;
   }, [commands, selected]);
+  const hasClear = commands[0]?.prefix === '/' && commands[0].name === 'clear';
   return <div ref={menu} className={`slash-command-menu is-${place.mode}`}>
-    <div className="slash-command-heading"><strong>命令 / Skills</strong><small>{commands.length} 项</small><small>仅填入，不自动发送</small></div>
+    {(!hasClear || commands.length > 1) && <div className="slash-command-heading"><strong>命令 / Skills</strong><small>{commands.length} 项</small>{!hasClear && <small>仅填入，不自动发送</small>}</div>}
     <div ref={list} id={id + '-list'} className="slash-command-list" role="listbox" aria-label="命令建议" style={{ maxHeight: `min(${place.max}px, 48dvh)` }}>
       {commands.map((command, index) => <button key={command.prefix + command.name} id={`${id}-option-${index}`}
         type="button" role="option" aria-selected={selected === index} tabIndex={-1}
         onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()}
         onPointerMove={() => onSelect(index)} onClick={() => onPick(command)}>
         <code translate="no">{command.prefix}{command.name}</code>
-        {command.description && <span translate="no">{command.description}</span>}
+        {command.description && <span translate={hasClear && index === 0 ? 'yes' : 'no'}>{command.description}</span>}
       </button>)}
     </div>
     {!commands.length && <p role="status">{refreshing ? '正在读取命令…' : hasCommands ? '没有匹配的命令。' : '暂无命令，可用下方刷新按钮读取。'}</p>}

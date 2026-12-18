@@ -24,10 +24,11 @@
 
 html { background: var(--color-bg); }
 body {
-  background:
+  --workbench-background:
     radial-gradient(circle at 17% 105%, var(--ambient-glow), transparent 32rem),
     radial-gradient(circle at 104% 8%, color-mix(in srgb, var(--color-accent-soft) 54%, transparent), transparent 28rem),
     var(--color-bg);
+  background: var(--workbench-background);
   background-attachment: fixed;
 }
 
@@ -225,6 +226,31 @@ body {
   background: color-mix(in srgb, var(--color-surface-raised) 82%, transparent);
   gap: 14px;
   backdrop-filter: saturate(1.05) blur(18px);
+}
+
+/* Keep the learning header and the space above its rounded corners opaque while scrolling. */
+.app-topbar:has(#page-title-learning) {
+  --header-inset: calc(var(--soft-shell-inset) + 1px);
+  top: var(--header-inset);
+  backdrop-filter: none;
+  background: none;
+}
+.app-topbar:has(#page-title-learning)::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: calc(-1 * var(--header-inset)) -1px 0;
+  background: var(--workbench-background);
+  background-attachment: fixed;
+}
+.app-topbar:has(#page-title-learning)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--color-border) 55%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-surface-raised) 94%, var(--color-bg));
 }
 
 .topbar-heading { display: flex; align-items: center; min-width: 0; }

@@ -179,7 +179,7 @@ def main():
             video_box = video.bounding_box()
             assert subtitle_box['x'] >= video_box['x'] + video_box['width'], (subtitle_box, video_box)
             version_box = page.get_by_role('combobox', name='字幕版本').bounding_box()
-            follow_box = page.get_by_role('button', name='自动跟随：开启', exact=True).bounding_box()
+            follow_box = page.get_by_role('button', name='字幕跟随：已开启', exact=True).bounding_box()
             assert abs(follow_box['y'] + follow_box['height']/2 - version_box['y'] - version_box['height']/2) < 1
             assert follow_box['x'] >= version_box['x'] + version_box['width']
             expect(page.get_by_role('button', name='刷新字幕', exact=True)).to_have_count(0)

@@ -138,14 +138,15 @@ class WorkspacePolishTests(unittest.TestCase):
         self.page.get_by_role('tab',name='字幕',exact=True).click()
         panel=self.page.locator('.subtitle-scroll-panel'); expect(panel.locator('.subtitle-scroll-list > button')).to_have_count(100)
         expect(panel.get_by_role('button',name='刷新字幕',exact=True)).to_have_count(0)
-        select=panel.get_by_role('combobox',name='字幕版本'); follow=panel.get_by_role('button',name='自动跟随：开启')
+        select=panel.get_by_role('combobox',name='字幕版本'); follow=panel.get_by_role('button',name='字幕跟随：已开启',exact=True)
         a,b=select.bounding_box(),follow.bounding_box(); self.assertAlmostEqual(a['y'],b['y'],delta=1)
         box=panel.bounding_box(); rows=panel.locator('.subtitle-scroll-list').bounding_box()
         self.assertAlmostEqual(rows['y']+rows['height'],box['y']+box['height']-12,delta=2)
         panel.locator('.subtitle-scroll-list > button').nth(5).click()
         self.page.wait_for_function("document.querySelector('video').currentTime >= 4.9")
         self.page.locator('video').evaluate('(e)=>e.pause()')
-        follow.click(); expect(follow).to_have_count(0); panel.get_by_role('button',name='恢复自动跟随').click()
+        follow.click(); expect(follow).to_have_count(0); panel.get_by_role('button',name='字幕跟随：已关闭',exact=True).click()
+        expect(follow).to_be_visible()
         for width in (1440,390):
             self.page.set_viewport_size({'width':width,'height':1100}); self.shot(f'subtitle-fill-{width}')
 

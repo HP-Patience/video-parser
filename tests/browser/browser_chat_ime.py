@@ -225,7 +225,9 @@ class ChatIMEBrowserTests(unittest.TestCase):
         self.f.context.add_init_script("localStorage.setItem('video-parser:agent-preferences',JSON.stringify({enabled:null,target:{engine:'codex',model:'codex-fixture',effort:''}}))")
         self.learn()
         self.page.get_by_role('combobox', name='引擎与模型', exact=True).select_option('codex|codex-fixture')
-        self.page.get_by_role('combobox', name='推理强度', exact=True).select_option('high')
+        self.page.get_by_role('button', name='推理强度', exact=True).click()
+        self.page.get_by_role('slider', name='推理强度').press('End')
+        self.page.keyboard.press('Escape')
         self.field.focus()
         self.compose(['w', 'wen'], '问')
         expect(self.page.locator('.ai-chat-actions button[type=submit]')).to_be_enabled()
@@ -251,6 +253,22 @@ class ChatIMEBrowserTests(unittest.TestCase):
         self.compose(['w', 'wen'], '问')
         self.page.locator('.ai-chat-actions button[type=submit]').click()
         expect(self.page.locator('.ai-chat-log > .is-pending')).to_have_count(1)
+        pending = self.page.locator('.is-pending')
+        expect(pending.get_by_role('status')).to_have_text('思考中…')
+        start, end, composer, question, log = pending.evaluate('''li => {
+            const matrix = li.querySelector('.ai-chat-matrix i');
+            const animation = li.getAnimations()[0];
+            if (animation) animation.currentTime = 0;
+            const start = matrix.getBoundingClientRect().left;
+            animation?.finish();
+            return [start, matrix.getBoundingClientRect().left,
+                li.closest('.ai-chat').querySelector('.ai-chat-composer').getBoundingClientRect().left,
+                li.querySelector('.ai-chat-question').getBoundingClientRect().right,
+                li.parentElement.getBoundingClientRect().right];
+        }''')
+        self.assertAlmostEqual(start, composer, delta=0.1)
+        self.assertAlmostEqual(end, composer, delta=0.1)
+        self.assertAlmostEqual(question, log, delta=1)
         expect(self.page.get_by_role('button', name='停止回答', exact=True)).to_be_visible()
         self.field.evaluate("e=>e.form.dispatchEvent(new SubmitEvent('submit', {bubbles:true,cancelable:true}))")
         expect(self.page.locator('.ai-chat-answer')).to_contain_text('中文问题已完整收到')

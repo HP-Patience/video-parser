@@ -60,7 +60,7 @@ body.is-resizing-study-sidebar, body.is-resizing-study-sidebar * { cursor: row-r
    rail, so there is no dead band above it. Once the log has content it keeps the space and the
    composer falls back to its 120px floor, so existing conversations look unchanged. */
 .study-sidebar .ai-chat:not(:has(.ai-chat-log > li)) .ai-chat-form { flex: 1 1 auto; display: flex; flex-direction: column; }
-.study-sidebar .ai-chat:not(:has(.ai-chat-log > li)) .ai-chat-input { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.study-sidebar .ai-chat:not(:has(.ai-chat-log > li)) :is(.ai-chat-composer, .ai-chat-input) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .study-sidebar .ai-chat:not(:has(.ai-chat-log > li)) .ai-chat-input textarea { flex: 1 1 auto; height: auto; min-height: 120px; }
 /* A single fixed frame for cover -> download/merge/archive -> player. Tiny screens retain readable progress. */
 .modern-app .unified-media-stage { position: relative; min-height: 240px; box-sizing: border-box; }

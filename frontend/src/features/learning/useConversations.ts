@@ -16,8 +16,7 @@ export default function useConversations(projectId: string, resource: string, ve
   const [data, setData] = useState<{ key: string; sessions: Conversation[]; active: string | null; context: ConversationContext | null }>({ key: '', sessions: [], active: null, context: null });
   const [failure, setFailure] = useState('');
   const [creating, setCreating] = useState(false);
-  const [clearing, setClearing] = useState(false);
-  const clearingNow = useRef(false), loadEpoch = useRef(0);
+  const loadEpoch = useRef(0);
   const { drafts, setDraft, draftStorageFailed } = useConversationDrafts(projectId, resource);
   const [pending, setPending] = useState<PendingQuestion | null>(null);
   const [reload, setReload] = useState(0);
@@ -29,7 +28,7 @@ export default function useConversations(projectId: string, resource: string, ve
   const operations = useRef<AbortController | null>(null);
   const creation = useRef(false);
   useEffect(() => {
-    setPending(null); setCreating(false); creation.current = false; setClearing(false); clearingNow.current = false;
+    setPending(null); setCreating(false); creation.current = false;
     return () => operations.current?.abort();
   }, [key]);
   useEffect(() => {
@@ -56,34 +55,18 @@ export default function useConversations(projectId: string, resource: string, ve
     try { localStorage.setItem(selectionKey(projectId), id); } catch { /* Optional preference only. */ }
   }, [projectId, key]);
   const newConversation = useCallback(async (agent?: AgentTarget) => {
-    if (creation.current || clearingNow.current) throw new Error('正在更新对话，请稍候。');
+    if (creation.current) throw new Error('正在更新对话，请稍候。');
     creation.current = true; setCreating(true); setFailure('');
     const controller = new AbortController(); operations.current = controller;
     try {
       const result = await request<{ conversation: Conversation }>(`/projects/${projectId}/conversations`, controller.signal, { resource, agent });
       if (liveKey.current !== key || controller.signal.aborted) throw new Error('当前视频已切换。');
+      ++loadEpoch.current;
       setData(old => ({ ...old, key, sessions: [result.conversation, ...old.sessions], active: result.conversation.id }));
       try { localStorage.setItem(selectionKey(projectId), result.conversation.id); } catch { /* Optional. */ }
       return result.conversation;
     } finally { if (operations.current === controller) { operations.current = null; creation.current = false; setCreating(false); } }
   }, [projectId, resource, key]);
-  const clearContext = useCallback(async () => {
-    const session = data.key === key ? data.sessions.find(item => item.id === data.active) : null;
-    if (!session || creation.current || clearingNow.current || busy || pending) throw new Error('当前对话正在处理，请稍候再清空上下文。');
-    const last = session.messages.at(-1)?.id || null;
-    if (!last || session.context_after === last) return;
-    clearingNow.current = true; setClearing(true); setFailure(''); ++loadEpoch.current;
-    const controller = new AbortController(); operations.current = controller;
-    try {
-      const result = await request<{ conversation: Conversation }>(`/projects/${projectId}/conversations/${session.id}/clear-context`, controller.signal,
-        { resource, expected_last_message_id: last, confirm: true });
-      if (liveKey.current !== key || controller.signal.aborted) return;
-      setData(old => old.key !== key ? old : { ...old, sessions: old.sessions.map(item => item.id === session.id ? result.conversation : item) });
-      setReload(value => value + 1);
-    } finally {
-      if (operations.current === controller) { operations.current = null; clearingNow.current = false; setClearing(false); }
-    }
-  }, [projectId, resource, key, data, busy, pending]);
   const retry = useCallback(() => setReload(value => value + 1), []);
   return useMemo(() => {
   const matches = data.key === key;
@@ -91,10 +74,10 @@ export default function useConversations(projectId: string, resource: string, ve
     projectId, resource, ready: matches && !!data.context, available: matches && !!data.context?.available,
     missing: matches ? data.context?.missing || [] : [], sessions: matches ? data.sessions : [],
     session: matches ? data.sessions.find(item => item.id === data.active) || null : null,
-    failure, creating, clearing, clearContext, drafts, draftStorageFailed, setDraft, pending, setPending, selectConversation, newConversation,
+    failure, creating, drafts, draftStorageFailed, setDraft, pending, setPending, selectConversation, newConversation,
     retry,
   };
-  }, [projectId, resource, data, key, failure, creating, clearing, clearContext, drafts, draftStorageFailed, pending, setDraft, selectConversation, newConversation, retry]);
+  }, [projectId, resource, data, key, failure, creating, drafts, draftStorageFailed, pending, setDraft, selectConversation, newConversation, retry]);
 }
 
 export type ConversationState = ReturnType<typeof useConversations>;
