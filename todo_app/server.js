@@ -105,7 +105,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/api/state' && req.method === 'GET') {
-      return sendJson(res, 200, readStore());
+      const state = readStore();
+      if (url.searchParams.get('since') === String(state.rev)) return res.writeHead(204).end();
+      delete state.planning;
+      return sendJson(res, 200, state);
     }
 
     if (p === '/api/state' && (req.method === 'PUT' || req.method === 'POST')) {
@@ -113,23 +116,17 @@ const server = http.createServer(async (req, res) => {
       // 兼容旧格式（直接发 state）与新格式（{ state, base }）
       const incomingRaw = body && body.state ? body.state : body;
       const base = body && body.state ? body.base : null;
-      const disk = readStore();
-      let incoming = store.normalize(incomingRaw);
-      let merged = false;
-      if (base) {
-        // 三路合并：界面只覆盖自己改过的部分，别人（CLI / 另一个窗口）的改动保留
-        const combined = store.mergeStates(store.normalize(base), disk, incoming);
-        merged = JSON.stringify(combined) !== JSON.stringify(incoming);
-        incoming = combined;
-      }
-      incoming.rev = disk.rev;
-      await writeStore(incoming);
-
-      if (base && merged) {
-        // 只告诉前端"发生了合并"，不把整份状态推回去（避免打断正在编辑的界面）
-        return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt, merged: true });
-      }
-      return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt });
+      return await store.transaction(async disk => {
+        const incoming = store.normalize(incomingRaw);
+        const next = base ? store.mergeStates(store.normalize(base), structuredClone(disk), incoming) : incoming;
+        const merged = base && ['tasks', 'projects', 'tags', 'filters', 'settings', 'pomodoros']
+          .some(key => JSON.stringify(next[key]) !== JSON.stringify(incoming[key]));
+        next.rev = disk.rev;
+        next.planning = disk.planning;
+        store.recordChanges(disk, next, 'manual');
+        await writeStore(next);
+        return sendJson(res, 200, { ok: true, rev: next.rev, updatedAt: next.updatedAt, merged });
+      });
     }
 
     if (p === '/api/export' && req.method === 'GET') {
@@ -151,7 +148,7 @@ const server = http.createServer(async (req, res) => {
       const file = path.join(store.BACKUP_DIR, safe);
       if (!fs.existsSync(file)) return sendJson(res, 404, { error: '备份不存在' });
       const data = store.normalize(JSON.parse(fs.readFileSync(file, 'utf8')));
-      await writeStore(data);
+      await store.transaction(async disk => { data.rev = disk.rev; await writeStore(data); });
       return sendJson(res, 200, { ok: true, state: readStore() });
     }
 

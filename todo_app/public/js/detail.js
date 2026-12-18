@@ -31,19 +31,18 @@ export function renderDetail(card, ctx) {
   card.innerHTML = `
     <div class="dc-top">
       <div class="dc-tab${t.dueDate ? ' has-date' : ''}">
-        <div class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
+        <button class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</button>
       </div>
       <span class="spacer"></span>
       ${abandoned ? `<span class="dc-status abandoned">${icon('abandon', 14)}已放弃</span>` : ''}
-      <button class="icon-btn" data-prop="priority" title="四象限">${icon(`priority-${priority}`, 22, 'dc-priority-flag')}</button>
+      <button class="icon-btn" data-prop="priority" title="四象限"><span class="prio-flag p${priority}">${icon(`priority-${priority}`, 22, 'dc-priority-flag')}</span></button>
       <button class="icon-btn" data-prop="reminder" title="${t.reminders && t.reminders.length ? esc(reminderText(t)) : '提醒'}" style="${t.reminders && t.reminders.length ? 'color:var(--accent)' : ''}">${icon('bell', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
     </div>
     <div class="dc-body">
       <div class="dc-title-row">
-        <div class="check p${priority}${done ? ' done' : ''}" data-check
-          style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(11)}</div>
+        <button class="check p${priority}${done ? ' done' : ''}" data-check aria-label="完成任务" aria-pressed="${done}">${checkIcon(11)}</button>
         <textarea class="dc-title" rows="1" placeholder="任务标题">${esc(t.title)}</textarea>
       </div>
 
@@ -53,7 +52,7 @@ export function renderDetail(card, ctx) {
         ${t.tags && t.tags.length ? propRow('tags', 'tag', { text: t.tags.map((g) => '#' + g).join(' ') }, '标签') : ''}
         ${
           !(t.reminders && t.reminders.length) && !t.repeat && !(t.tags && t.tags.length)
-            ? `<div class="prop-row" data-act="add-prop"><span class="p-ico">${icon('plus', 15)}</span><span class="p-val muted">添加提醒、重复、标签</span></div>`
+            ? `<button class="prop-row" data-act="add-prop"><span class="p-ico">${icon('plus', 15)}</span><span class="p-val muted">添加提醒、重复、标签</span></button>`
             : ''
         }
       </div>
@@ -63,13 +62,13 @@ export function renderDetail(card, ctx) {
           <span>子任务</span>
           ${kids.length ? `<span>${kids.filter((k) => k.status === 2 && !k.abandoned).length}/${kids.length}</span>` : ''}
           <span class="spacer"></span>
-          <button class="icon-btn" data-act="add-sub" style="width:22px;height:22px">${icon('plus', 15)}</button>
+          <button class="icon-btn" data-act="add-sub" title="添加子任务" style="width:22px;height:22px">${icon('plus', 15)}</button>
         </div>
         <div class="sub-list">
           ${kids.map((k) => `<div class="sub-item${k.status === 2 && !k.abandoned ? ' done' : ''}" data-sub="${k.id}">
-              <div class="check" data-subcheck style="${k.status === 2 && !k.abandoned ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(9)}</div>
-              <div class="sub-title" data-subedit>${esc(k.title)}</div>
-              <button class="row-more" data-subdel style="opacity:0">${icon('close', 13)}</button>
+              <button class="check${k.status === 2 && !k.abandoned ? ' done' : ''}" data-subcheck aria-label="完成 ${esc(k.title)}" aria-pressed="${k.status === 2 && !k.abandoned}">${checkIcon(9)}</button>
+              <button class="sub-title" data-subedit>${esc(k.title)}</button>
+              <button class="row-more" data-subdel title="删除子任务">${icon('close', 13)}</button>
             </div>`).join('')}
           <div class="sub-add">${icon('plus', 14)}<input data-subadd placeholder="添加子任务" /></div>
         </div>
@@ -99,15 +98,17 @@ export function renderDetail(card, ctx) {
       </button>
       <span class="spacer"></span>
       <button class="icon-btn dc-font" data-act="font" title="字号">A</button>
-      <button class="icon-btn" data-act="more" title="更多">${icon('more', 17)}</button>
     </div>`;
 
   /* 标题 */
   const ta = card.querySelector('.dc-title');
-  const autosize = (el) => { el.style.height = 'auto'; el.style.height = Math.max(25, el.scrollHeight) + 'px'; };
-  autosize(ta);
+  if (!CSS.supports('field-sizing', 'content')) {
+    const autosize = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    autosize();
+    ta.addEventListener('input', autosize);
+    card.getAnimations().forEach(animation => animation.finished.then(autosize, () => {}));
+  }
   ta.addEventListener('input', () => {
-    autosize(ta);
     const v = ta.value;
     const patch = { title: v };
     if (v.trim()) patch.draft = false;
@@ -138,10 +139,11 @@ export function renderDetail(card, ctx) {
 
   card.querySelector('[data-act="add-prop"]')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    menu(e.currentTarget, [
-      { label: '设置提醒', icon: 'bell', onClick: () => openReminder(e.currentTarget, t, ctx) },
-      { label: '设置重复', icon: 'repeat', onClick: () => openRepeat(e.currentTarget, t, ctx) },
-      { label: '添加标签', icon: 'tag', onClick: () => openTags(e.currentTarget, t, ctx) }
+    const anchor = e.currentTarget;
+    menu(anchor, [
+      { label: '设置提醒', icon: 'bell', onClick: () => openReminder(anchor, t, ctx) },
+      { label: '设置重复', icon: 'repeat', onClick: () => openRepeat(anchor, t, ctx) },
+      { label: '添加标签', icon: 'tag', onClick: () => openTags(anchor, t, ctx) }
     ]);
   });
 
@@ -179,8 +181,6 @@ export function renderDetail(card, ctx) {
       S.removeTask(kid.id);
       ctx.refreshAll();
     });
-    row.addEventListener('mouseenter', () => (del.style.opacity = '1'));
-    row.addEventListener('mouseleave', () => (del.style.opacity = '0'));
   });
 
   const subAdd = card.querySelector('[data-subadd]');
@@ -209,13 +209,10 @@ export function renderDetail(card, ctx) {
     card.dataset.font = S.settings.detailFont || 'm';
   };
   applyFont();
-  card.querySelectorAll('[data-act="more"]').forEach((button) => {
-    button.onclick = (e) => detailMoreMenu(e.currentTarget, t, ctx);
-  });
+  card.querySelector('[data-act="more"]').onclick = e => detailMoreMenu(e.currentTarget, t, ctx);
   card.querySelector('[data-act="close"]').onclick = () => ctx.closeTask();
 }
 
-/* 详情底部「…」的完整菜单（对齐原版） */
 function detailMoreMenu(anchor, t, ctx) {
   const items = [
     { label: '添加子任务', icon: 'list', onClick: () => cardFocusSub(ctx) },
@@ -287,10 +284,10 @@ function dateChipText(t) {
 }
 
 function propRow(key, ico, value, placeholder) {
-  return `<div class="prop-row" data-prop="${key}">
+  return `<button class="prop-row" data-prop="${key}">
     <span class="p-ico">${icon(ico, 16)}</span>
     <span class="p-val ${value ? '' : 'muted'}" ${value && value.color ? `style="color:${value.color}"` : ''}>${value ? esc(value.text) : esc(placeholder)}</span>
-  </div>`;
+  </button>`;
 }
 
 function reminderText(t) {
@@ -456,7 +453,7 @@ function openTags(anchor, t, ctx) {
     const list = all.filter((n) => n.toLowerCase().includes(q.toLowerCase()));
     box.innerHTML = `<div class="menu-search"><input placeholder="搜索或新建标签" /></div>`;
     for (const n of list) {
-      const row = document.createElement('div');
+      const row = document.createElement('button');
       row.className = 'menu-item';
       row.innerHTML = `${icon((t.tags || []).includes(n) ? 'check' : 'tag', 16)}<span>#${esc(n)}</span>`;
       row.onclick = () => {
@@ -468,7 +465,7 @@ function openTags(anchor, t, ctx) {
       box.appendChild(row);
     }
     if (q && !list.includes(q)) {
-      const row = document.createElement('div');
+      const row = document.createElement('button');
       row.className = 'menu-item';
       row.innerHTML = `${icon('plus', 16)}<span>新建标签「${esc(q)}」</span>`;
       row.onclick = () => {

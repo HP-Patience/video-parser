@@ -30,7 +30,7 @@ export function bindTaskDrag(surface, { item, zone, list, commit }) {
     if (!e.isPrimary || e.button !== 0 || drag) return;
     suppressClick = false;
     const card = e.target.closest(item);
-    if (!card || e.target.closest('[data-check], button, input, textarea, a, .task-children')) return;
+    if (!card || e.target.closest('button:not(.task-title, .kb-title), input, textarea, a, .task-children')) return;
     landing?.cancel();
     drag = { card, source: card.closest(zone), pointer: e.pointerId, x: e.clientX, y: e.clientY };
     card.setPointerCapture(e.pointerId);

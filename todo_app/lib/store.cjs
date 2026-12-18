@@ -30,7 +30,6 @@ function emptyState() {
       accent: '#4772FA',
       sidebarWidth: 245,
       showCompleted: true,
-      showDetail: true,
       detailStyle: 'popover',
       dateFormat: 'task',
       panelCollapsed: false,
@@ -90,15 +89,58 @@ function readStore() {
     return normalize(JSON.parse(fs.readFileSync(STORE_FILE, 'utf8')));
   } catch (err) {
     if (err.code === 'ENOENT') {
-      // 首次运行：没有 store.json 就给一份演示数据，界面不至于空着
-      return normalize(demo.buildDemoState());
+      // 首次生成的任务 ID 必须在 Web 和 CLI 间一致；并发初始化不能覆盖已有存档。
+      const initial = normalize(demo.buildDemoState());
+      const tmp = `${STORE_FILE}.${process.pid}.init`;
+      fs.writeFileSync(tmp, JSON.stringify(initial, null, 2), 'utf8');
+      try {
+        fs.linkSync(tmp, STORE_FILE);
+        return initial;
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        return normalize(JSON.parse(fs.readFileSync(STORE_FILE, 'utf8')));
+      } finally {
+        fs.unlinkSync(tmp);
+      }
     }
-    console.error('[store] 读取失败，使用空数据：', err.message);
-    return emptyState();
+    throw new Error('待办数据读取失败，已停止写入。请检查数据文件或备份。');
   }
 }
 
 let writeChain = Promise.resolve();
+
+// Keep read, merge and atomic replacement together across CLI processes and the web app.
+async function transaction(fn) {
+  ensureDirs();
+  const lock = STORE_FILE + '.lock';
+  const until = Date.now() + 5000;
+  let fd;
+  while (fd === undefined) {
+    try { fd = fs.openSync(lock, 'wx'); }
+    catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      if (Date.now() >= until) throw new Error('待办库正忙，请稍后重试。若进程异常退出，请检查 store.json.lock。');
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+  }
+  try { return await fn(readStore()); }
+  finally { fs.closeSync(fd); fs.unlinkSync(lock); }
+}
+
+function recordChanges(before, after, source, reasons = new Map()) {
+  const fields = ['title', 'projectId', 'parentId', 'dueDate', 'allDay', 'minutes', 'priority', 'tags',
+    'status', 'completedTime', 'abandoned', 'deleted', 'sortOrder'];
+  const snapshot = t => t && Object.fromEntries(fields.map(k => [k, t[k]]));
+  const old = new Map(before.tasks.map(t => [t.id, snapshot(t)]));
+  const current = new Map(after.tasks.map(t => [t.id, snapshot(t)]));
+  const history = after.planning ??= { events: [], reviews: [] };
+  for (const id of new Set([...old.keys(), ...current.keys()])) {
+    const from = old.get(id), to = current.get(id);
+    if (JSON.stringify(from) === JSON.stringify(to) && !reasons.has(id)) continue;
+    history.events.push({ id, at: Date.now(), source, from, to, reason: reasons.get(id) || '' });
+  }
+  history.events = history.events.slice(-5000);
+}
 
 function writeStore(state) {
   const pending = writeChain.then(
@@ -185,8 +227,8 @@ function mergeStates(base, disk, incoming) {
     const byId = new Map((out[key] || []).map((x) => [x.id, x]));
     const incMap = new Map(inc.map((x) => [x.id, x]));
     for (const [id, x] of incMap) {
-      if (!byId.has(id)) byId.set(id, x);
-      else byId.set(id, x);
+      const original = bs.find(item => item.id === id);
+      if (!original || (byId.has(id) && JSON.stringify(original) !== JSON.stringify(x))) byId.set(id, x);
     }
     for (const id of bs.map((x) => x.id)) {
       if (!incMap.has(id)) byId.delete(id);
@@ -249,6 +291,8 @@ module.exports = {
   emptyState,
   normalize,
   mergeStates,
+  transaction,
+  recordChanges,
   readStore,
   writeStore,
   pruneBackups,

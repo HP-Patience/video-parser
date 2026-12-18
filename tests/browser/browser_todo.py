@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from urllib.parse import urljoin
@@ -14,9 +15,15 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 
 def main():
+    with tempfile.TemporaryDirectory() as data_dir:
+        run(data_dir)
+
+
+def run(data_dir):
     port = '15101'
-    env = dict(os.environ, VIDEO_PARSER_OPEN_BROWSER='0', PYTHONPATH=os.path.join(ROOT, 'backend'))
-    python = os.path.join(ROOT, '.venv', 'Scripts', 'python.exe')
+    env = dict(os.environ, VIDEO_PARSER_OPEN_BROWSER='0', PYTHONPATH=os.path.join(ROOT, 'backend'),
+               VIDEO_PARSER_TODO_DIR=data_dir)
+    python = sys.executable
     server = subprocess.Popen([
         python, '-m', 'uvicorn', 'video_parser.web.app:app',
         '--host', '127.0.0.1', '--port', port, '--no-access-log',
@@ -42,9 +49,10 @@ def main():
                 app.locator('.menu-icons button').first.click()
             expect(app.locator('.task-row').first).to_be_visible()
             assert app.locator('.task-row').count() >= 1
-            for view_id in ('smart:calendar', 'smart:matrix', 'smart:pomodoro', 'smart:stats', 'smart:assistant'):
-                expect(app.locator(f'.p-item[data-view="{view_id}"]')).to_have_count(1)
-            expect(app.locator('.p-item[data-view="smart:week"]')).to_have_count(0)
+            for view_id in ('smart:calendar', 'smart:matrix', 'smart:pomodoro', 'smart:stats'):
+                expect(app.locator(f'.rail-item[data-view="{view_id}"]')).to_have_count(1)
+            expect(app.locator('[data-view="smart:assistant"]')).to_have_count(0)
+            expect(app.locator('.p-item[data-view="smart:week"] .p-name')).to_have_text('计划')
             expect(app.locator('.rail-item[title="习惯打卡"]')).to_have_count(0)
             expect(app.locator('.rail-item[title="倒数纪念日"]')).to_have_count(0)
             assert app.get_by_text('奖励', exact=True).count() == 0
@@ -61,6 +69,8 @@ def main():
             }""")
             upcoming = app.locator('.list-section[data-group="week-ahead"]')
             expect(upcoming).to_be_visible()
+            expect(upcoming.locator('.rows')).to_be_hidden()
+            upcoming.locator('.section-head').click()
             expect(upcoming.get_by_text(upcoming_title, exact=True)).to_be_visible()
             group_order = app.locator('.content-inner > .list-section').evaluate_all(
                 '(sections) => sections.map((section) => section.dataset.group)'
@@ -93,7 +103,7 @@ def main():
                 const style = getComputedStyle(el);
                 return { fontSize: parseFloat(style.fontSize), fontWeight: Number(style.fontWeight) };
             }""")
-            assert heading_style['fontSize'] > row_style['fontSize']
+            assert heading_style['fontSize'] == row_style['fontSize'] == 14
             assert heading_style['fontWeight'] > row_style['fontWeight']
             projects_toggle.click()
             expect(projects_toggle).to_have_attribute('aria-expanded', 'false')
@@ -113,11 +123,10 @@ def main():
             })""")
             assert removed_state == {'habits': False, 'countdowns': False}
 
-            app.locator('.p-item[data-view="smart:calendar"]').click()
+            app.locator('.rail-item[data-view="smart:calendar"]').click()
             expect(app.locator('.cal-grid .cal-cell')).to_have_count(42)
-            expect(app.locator('#panel')).to_be_visible()
-            app.locator('[data-act="today"]').click()
-            app.locator('.p-item[data-view="smart:matrix"]').click()
+            expect(app.locator('#panel')).to_be_hidden()
+            app.locator('.rail-item[data-view="smart:matrix"]').click()
             expect(app.locator('.mx-quad')).to_have_count(4)
             matrix_state = app.locator('body').evaluate("""() => {
                 const S = window.DIDA.S;
@@ -187,15 +196,14 @@ def main():
                 'slot': False,
                 'ghost': False,
             }, matrix_drag_result
-            app.locator('[data-act="today"]').click()
-            app.locator('.p-item[data-view="smart:pomodoro"]').click()
+            app.locator('.rail-item[data-view="smart:pomodoro"]').click()
             app.locator('[data-bind]').first.click()
             expect(app.locator('.bind-panel')).to_be_visible()
             expect(app.locator('.bind-panel [data-tab], .bind-panel [data-h]')).to_have_count(0)
             app.locator('body').evaluate("""() => {
                 document.querySelector('.bind-panel')?.remove();
-                window.DIDA.setView({ type: 'smart', id: 'today' });
             }""")
+            app.locator('.rail-item.task-rail').click()
 
             app.locator('.p-more').first.dispatch_event('click')
             assert app.get_by_text('经验倍率', exact=True).count() == 0
@@ -289,25 +297,8 @@ def main():
             expect(app.locator('.stats-trend-day')).to_have_count(12)
 
             app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'assistant' })")
-            expect(app.locator('.assistant-page')).to_be_visible()
-            expect(app.locator('.assistant-message.assistant')).to_have_count(1)
-            assistant_input = app.locator('[data-input]')
-            assistant_input.fill('今天怎么安排')
-            assistant_input.press('Enter')
-            expect(app.locator('.assistant-message.user')).to_have_count(1)
-            expect(app.locator('.assistant-message.assistant')).to_have_count(2)
-            assistant_title = '助手验证-' + uuid.uuid4().hex[:8]
-            assistant_input.fill(f'新增 明天下午3点 {assistant_title} #助手 !!')
-            assistant_input.press('Enter')
-            expect(app.get_by_text(assistant_title, exact=True)).to_be_visible()
-            assistant_saved = app.locator('body').evaluate("""() => {
-                return window.DIDA.S.state.tasks
-                    .filter((item) => item.title.includes('助手验证-') || (item.tags || []).includes('助手'))
-                    .map((item) => ({ title: item.title, priority: item.priority, tags: item.tags }));
-            }""")
-            assert len(assistant_saved) == 1, assistant_saved
-            assert assistant_saved[0]['priority'] == 2, assistant_saved
-            assert assistant_saved[0]['tags'] == ['助手'], assistant_saved
+            expect(app.locator('.stats-page')).to_be_visible()
+            expect(app.locator('.assistant-page')).to_have_count(0)
             app.locator('body').evaluate("() => window.DIDA.setView({ type: 'smart', id: 'today' })")
 
             app.locator('[data-act="more"]').click()
@@ -326,6 +317,9 @@ def main():
                 return source.id;
             }""")
             emptied_column = app.locator(f'.kb-col[data-col="{emptied_project}"]')
+            expect(emptied_column).to_have_count(0)
+            app.locator('#tb-actions [data-act="more"]').click()
+            app.get_by_text('显示空列', exact=True).click()
             expect(emptied_column).to_be_visible()
             expect(emptied_column.locator('.cnt')).to_have_text('0')
 
@@ -385,7 +379,9 @@ def main():
                 expect(page.frame_locator('.todo-app-frame').locator('body')).to_have_attribute('data-theme', 'light')
 
             page.set_viewport_size({'width': 390, 'height': 844})
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.wait_for_function('document.documentElement.scrollWidth <= innerWidth', timeout=2000)
+            expect(app.locator('.kanban')).to_be_visible()
+            assert app.locator('.kanban').evaluate('el => el.scrollWidth > el.clientWidth')
             browser.close()
     finally:
         server.terminate()

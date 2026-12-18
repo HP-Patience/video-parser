@@ -3,6 +3,8 @@ import { icon } from '../icons.js';
 import { S } from '../store.js';
 import { esc, startOfDay, addDays, isSameDay, dayKey, WEEK_CN, endOfDay, fmtTime } from '../util.js';
 import { taskRowHtml, bindRows } from '../renderers.js';
+import { menu, confirmDialog, toast } from '../ui.js';
+import { QUADRANTS } from '../quadrants.js';
 
 export function sortTasks(tasks, mode) {
   const arr = tasks.slice();
@@ -26,7 +28,10 @@ export function collectTasks(view, ctx) {
   switch (view.type) {
     case 'smart':
       if (view.id === 'inbox') return S.byProject(S.inboxId());
-      if (view.id === 'today') return S.todayTasks();
+      if (view.id === 'today') {
+        const end = endOfDay(addDays(new Date(), 7)).getTime();
+        return S.rootTasks().filter(t => t.dueDate && t.dueDate <= end);
+      }
       if (view.id === 'week') return S.weekTasks();
       if (view.id === 'all') return S.rootTasks();
       if (view.id === 'abandoned') return S.abandonedTasks();
@@ -42,28 +47,19 @@ export function collectTasks(view, ctx) {
   }
 }
 
-function groupsFor(view, tasks, ctx) {
-  const q = (ctx.searchQuery || '').toLowerCase();
-  let list = tasks;
-  if (q) {
-    list = tasks.filter((t) => (t.title + ' ' + (t.content || '') + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q));
-  }
+function groupsFor(view, list) {
   const mode = S.settings.sortMode || 'smart';
 
   if (view.type === 'smart' && view.id === 'today') {
     const todayStart = startOfDay().getTime();
     const todayEnd = endOfDay().getTime();
-    const weekEnd = endOfDay(addDays(new Date(), 6)).getTime();
-    const matchesQuery = (t) => !q || (t.title + ' ' + (t.content || '') + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q);
     const overdue = list.filter((t) => t.dueDate && t.dueDate < todayStart);
     const today = list.filter((t) => t.dueDate && t.dueDate >= todayStart && t.dueDate <= todayEnd);
-    const weekAhead = S.rootTasks()
-      .filter((t) => t.dueDate && t.dueDate > todayEnd && t.dueDate <= weekEnd)
-      .filter(matchesQuery);
+    const weekAhead = list.filter(t => t.dueDate > todayEnd);
     const groups = [];
-    groups.push({ key: 'today', title: overdue.length ? '今天' : '', tasks: sortTasks(today, mode === 'smart' ? 'due' : mode) });
-    if (overdue.length) groups.push({ key: 'overdue', title: '已过期', tasks: sortTasks(overdue, mode === 'smart' ? 'due' : mode), accent: 'red' });
-    groups.push({ key: 'week-ahead', title: '最近七天', tasks: sortTasks(weekAhead, 'due'), afterCompleted: true });
+    if (overdue.length) groups.push({ key: 'overdue', title: '已逾期', tasks: sortTasks(overdue, mode === 'smart' ? 'due' : mode), accent: 'red' });
+    if (today.length) groups.push({ key: 'today', title: '今天', tasks: sortTasks(today, mode === 'smart' ? 'due' : mode) });
+    if (weekAhead.length) groups.push({ key: 'week-ahead', title: '接下来 7 天', tasks: sortTasks(weekAhead, 'due'), afterCompleted: true });
     return groups;
   }
 
@@ -102,9 +98,11 @@ export function renderList(container, ctx) {
   else if (isTrash) tasks = S.trashTasks();
   else tasks = collectTasks(view, ctx);
 
-  const groups = groupsFor(view, tasks, ctx);
+  const query = (ctx.searchQuery || '').trim().toLowerCase();
+  const matches = t => !query || `${t.title} ${t.content || ''} ${(t.tags || []).join(' ')}`.toLowerCase().includes(query);
+  const groups = groupsFor(view, tasks.filter(matches));
   const total = groups.reduce((n, g) => n + g.tasks.length, 0);
-  const done = isCompleted || isAbandoned || isTrash ? [] : sortTasks(
+  const done = ctx.selecting || isCompleted || isAbandoned || isTrash ? [] : sortTasks(
     (view.type === 'smart' && view.id === 'today'
       ? S.todayTasks(true).filter((t) => t.status === 2 && !t.abandoned)
       : view.type === 'project'
@@ -112,7 +110,7 @@ export function renderList(container, ctx) {
         : view.type === 'tag'
           ? S.tasksWithTag(view.id, true).filter((t) => t.status === 2 && !t.abandoned)
           : []
-    ), 'created');
+    ).filter(matches), 'created');
 
   const collapsed = ctx.collapsedSections || new Set();
   const inner = document.createElement('div');
@@ -121,21 +119,21 @@ export function renderList(container, ctx) {
     if (!g.tasks.length && !g.title) return '';
     const showHead = !!g.title;
     return `<div class="list-section" data-group="${g.key}">
-      ${showHead ? `<div class="section-head ${collapsed.has(g.key) ? 'collapsed' : ''}" data-section="${g.key}">
+      ${showHead ? `<button class="section-head ${collapsed.has(g.key) ? 'collapsed' : ''}" data-section="${g.key}" aria-expanded="${!collapsed.has(g.key)}">
         <span class="caret">${icon('chevronDown', 14)}</span>
         <span style="color:${g.accent === 'red' ? 'var(--p1)' : 'inherit'}">${esc(g.title)}</span>
         ${g.sub ? `<span style="color:var(--text-3);font-weight:400">${esc(g.sub)}</span>` : ''}
         <span class="s-count">${g.tasks.length}</span>
         <span class="s-line"></span>
-      </div>` : ''}
+      </button>` : ''}
       <div class="rows" ${collapsed.has(g.key) ? 'style="display:none"' : ''}>
-        ${g.tasks.map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery, showList: ctx.view.type !== 'project' })).join('')}
+        ${g.tasks.map((t) => taskRowHtml(t, { selecting: ctx.selecting, selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery, showList: ctx.view.type !== 'project' })).join('')}
       </div>
     </div>`;
   };
 
-  if (!total && !done.length) {
-    inner.innerHTML = emptyState(view, ctx);
+  if (!total && !(done.length && S.settings.showCompleted)) {
+    inner.innerHTML = query ? '<div class="empty-wrap">没有匹配的任务</div>' : emptyState(view, ctx);
   } else {
     for (const g of groups.filter((group) => !group.afterCompleted)) inner.innerHTML += sectionHtml(g);
 
@@ -143,12 +141,12 @@ export function renderList(container, ctx) {
       const k = 'completed';
       const expanded = collapsed.has(k);
       inner.innerHTML += `<div class="list-section" data-group="${k}">
-        <div class="section-head ${expanded ? '' : 'collapsed'}" data-completed-toggle role="button" tabindex="0" aria-expanded="${expanded}">
+        <button class="section-head ${expanded ? '' : 'collapsed'}" data-completed-toggle aria-expanded="${expanded}">
           <span class="caret">${icon('chevronDown', 14)}</span>
           <span>已完成</span><span class="s-count">${done.length}</span>
-        </div>
+        </button>
         <div class="rows" ${expanded ? '' : 'hidden'}>
-          ${done.slice(0, 100).map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id })).join('')}
+          ${done.slice(0, 100).map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, showList: view.type !== 'project' })).join('')}
         </div>
       </div>`;
     }
@@ -159,7 +157,8 @@ export function renderList(container, ctx) {
   container.innerHTML = '';
   container.appendChild(inner);
 
-  bindRows(inner, ctx);
+  if (ctx.selecting) bindSelection(inner, ctx);
+  else bindRows(inner, ctx);
 
   const doneHead = inner.querySelector('[data-completed-toggle]');
   const toggleCompleted = () => {
@@ -173,11 +172,6 @@ export function renderList(container, ctx) {
     doneHead.setAttribute('aria-expanded', String(expand));
   };
   doneHead?.addEventListener('click', toggleCompleted);
-  doneHead?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    toggleCompleted();
-  });
 
   // 分组折叠
   inner.querySelectorAll('[data-section]').forEach((head) => {
@@ -187,17 +181,61 @@ export function renderList(container, ctx) {
       else collapsed.add(k);
       ctx.collapsedSections = collapsed;
       head.classList.toggle('collapsed');
+      head.setAttribute('aria-expanded', String(!collapsed.has(k)));
       const rows = head.nextElementSibling;
       if (rows) rows.style.display = collapsed.has(k) ? 'none' : '';
     });
   });
 
-  // 空白区域点击取消选中
-  container.addEventListener('mousedown', (e) => {
-    if (e.target === container || e.target.classList.contains('content-inner')) ctx.closeTask();
-  });
-
   return { total };
+}
+
+function bindSelection(inner, ctx) {
+  const bar = document.createElement('div');
+  bar.className = 'batch-bar';
+  bar.innerHTML = `<span class="batch-count" aria-live="polite"></span>
+    <button data-batch-action="date" title="调整日期">${icon('calendar', 18)}</button>
+    <button data-batch-action="move" title="移动到清单">${icon('folder', 18)}</button>
+    <button data-batch-action="priority" title="设置优先级">${icon('priority-3', 18)}</button>
+    <button data-batch-action="delete" title="删除">${icon('trash', 18)}</button>
+    <button data-cancel title="取消多选">${icon('close', 18)}</button>`;
+  inner.prepend(bar);
+  const ids = new Set();
+  const paint = () => {
+    bar.querySelector('.batch-count').textContent = `已选 ${ids.size} 项`;
+    bar.querySelectorAll('[data-batch-action]').forEach(b => b.disabled = !ids.size);
+  };
+  paint();
+  inner.querySelectorAll('.select-check').forEach(check => {
+    const row = check.closest('.task-row');
+    row.onclick = e => { if (e.target !== check) check.click(); };
+    check.onchange = () => {
+      if (check.checked) ids.add(row.dataset.id);
+      else ids.delete(row.dataset.id);
+      paint();
+    };
+  });
+  async function apply(change, label) {
+    const tasks = S.rootTasks().filter(t => ids.has(t.id));
+    tasks.forEach(change);
+    ctx.endSelection();
+    if (await S.save()) toast(`${label} · ${tasks.length} 项`);
+  }
+  bar.querySelector('[data-cancel]').onclick = ctx.endSelection;
+  bar.querySelector('[data-batch-action="date"]').onclick = e => menu(e.currentTarget,
+    ['顺延到今天', '顺延到明天', '移除日期'].map((label, i) => ({ label,
+      onClick: () => apply(t => S.reschedule(t.id, i === 2 ? null : addDays(startOfDay(), i)), label)
+    })));
+  bar.querySelector('[data-batch-action="move"]').onclick = e => menu(e.currentTarget,
+    S.projects(false).map(p => ({ label: p.name, onClick: () => apply(t => S.moveToProject(t.id, p.id), '已移动') })));
+  bar.querySelector('[data-batch-action="priority"]').onclick = e => menu(e.currentTarget,
+    QUADRANTS.map(({ title, priority }) => ({ label: title, icon: `priority-${priority}`,
+      onClick: () => apply(t => S.updateTask(t.id, { priority }), '已设置优先级') })));
+  bar.querySelector('[data-batch-action="delete"]').onclick = async () => {
+    if (await confirmDialog({ title: '删除任务', message: `将选中的 ${ids.size} 项任务移入垃圾桶？`, danger: true, okText: '删除' })) {
+      apply(t => S.removeTask(t.id), '已移入垃圾桶');
+    }
+  };
 }
 
 function emptyState(view, ctx) {

@@ -1,6 +1,7 @@
 """Lifecycle for the full task app embedded by the React workspace."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import shutil
@@ -12,10 +13,8 @@ from video_parser.core.paths import CACHE_DIR, ROOT
 
 APP_ROOT = ROOT / 'todo_app'
 SERVER = APP_ROOT / 'server.js'
-SEED = APP_ROOT / 'seed-store.json'
 DATA_ROOT = CACHE_DIR / 'todo-app'
-DATA_DIR = DATA_ROOT / 'data'
-STORE = DATA_DIR / 'store.json'
+DATA_DIR = Path(os.getenv('VIDEO_PARSER_TODO_DIR') or DATA_ROOT / 'data').resolve()
 PORT_FILE = DATA_DIR / 'port.txt'
 LOG_FILE = DATA_ROOT / 'server.log'
 
@@ -35,6 +34,24 @@ def _running() -> bool:
     return bool(_process and _process.poll() is None and _url)
 
 
+def command(action, payload, *, source='cli'):
+    if not isinstance(payload, dict):
+        raise ValueError('待办参数必须是 JSON 对象。')
+    result = subprocess.run([_node(), str(APP_ROOT / 'commands.mjs')], cwd=APP_ROOT,
+                            env=dict(os.environ, DIDA_DATA_DIR=str(DATA_DIR)),
+                            input=json.dumps({'action': action, 'payload': payload, 'source': source}, allow_nan=False),
+                            encoding='utf-8', capture_output=True, timeout=20,
+                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    if not result.stdout:
+        raise RuntimeError('待办命令执行失败，请检查本机 Node.js 和待办文件。')
+    response = json.loads(result.stdout)
+    if result.returncode:
+        if response.get('conflict'):
+            raise BlockingIOError(response['error'])
+        raise ValueError(response['error'])
+    return response
+
+
 def _start() -> str:
     global _process, _url
     if _running():
@@ -50,8 +67,6 @@ def _start() -> str:
         raise RuntimeError('待办清单应用文件不完整。')
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     DATA_ROOT.mkdir(parents=True, exist_ok=True)
-    if not STORE.is_file() and SEED.is_file():
-        shutil.copyfile(SEED, STORE)
     PORT_FILE.unlink(missing_ok=True)
     env = dict(os.environ, DIDA_DESKTOP_CHILD='1', DIDA_PORT='0',
                DIDA_DATA_DIR=str(DATA_DIR), PYTHONUTF8='1')

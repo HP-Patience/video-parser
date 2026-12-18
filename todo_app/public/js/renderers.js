@@ -30,22 +30,24 @@ export function dateLabel(task) {
 
 export function metaHtml(task, opts = {}) {
   const abandoned = task.status === 2 && task.abandoned ? `<span class="meta-chip abandoned">${icon('abandon', 13)}已放弃</span>` : '';
-  const pinned = task.pinnedTime ? `<span class="meta-chip">${icon('star', 13)}</span>` : '';
-  const repeat = task.repeat ? `<span class="meta-chip">${icon('repeat', 13)}</span>` : '';
+  const attribute = (ico, label) => `<span class="meta-chip" role="img" aria-label="${label}" title="${label}">${icon(ico, 13)}</span>`;
+  const attributes = (task.pinnedTime ? attribute('star', '置顶') : '')
+    + (task.repeat ? attribute('repeat', '重复') : '')
+    + (task.reminders?.length ? attribute('bell', '提醒') : '')
+    + (task.content?.trim() ? attribute('note', '备注') : '');
   const dl = dateLabel(task);
   const proj = opts.showList ? S.project(task.projectId) : null;
   const list = proj ? esc(String(proj.name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '')) : '';
-  const note = task.content && task.content.trim() ? `<span class="meta-chip">${icon('note', 13)}</span>` : '';
   const priority = quadrantPriority(task.priority);
-  const flag = `<span class="prio-flag p${priority}">${icon(`priority-${priority}`, 13)}</span>`;
+  const flag = `<span class="prio-flag p${priority}" role="img" aria-label="${quadrantFor(priority).title}" title="${quadrantFor(priority).title}">${icon(`priority-${priority}`, 13)}</span>`;
   if (opts.aligned) {
     const date = dl ? `<span class="meta-chip ${dl.cls}"${dl.cls.endsWith(' overdue') ? ' title="已过期"' : ''}><span>${esc(dl.text)}</span></span>` : '';
-    return `<span class="task-meta-date">${date}</span>${abandoned}
+    return `<span class="task-meta-date">${abandoned}${date}</span>
       <span class="meta-chip task-meta-list" title="${list}">${list}</span>
-      <span class="task-meta-icons">${flag}${pinned}${repeat}${note}</span>`;
+      <span class="task-meta-icons">${flag}${attributes}</span>`;
   }
   const date = dl ? `<span class="meta-chip ${dl.cls}">${esc(dl.text)}</span>` : '';
-  return abandoned + pinned + repeat + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + note + flag;
+  return abandoned + date + (proj ? `<span class="meta-chip">${list}</span>` : '') + flag + attributes;
 }
 
 export function sublineHtml(task) {
@@ -67,13 +69,14 @@ export function taskRowHtml(task, opts = {}) {
   const done = task.status === 2;
   const abandoned = done && task.abandoned;
   const priority = quadrantPriority(task.priority);
-  return `<div class="task-row${done ? ' done' : ''}${abandoned ? ' abandoned' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
-    <div class="check p${priority}" data-check>${checkIcon(11)}</div>
+  const titleTag = opts.selecting || task.deleted ? 'span' : 'button';
+  return `<div class="task-row${done ? ' done' : ''}${abandoned ? ' abandoned' : ''}${opts.selected ? ' selected' : ''}" data-id="${esc(task.id)}">
+    ${opts.selecting ? `<input type="checkbox" class="select-check" aria-label="选择 ${esc(task.title)}">` : `<button class="check p${priority}" data-check aria-pressed="${done}" aria-label="完成 ${esc(task.title)}" ${task.deleted ? 'disabled' : ''}>${checkIcon(11)}</button>`}
     <div class="task-main">
       <div class="task-line">
-        <div class="task-title">${highlight(task.title, opts.highlight)}</div>
+        <${titleTag} class="task-title">${highlight(task.title, opts.highlight)}</${titleTag}>
         <div class="task-meta">${metaHtml(task, { ...opts, aligned: true })}</div>
-        ${opts.noMore ? '' : `<button class="row-more" data-more>${icon('more', 15)}</button>`}
+        ${opts.noMore || opts.selecting ? '' : `<button class="row-more" data-more title="任务操作" aria-label="任务操作：${esc(task.title)}">${icon('more', 15)}</button>`}
       </div>
       ${sublineHtml(task)}
     </div>
@@ -101,7 +104,7 @@ export function bindRows(root, ctx, opts = {}) {
       if (e.target.closest('[data-check]')) return;
       if (e.target.closest('[data-more]')) return;
       if (e.target.closest('.task-children')) return;
-      ctx.openTask(id);
+      if (!S.task(id)?.deleted) ctx.openTask(id, { keyboard: e.detail === 0 });
     });
 
     row.querySelector('.task-children')?.addEventListener('change', (e) => {

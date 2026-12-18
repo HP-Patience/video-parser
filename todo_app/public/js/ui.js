@@ -21,16 +21,20 @@ export function toast(msg, ico = 'check', ms = 2200) {
 /* -------------------------------- 菜单 -------------------------------- */
 let openMenuEl = null;
 let openSubEl = null;
+let menuTrigger = null;
 let hoverTimer;
 let closeTimer;
 export function closeMenu() {
   clearTimeout(hoverTimer);
   clearTimeout(closeTimer);
+  const restore = openMenuEl?.contains(document.activeElement) || openSubEl?.contains(document.activeElement);
   if (openSubEl) { openSubEl.remove(); openSubEl = null; }
   if (openMenuEl) {
     openMenuEl.remove();
     openMenuEl = null;
   }
+  if (restore) menuTrigger?.focus({ preventScroll: true });
+  menuTrigger = null;
 }
 
 export function menu(anchor, items, opts = {}) {
@@ -114,7 +118,7 @@ export function menu(anchor, items, opts = {}) {
       box.appendChild(row);
       continue;
     }
-    const row = document.createElement('div');
+    const row = document.createElement('button');
     row.className = 'menu-item' + (it.danger ? ' danger' : '');
     if (typeof it.sub === 'function' || Array.isArray(it.sub)) branches.set(row, it.sub);
     row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
@@ -128,6 +132,7 @@ export function menu(anchor, items, opts = {}) {
       if (branches.has(row)) {
         origin = { x: e.clientX, y: e.clientY };
         activate(row, true);
+        if (!e.detail) openSubEl?.querySelector('button')?.focus({ preventScroll: true });
         return;
       }
       if (it.sub === true) { it.onClick?.(row); return; }
@@ -138,6 +143,7 @@ export function menu(anchor, items, opts = {}) {
   }
   document.body.appendChild(box);
   openMenuEl = box;
+  menuTrigger = anchor instanceof HTMLElement ? anchor : null;
 
   const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y, right: anchor.x, width: 0, height: 0 };
   const bw = box.offsetWidth;
@@ -153,6 +159,7 @@ export function menu(anchor, items, opts = {}) {
   if (top + bh > window.innerHeight - 8) top = Math.max(8, r.top - bh - 4);
   box.style.left = left + 'px';
   box.style.top = top + 'px';
+  box.querySelector('button')?.focus({ preventScroll: true });
   return box;
 }
 
@@ -167,7 +174,7 @@ function subMenu(rect, items) {
       box.appendChild(Object.assign(document.createElement('div'), { className: 'menu-sep' }));
       continue;
     }
-    const row = document.createElement('div');
+    const row = document.createElement('button');
     row.className = 'menu-item' + (it.danger ? ' danger' : '');
     row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
       it.checked ? `<span class="m-check">${icon('check', 15)}</span>` : ''
@@ -206,7 +213,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && openMenuEl) { closeMenu(); e.stopImmediatePropagation(); }
 }, true);
 window.addEventListener('resize', closeMenu);
-document.addEventListener('scroll', closeMenu, true);
+document.addEventListener('scroll', e => {
+  if (!openMenuEl?.contains(e.target) && !openSubEl?.contains(e.target)) closeMenu();
+}, true);
 // 供外部（如详情面板）在关闭前判断菜单归属
 export function isMenuOpen() {
   return !!openMenuEl;
@@ -308,6 +317,7 @@ export function datePicker(anchor, opts = {}) {
   box.style.cssText = 'padding:0;width:284px;';
   document.body.appendChild(box);
   openMenuEl = box;
+  menuTrigger = anchor;
 
   function render() {
     const first = new Date(view.getFullYear(), view.getMonth(), 1);
@@ -426,6 +436,7 @@ export function datePicker(anchor, opts = {}) {
   if (top + bh > window.innerHeight - 8) top = Math.max(8, r.top - bh - 4);
   box.style.left = left + 'px';
   box.style.top = top + 'px';
+  box.querySelector('[data-day]')?.focus({ preventScroll: true });
   return box;
 }
 

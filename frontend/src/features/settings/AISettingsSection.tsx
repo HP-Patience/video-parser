@@ -4,6 +4,7 @@ import type { AIProvider, AISettings, AIRuntimeStatus, AITestTarget, AITestResul
 import LocalAIStartup, { launchError, launchPayload, toLaunchDraft } from './LocalAIStartup';
 import type { LaunchDraft } from './LocalAIStartup';
 import LocalAIRuntime from './LocalAIRuntime';
+import TodoPlanner from '../todo/TodoPlanner';
 
 type Draft = { id?: string; name: string; provider: string; base_url: string; model: string; models: string[];
   api_key: string; clear_key: boolean; price_input: string; price_output: string };
@@ -190,7 +191,8 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
     if (option && !option.disabled) void runTests([option]);
   };
   const filteredModels = discovered.filter(model => model.toLowerCase().includes(search.toLowerCase()));
-  return <section aria-labelledby="settings-ai" className="settings-ai ai-providers model-source">
+  return <>
+  <section aria-labelledby="settings-ai" className="settings-ai ai-providers model-source">
     <div className="model-source-row ai-provider-heading"><div className="model-source-copy"><h3 id="settings-ai">模型供应商</h3><span className="model-source-state">{providers.length} 家供应商</span></div>
       {!draft && <button type="button" disabled={busy || legacy} onClick={() => editProvider()}>新增供应商</button>}</div>
     {legacy && <p className="settings-hint">后端版本较旧，当前显示原有单服务配置。升级后可新增供应商、获取模型列表并保存多个模型。</p>}
@@ -248,5 +250,10 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
           : <p className="error-text" role="alert">工作台后端尚未加载启动配置功能，请关闭旧工作台终端后重新打开 start-web.cmd；模型终端不用关闭。</p>}
       </>}
     </div>}
-  </section>;
+  </section>
+  <section className="model-source todo-planner-settings" aria-labelledby="settings-todo-planner">
+    <h3 id="settings-todo-planner">待办规划</h3>
+    <TodoPlanner key={JSON.stringify([saved.base_url, saved.model])} entry={saved} />
+  </section>
+  </>;
 }

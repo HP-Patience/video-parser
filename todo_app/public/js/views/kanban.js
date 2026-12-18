@@ -1,8 +1,9 @@
 // 看板视图：按清单 / 四象限 / 标签 / 日期 分组
 import { icon, checkIcon } from '../icons.js';
 import { S } from '../store.js';
-import { esc, dayKey, addDays, startOfDay, isSameDay } from '../util.js';
-import { dateLabel, metaHtml } from '../renderers.js';
+import { esc, addDays, startOfDay, weekStartDate } from '../util.js';
+import { metaHtml } from '../renderers.js';
+import { datePicker } from '../ui.js';
 import { collectTasks } from './list.js';
 import { bindTaskDrag } from '../task-drag.js';
 import { QUADRANTS } from '../quadrants.js';
@@ -22,7 +23,7 @@ export function renderKanban(container, ctx) {
   let cols = [];
 
   if (groupBy === 'project') {
-    const projects = S.projects().filter((p) => !p.closed);
+    const projects = S.projects().filter(p => !p.closed || tasks.some(t => t.projectId === p.id));
     cols = projects
       .map((p) => ({ key: p.id, name: p.name, color: p.color || '#4772FA', tasks: tasks.filter((t) => t.projectId === p.id) }));
   } else if (groupBy === 'priority') {
@@ -38,25 +39,28 @@ export function renderKanban(container, ctx) {
     cols.push({ key: '__none', name: '无标签', color: 'var(--text-3)', tasks: tasks.filter((t) => !(t.tags || []).length) });
   } else {
     const defs = [
-      { key: 'overdue', name: '已过期', color: 'var(--p1)' },
+      { key: 'overdue', name: '已逾期', color: 'var(--p1)' },
       { key: 'today', name: '今天', color: '#f5a623' },
       { key: 'tomorrow', name: '明天', color: 'var(--accent)' },
       { key: 'week', name: '本周', color: 'var(--text-2)' },
       { key: 'later', name: '以后', color: 'var(--text-3)' },
       { key: 'none', name: '未安排', color: 'var(--text-3)' }
     ];
+    const today = startOfDay();
+    const tomorrow = addDays(today, 1);
+    const nextWeek = addDays(weekStartDate(today, S.settings.weekStart), 7);
     const bucket = (t) => {
       if (!t.dueDate) return 'none';
-      const diff = Math.round((startOfDay(t.dueDate) - startOfDay()) / 86400000);
-      if (diff < 0) return 'overdue';
-      if (diff === 0) return 'today';
-      if (diff === 1) return 'tomorrow';
-      if (diff < 7) return 'week';
+      if (t.dueDate < today) return 'overdue';
+      if (t.dueDate < tomorrow) return 'today';
+      if (t.dueDate < addDays(tomorrow, 1)) return 'tomorrow';
+      if (t.dueDate < nextWeek) return 'week';
       return 'later';
     };
     cols = defs.map((d) => ({ key: d.key, name: d.name, color: d.color, tasks: tasks.filter((t) => bucket(t) === d.key) }));
   }
 
+  if (!S.settings.showEmptyColumns) cols = cols.filter(c => c.tasks.length);
   const tools = document.getElementById('view-tools');
   tools.innerHTML = `<div class="row">
       <span style="font-size:12px;color:var(--text-3);margin-right:6px">分组</span>
@@ -72,6 +76,17 @@ export function renderKanban(container, ctx) {
       </div>
     </div>`;
 
+  tools.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    groupByMap[key] = b.dataset.g;
+    ctx.refreshList();
+  });
+
+  if (!cols.length) {
+    container.innerHTML = `<div class="empty-wrap kb-empty">暂无任务<button class="btn primary">${icon('plus', 16)}添加任务</button></div>`;
+    container.querySelector('button').onclick = () => document.getElementById('qa-input').focus();
+    return;
+  }
+
   container.innerHTML = `<div class="kb-wrap">
     <div class="kanban" style="--kb-count:${Math.max(1, cols.length)}">
       ${cols
@@ -81,16 +96,16 @@ export function renderKanban(container, ctx) {
           <span style="width:8px;height:8px;border-radius:2px;background:${c.color}"></span>
           <span>${esc(c.name)}</span><span class="cnt">${c.tasks.length}</span>
           <span class="spacer"></span>
-          <button class="icon-btn" data-addcol style="width:22px;height:22px">${icon('plus', 14)}</button>
+          <button class="icon-btn" data-addcol title="添加任务" style="width:22px;height:22px">${icon('plus', 14)}</button>
         </div>
         <div class="kb-cards">
           ${c.tasks
             .map(
               (t) => `<div class="kb-card" data-id="${t.id}">
-              <div class="check${t.priority ? ' p' + t.priority : ''}" data-check>${checkIcon(10)}</div>
+              <button class="check${t.priority ? ' p' + t.priority : ''}" data-check aria-label="完成 ${esc(t.title)}">${checkIcon(10)}</button>
               <div style="flex:1;min-width:0">
-                <div class="kb-title">${esc(t.title)}</div>
-                ${metaHtml(t, { hideTags: true }) ? `<div class="kb-meta">${metaHtml(t, { hideTags: true })}</div>` : ''}
+                <button class="kb-title">${esc(t.title)}</button>
+                <div class="kb-meta">${metaHtml(t)}</div>
               </div>
             </div>`
             )
@@ -102,13 +117,6 @@ export function renderKanban(container, ctx) {
         .join('')}
     </div></div>`;
 
-  tools.querySelectorAll('[data-g]').forEach((b) =>
-    b.addEventListener('click', () => {
-      groupByMap[key] = b.dataset.g;
-      ctx.refreshList();
-    })
-  );
-
   container.querySelectorAll('.kb-card').forEach((card) => {
     const id = card.dataset.id;
     card.querySelector('[data-check]').addEventListener('click', (e) => {
@@ -117,7 +125,7 @@ export function renderKanban(container, ctx) {
     });
     card.addEventListener('click', (e) => {
       if (e.button !== 0) return;
-      ctx.openTask(id);
+      ctx.openTask(id, { keyboard: e.detail === 0 });
     });
     card.addEventListener('contextmenu', (e) => {
       e.preventDefault();
@@ -127,15 +135,31 @@ export function renderKanban(container, ctx) {
     });
   });
 
-  container.querySelectorAll('.kb-col').forEach((col) => {
-    col.querySelector('[data-addcol]').addEventListener('click', (e) => {
-      e.stopPropagation();
-      const v = prompt('新任务标题');
-      if (!v) return;
-      const t = S.addTask({ title: v, projectId: S.inboxId() });
-      applyDrop(t.id, col.dataset.col, groupBy);
+  // 模糊日期列在用户确认前不创建任务、不调整顺序。
+  function place(col, { id, title, source, target, after }) {
+    const colKey = col.dataset.col;
+    const changeColumn = col !== source;
+    const commit = (day, allDay) => {
+      if (!id) {
+        const projectId = view.type === 'project' ? view.id : S.inboxId();
+        const tags = view.type === 'tag' ? [view.id] : [];
+        const dueDate = view.type === 'smart' && ['today', 'week'].includes(view.id) ? +startOfDay() : null;
+        id = S.addTask({ title, projectId, tags, dueDate }).id;
+      }
+      if (changeColumn && groupBy === 'date') S.reschedule(id, day, allDay);
+      else if (changeColumn) applyDrop(id, colKey, groupBy);
+      if (target) S.reorderBoardTask(id, target, after);
       ctx.refreshAll();
-    });
+    };
+    if (!changeColumn || groupBy !== 'date') return commit();
+    if (colKey === 'none') return commit(null);
+    if (colKey === 'today' || colKey === 'tomorrow') return commit(addDays(startOfDay(), colKey === 'today' ? 0 : 1));
+    const task = id && S.task(id);
+    datePicker(col.querySelector('.kb-col-head'), { value: task?.dueDate, allDay: task?.allDay, onPick: commit });
+  }
+
+  container.querySelectorAll('.kb-col').forEach((col) => {
+    col.querySelector('[data-addcol]').onclick = () => col.querySelector('.kb-add').click();
     col.querySelector('.kb-add').addEventListener('click', () => {
       const cardBox = col.querySelector('.kb-cards');
       const input = document.createElement('input');
@@ -145,17 +169,18 @@ export function renderKanban(container, ctx) {
       cardBox.appendChild(input);
       input.focus();
       const commit = () => {
+        if (!input.isConnected) return;
         const v = input.value.trim();
+        input.removeEventListener('blur', commit);
         input.remove();
         if (!v) return;
-        const t = S.addTask({ title: v, projectId: S.inboxId() });
-        applyDrop(t.id, col.dataset.col, groupBy);
-        ctx.refreshAll();
+        place(col, { title: v });
       };
       input.addEventListener('blur', commit);
       input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
         if (e.key === 'Enter') commit();
-        if (e.key === 'Escape') input.remove();
+        if (e.key === 'Escape') { input.value = ''; input.blur(); }
       });
     });
   });
@@ -163,9 +188,7 @@ export function renderKanban(container, ctx) {
     item: '.kb-card', zone: '.kb-col',
     list: (col) => col.querySelector('.kb-cards'),
     commit(id, col, source, target, after) {
-      if (col !== source) applyDrop(id, col.dataset.col, groupBy);
-      if (target) S.reorderBoardTask(id, target, after);
-      ctx.refreshAll();
+      place(col, { id, source, target, after });
     }
   });
 }
@@ -185,14 +208,5 @@ function applyDrop(taskId, colKey, groupBy) {
       tags.add(colKey);
       S.updateTask(taskId, { tags: Array.from(tags) });
     }
-  } else {
-    const today = startOfDay();
-    let d = null;
-    if (colKey === 'today') d = today;
-    else if (colKey === 'tomorrow') d = addDays(today, 1);
-    else if (colKey === 'week') d = addDays(today, 3);
-    else if (colKey === 'later') d = addDays(today, 10);
-    else if (colKey === 'overdue') d = addDays(today, -1);
-    S.updateTask(taskId, { dueDate: d ? d.getTime() : null });
   }
 }

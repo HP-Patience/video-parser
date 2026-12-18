@@ -10,11 +10,26 @@ export const S = {
 
   async init() {
     const res = await fetch(API, { cache: 'no-store' });
+    if (!res.ok) throw new Error('待办数据读取失败');
     this.state = await res.json();
     this.migrate();
     // 记一份基线：保存时服务端用它做三路合并，避免覆盖别的入口（如 CLI）写的数据
     this.base = this.snapshotBase();
     return this.state;
+  },
+
+  async syncExternal(canRefresh) {
+    const rev = this.state.rev;
+    const idle = () => !this._dirty && !this._saving && this.state.rev === rev && canRefresh();
+    if (!idle()) return false;
+    const res = await fetch(`${API}?since=${rev}`, { cache: 'no-store' });
+    if (!res.ok || res.status === 204) return false;
+    const latest = await res.json();
+    if (!idle() || latest.rev === rev) return false;
+    this.state = latest;
+    this.migrate();
+    this.base = this.snapshotBase();
+    return true;
   },
 
   /** 三路合并用的基线快照（只含需要按 id 合并的集合） */
@@ -41,7 +56,6 @@ export const S = {
     st.pomodoros.forEach((p) => delete p.habitId);
     if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
     if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
-    if (st.settings.showDetail == null) st.settings.showDetail = true;
     if (typeof st.settings.panelCollapsed !== 'boolean') st.settings.panelCollapsed = false;
     if (!st.settings.panelGroups || typeof st.settings.panelGroups !== 'object') st.settings.panelGroups = {};
     if (typeof st.settings.panelGroups.projects !== 'boolean') st.settings.panelGroups.projects = false;
@@ -121,6 +135,7 @@ export const S = {
       const j = await res.json().catch(() => null);
       // 基线是刚发出去的快照，不包含请求途中发生的编辑。
       this.base = submitted;
+      if (j && !j.merged) this.state.rev = j.rev;
       if (j && j.merged) this.emit('external-change');
       this.emit('saved');
       return true;
@@ -201,8 +216,8 @@ export const S = {
   },
 
   todayTasks(includeCompleted = false) {
-    const end = endOfDay().getTime();
-    return this.rootTasks(includeCompleted).filter((t) => t.dueDate && t.dueDate <= end);
+    const now = new Date();
+    return this.rootTasks(includeCompleted).filter((t) => isSameDay(t.dueDate, now));
   },
 
   weekTasks(includeCompleted = false) {
@@ -255,7 +270,6 @@ export const S = {
         if (view.id === 'inbox') return this.byProject(this.inboxId()).length;
         if (view.id === 'today') return this.todayTasks().length;
         if (view.id === 'week') return this.weekTasks().length;
-        if (view.id === 'calendar') return this.weekTasks().length;
         if (view.id === 'matrix') return this.tasks().length;
         if (view.id === 'abandoned') return this.abandonedTasks().length;
         return 0;
@@ -321,6 +335,26 @@ export const S = {
     return t;
   },
 
+  reschedule(id, day, allDay) {
+    const t = this.task(id);
+    if (!t) return;
+    const date = day == null ? null : new Date(day);
+    if (allDay == null) {
+      allDay = !t.dueDate || t.allDay;
+      if (date && !allDay) {
+        const old = new Date(t.dueDate);
+        date.setHours(old.getHours(), old.getMinutes(), old.getSeconds(), old.getMilliseconds());
+      }
+    }
+    const dueDate = date ? (allDay ? startOfDay(date) : date).getTime() : null;
+    const patch = { dueDate, allDay: !date || allDay };
+    if (t.startDate != null) patch.startDate = date ? t.startDate + (dueDate - t.dueDate) : null;
+    if (t.dueDate && t.reminders.length) {
+      patch.reminders = date ? t.reminders.map(r => ({ ...r, at: r.at + (dueDate - t.dueDate) })) : [];
+    }
+    this.updateTask(id, patch);
+  },
+
   toggleTask(id) {
     const t = this.task(id);
     if (!t) return;
@@ -348,12 +382,9 @@ export const S = {
           modifiedTime: Date.now()
         });
         this.state.tasks.push(history);
-        t.dueDate = next;
-        if (t.startDate) t.startDate = next;
-        t.modifiedTime = Date.now();
-        this.touch();
+        this.reschedule(id, next, t.allDay);
         this._doneSound();
-        return { repeated: true, next };
+        return { repeated: true, next: t.dueDate };
       }
     }
     t.status = 2;

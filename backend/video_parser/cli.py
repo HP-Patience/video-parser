@@ -11,6 +11,10 @@ COMMANDS = videos.COMMANDS
 
 
 def execute(args):
+    if args.command == 'todo':
+        from video_parser.services.todo_app import command
+        raw = sys.stdin.buffer.read().decode('utf-8-sig') if args.payload == '-' else args.payload
+        return command(args.action, json.loads(raw))
     if args.command=='doctor':
         result=videos.doctor()
         if args.deep:
@@ -46,6 +50,10 @@ def build_parser():
     parser = argparse.ArgumentParser(description='视频解析、下载和画面分析 CLI（无需启动 Web 服务）')
     parser.add_argument('--json', action='store_true', help='输出供程序读取的 JSON')
     commands = parser.add_subparsers(dest='command', required=True)
+    todo = commands.add_parser('todo', help='本地待办清单与规划记录')
+    todo.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
+    todo.add_argument('action', help='list/get/add/update/done/delete/apply/context/history/review 等，详见 todo-planner Skill')
+    todo.add_argument('payload', nargs='?', default='{}', help='JSON 对象；- 从标准输入读取 UTF-8 JSON')
     for name, description in COMMANDS.items():
         command = commands.add_parser(name, help=description, description=description)
         command.add_argument('--json', action='store_true', default=argparse.SUPPRESS)

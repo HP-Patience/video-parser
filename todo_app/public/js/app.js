@@ -12,7 +12,6 @@ import { renderPomodoro, startFocusOn, closeImmersive } from './views/pomodoro.j
 import { renderCalendar } from './views/calendar.js';
 import { renderMatrix } from './views/matrix.js';
 import { renderStats } from './views/stats.js';
-import { renderAssistant } from './views/assistant.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 import { animateTaskExit, cancelTaskExit } from './task-motion.js';
@@ -43,8 +42,8 @@ const quickInput = document.getElementById('quick-input');
 const quickHint = document.getElementById('quick-hint');
 let hostTheme = new URLSearchParams(location.search).get('theme');
 
-const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'stats', 'assistant'];
-const SMART_VIEWS = new Set(['today', 'week', 'inbox', 'all', 'completed', 'abandoned', 'trash', 'calendar', 'matrix', 'pomodoro', 'stats', 'assistant']);
+const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'stats'];
+const ARCHIVE = ['abandoned', 'completed', 'trash'];
 
 function isNarrowLayout() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -53,28 +52,42 @@ function isNarrowLayout() {
 function applyPanelState() {
   panelEl.classList.toggle('collapsed', !isNarrowLayout() && Boolean(S.settings.panelCollapsed));
   if (!isNarrowLayout()) document.body.classList.remove('panel-open');
+  panelEl.inert = isNarrowLayout() && !document.body.classList.contains('panel-open');
+}
+
+function togglePanel(open) {
+  if (isNarrowLayout()) document.body.classList.toggle('panel-open', open);
+  else {
+    S.settings.panelCollapsed = !open;
+    S.touch();
+  }
+  applyPanelState();
+  renderTopbar();
+  const target = open ? panelEl.querySelector('.active .p-name') || panelEl.querySelector('.p-name') : topPanel.querySelector('[data-act="panel"]');
+  target?.focus({ preventScroll: true });
 }
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
   today: { name: '今天', ico: 'today' },
-  week: { name: '最近 7 天', ico: 'week' },
+  week: { name: '计划', ico: 'week' },
   all: { name: '所有', ico: 'list' },
   calendar: { name: '日历', ico: 'calendar' },
   matrix: { name: '四象限', ico: 'matrix' },
   pomodoro: { name: '番茄专注', ico: 'timer' },
   stats: { name: '统计', ico: 'chart' },
-  assistant: { name: '滴答助手', ico: 'sparkle' },
-  completed: { name: '已完成', ico: 'check' },
+  completed: { name: '已完成', ico: 'checkCircle' },
   abandoned: { name: '已放弃', ico: 'abandon' },
   trash: { name: '垃圾桶', ico: 'trash' }
 };
 
 const TODAY = { type: 'smart', id: 'today' };
 let view = TODAY;
+let searchOrigin = null;
 let selectedTaskId = null;
 let searchQuery = '';
-let collapsedSections = new Set();
+let collapsedSections = new Set(['week-ahead']);
+let selecting = false;
 let mdPreview = true;
 let lastMenuAnchor = null;
 
@@ -87,6 +100,7 @@ function viewKey(v = view) {
   return v.type === 'smart' ? 'smart:' + v.id : v.type + ':' + v.id;
 }
 function getViewMode() {
+  if (view.type === 'smart' && ARCHIVE.includes(view.id)) return 'list';
   const modes = S.settings.viewModes || (S.settings.viewModes = {});
   return modes[viewKey()] === 'kanban' ? 'kanban' : 'list';
 }
@@ -100,6 +114,8 @@ const ctx = {
   get view() { return view; },
   get selectedTaskId() { return selectedTaskId; },
   get searchQuery() { return searchQuery; },
+  get selecting() { return selecting; },
+  endSelection: () => { selecting = false; refreshAll(); },
   get collapsedSections() { return collapsedSections; },
   set collapsedSections(v) { collapsedSections = v; },
   get mdPreview() { return mdPreview; },
@@ -141,7 +157,7 @@ window.addEventListener('message', (event) => {
   if (event.data?.type !== 'video-parser-theme') return;
   if (event.data.theme !== 'light' && event.data.theme !== 'dark') return;
   hostTheme = event.data.theme;
-  applyTheme();
+  if (S.state) applyTheme();
 });
 
 /* ------------------------------ 图标导航栏 ------------------------------ */
@@ -154,9 +170,9 @@ const OFFICIAL_META_28 = ['list-sidebar', 'calendar-sidebar', 'matrix-sidebar', 
 function railItem({ key, ico, off, count, active, cls = '', title, act }) {
   const name = off || ico;
   const body = name === 'pomodoro-circle' ? POMO_CIRCLE : icon(name, OFFICIAL_META_28.includes(name) ? 28 : 20);
-  return `<div class="rail-item ${cls}${active ? ' active' : ''}" ${key ? `data-view="${key}"` : ''} ${
+  return `<button class="rail-item ${cls}${active ? ' active' : ''}" ${active ? 'aria-current="page"' : ''} ${key ? `data-view="${key}"` : ''} ${
     act ? `data-act="${act}"` : ''
-  } title="${esc(title || '')}">${body}${count ? `<span class="r-count">${count}</span>` : ''}</div>`;
+  } title="${esc(title || '')}">${body}${count ? `<span class="r-count">${count}</span>` : ''}</button>`;
 }
 
 function renderRail() {
@@ -165,12 +181,12 @@ function renderRail() {
 
   // 参考滴答清单：左侧图标栏承载全局视图，清单面板承载内容导航与分类。
   railMain.innerHTML = [
-    railItem({ act: 'tasks', off: 'list-sidebar', active: k === 'smart:today', cls: 'task-rail', title: '任务' }),
+    railItem({ act: 'tasks', off: 'list-sidebar', active: view.type !== 'smart' || !FULL_WIDTH.includes(view.id), cls: 'task-rail', title: '任务' }),
     railItem({ key: 'smart:calendar', off: 'calendar-sidebar', active: k === 'smart:calendar', title: '日历' }),
     railItem({ key: 'smart:matrix', off: 'matrix-sidebar', active: k === 'smart:matrix', title: '四象限' }),
     railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
     railItem({ key: 'smart:stats', ico: 'chart', active: k === 'smart:stats', title: '统计' }),
-    railItem({ key: 'smart:assistant', ico: 'sparkle', active: k === 'smart:assistant', title: '滴答助手' })
+    `<button class="rail-item" data-act="search" title="搜索" aria-label="搜索">${icon('search-sidebar', 28)}</button>`
   ].join('');
 
   railFoot.innerHTML = '';
@@ -186,6 +202,7 @@ function renderRail() {
       }
       const [type, ...rest] = node.dataset.view.split(':');
       setView({ type, id: rest.join(':') });
+      railMain.querySelector('[aria-current]')?.focus({ preventScroll: true });
     });
   });
   document.querySelectorAll('.rail-item[data-act]').forEach((node) => {
@@ -193,14 +210,7 @@ function renderRail() {
       const act = node.dataset.act;
       if (act === 'tasks') {
         setView(TODAY);
-        if (isNarrowLayout()) {
-          document.body.classList.add('panel-open');
-        } else {
-          S.settings.panelCollapsed = false;
-          S.touch();
-          applyPanelState();
-        }
-        renderTopbar();
+        togglePanel(true);
       }
       if (act === 'search') openSearch();
       if (act === 'settings') openSettings();
@@ -228,16 +238,16 @@ function renderPanel() {
 
   const row = (key, name, opts = {}) => {
     const active = k === key;
-    return `<div class="p-item${active ? ' active' : ''}" data-view="${key}">
+    return `<div class="p-item${active ? ' active' : ''}" data-view="${esc(key)}">
       ${opts.calendarLabel ? `<span class="p-ico">${datedCalendarIcon(opts.calendarLabel)}</span>` : opts.emoji ? `<span class="p-emoji" aria-hidden="true">${esc(opts.emoji)}</span>` : opts.ico ? `<span class="p-ico">${icon(opts.ico, 18)}</span>` : ''}
-      <span class="p-name">${esc(name)}</span>
+      <button class="p-name" ${active ? 'aria-current="page"' : ''}>${esc(name)}</button>
       ${opts.count ? `<span class="p-count">${opts.count}</span>` : ''}
-      ${opts.more ? `<button class="p-more" data-more="${opts.more}">${icon('more', 15)}</button>` : ''}
+      ${opts.more ? `<button class="p-more" data-more="${esc(opts.more)}" aria-label="更多操作：${esc(name)}">${icon('more', 15)}</button>` : ''}
     </div>`;
   };
 
   const group = (key, label, action, body, collapsible = false) => {
-    const collapsed = collapsible && collapsedGroups[key] === true;
+    const collapsed = collapsible && (collapsedGroups[key] ?? (key === 'archive'));
     return `<div class="p-group${collapsible ? ' p-group-collapsible' : ''}${collapsed ? ' is-collapsed' : ''}" data-group="${key}">
       <div class="p-group-head">
         ${collapsible
@@ -256,6 +266,7 @@ function renderPanel() {
   panelNav.innerHTML = `
     ${row('smart:inbox', '收集箱', { ico: 'inbox', count: S.byProject(S.inboxId()).length })}
     ${row('smart:today', '今天', { calendarLabel: today.getDate(), count: S.todayTasks().length })}
+    ${row('smart:week', SMART.week.name, { ico: SMART.week.ico, count: S.weekTasks().length })}
     <div class="p-sep"></div>
 
     ${group('projects', '清单', 'add-project', projects
@@ -288,10 +299,10 @@ function renderPanel() {
         })).join(''))
     : '';
 
-  panelFoot.innerHTML = `
-    ${row('smart:abandoned', '已放弃', { ico: 'abandon', count: S.abandonedTasks().length })}
-    ${row('smart:completed', '已完成', { ico: 'checkCircle' })}
-    ${row('smart:trash', '垃圾桶', { ico: 'trash' })}`;
+  const counts = { abandoned: S.abandonedTasks().length, completed: S.completedTasks().length, trash: S.trashTasks().length };
+  panelFoot.innerHTML = group('archive', '归档与恢复', '', ARCHIVE.map(id =>
+    row('smart:' + id, SMART[id].name, { ico: SMART[id].ico, count: counts[id] })
+  ).join(''), true);
 
   panelEl.querySelectorAll('.p-item[data-view]').forEach((node) => {
     const name = node.querySelector('.p-name');
@@ -303,13 +314,15 @@ function renderPanel() {
       if (e.target.closest('[data-more]')) return;
       const [type, ...rest] = node.dataset.view.split(':');
       setView({ type, id: rest.join(':') });
+      const target = isNarrowLayout() ? topPanel.querySelector('[data-act="panel"]') : panelEl.querySelector('[aria-current]');
+      target?.focus({ preventScroll: true });
     });
   });
 
-  panelNav.querySelectorAll('[data-group-toggle]').forEach((btn) => {
+  panelEl.querySelectorAll('[data-group-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.groupToggle;
-      const collapsed = !(S.settings.panelGroups[key] === true);
+      const collapsed = btn.getAttribute('aria-expanded') === 'true';
       S.settings.panelGroups[key] = collapsed;
       S.touch();
       btn.setAttribute('aria-expanded', String(!collapsed));
@@ -385,8 +398,8 @@ function renderTopbar() {
   const n = view.type === 'smart' && view.id === 'completed' ? S.completedTasks().length
     : view.type === 'smart' && view.id === 'abandoned' ? S.abandonedTasks().length
     : view.type === 'smart' && view.id === 'trash' ? S.trashTasks().length
-    : view.type === 'smart' && view.id === 'calendar' ? S.weekTasks().length
     : view.type === 'smart' && view.id === 'matrix' ? S.tasks().length
+    : view.type === 'smart' && view.id === 'today' ? S.todayTasks().length
     : fullWidth ? 0 : collectTasks(view, ctx).length;
   topCount.textContent = n ? n : '';
 
@@ -395,29 +408,32 @@ function renderTopbar() {
     ? document.body.classList.contains('panel-open')
     : !S.settings.panelCollapsed;
   topPanel.innerHTML = `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`;
+  if (searchOrigin) {
+    topPanel.insertAdjacentHTML('beforeend', `<button class="icon-btn" data-back title="返回原视图">${icon('chevronLeft', 20)}</button>`);
+    topPanel.querySelector('[data-back]').onclick = () => setView(searchOrigin);
+  }
   if (!fullWidth) {
+    if (getViewMode() === 'list' && !(view.type === 'smart' && ARCHIVE.includes(view.id))) {
+      actions.push(`<button class="icon-btn${selecting ? ' active' : ''}" data-act="select" title="多选任务" aria-pressed="${selecting}">${icon('checkCircle', 20)}</button>`);
+    }
     actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('display', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
   }
   topActions.innerHTML = actions.join('');
+  topActions.querySelector('[data-act="select"]')?.addEventListener('click', () => {
+    if (selectedTaskId) closeTask();
+    selecting = !selecting;
+    refreshAll();
+    topActions.querySelector('[data-act="select"]').focus();
+  });
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
-  topPanel.querySelector('[data-act="panel"]')?.addEventListener('click', () => {
-    if (isNarrowLayout()) {
-      document.body.classList.toggle('panel-open');
-      renderTopbar();
-      return;
-    }
-    S.settings.panelCollapsed = !S.settings.panelCollapsed;
-    S.touch();
-    applyPanelState();
-    renderTopbar();
-  });
+  topPanel.querySelector('[data-act="panel"]').onclick = () => togglePanel(!panelExpanded);
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
 
-  addbarWrap.classList.toggle('hidden', fullWidth);
+  addbarWrap.classList.toggle('hidden', fullWidth || selecting || S.settings.showAddbar === false);
 }
 
 function openSortMenu(anchor) {
@@ -458,10 +474,8 @@ function openSortMenu(anchor) {
 
 function openViewMenu(anchor) {
   const items = [];
-  const isList = !(view.type === 'smart' && FULL_WIDTH.includes(view.id));
-  if (isList) {
+  if (view.type !== 'smart' || !ARCHIVE.includes(view.id)) {
     const mode = getViewMode();
-    // 原版：标题「视图」+ 三个图标横排，分隔线，再是开关项
     items.push({ label2: '视图' });
     items.push({
       icons: [
@@ -470,21 +484,22 @@ function openViewMenu(anchor) {
       ]
     });
     items.push({ sep: true });
+    if (mode === 'kanban') {
+      items.push({ label: '显示空列', checked: S.settings.showEmptyColumns, onClick: () => {
+        S.settings.showEmptyColumns = !S.settings.showEmptyColumns;
+        S.touch();
+        refreshAll();
+      } });
+    }
     items.push({
       label: S.settings.showCompleted ? '隐藏已完成' : '显示已完成',
       icon: 'checkCircle',
       onClick: () => { S.settings.showCompleted = !S.settings.showCompleted; S.touch(); refreshAll(); }
     });
-    items.push({
-      label: '显示详细',
-      icon: 'rows',
-      checked: S.settings.showDetail,
-      onClick: () => { S.settings.showDetail = !S.settings.showDetail; S.touch(); refreshAll(); }
-    });
-    items.push({ label: '显示设置', icon: 'display', onClick: () => openDisplaySettings() });
-    items.push({ label: '打印', icon: 'printer', hint: '打印标题和内容', onClick: () => window.print() });
-    items.push({ sep: true });
   }
+  items.push({ label: SMART.all.name, icon: SMART.all.ico, checked: viewKey() === 'smart:all', onClick: () => setView({ type: 'smart', id: 'all' }) });
+  items.push({ label: '打印', icon: 'printer', hint: '打印标题和内容', onClick: () => window.print() });
+  items.push({ sep: true });
   if (view.type === 'project') {
     const p = S.project(view.id);
     items.push({ label: '编辑清单', icon: 'edit', onClick: () => projectDialog(p) });
@@ -610,14 +625,13 @@ function renderContent() {
     if (view.id === 'matrix') return renderMatrix(contentEl, ctx);
     if (view.id === 'pomodoro') return renderPomodoro(contentEl, ctx);
     if (view.id === 'stats') return renderStats(contentEl, ctx);
-    if (view.id === 'assistant') return renderAssistant(contentEl, ctx);
   }
   if (mode === 'kanban') return renderKanban(contentEl, ctx);
   return renderList(contentEl, ctx);
 }
 
 function refreshAll() {
-  const fullWidth = view.type === 'smart' && FULL_WIDTH.includes(view.id);
+  if (getViewMode() === 'kanban') selecting = false;
   // 官方：四象限视图整页底色 #fafafa，标题为 20px/600
   const isMatrix = view.type === 'smart' && view.id === 'matrix';
   document.body.classList.toggle('view-matrix', isMatrix);
@@ -628,20 +642,22 @@ function refreshAll() {
   renderPanel();
   applyPanelState();
   renderTopbar();
-  addbarWrap.classList.toggle('hidden', fullWidth || S.settings.showAddbar === false);
   viewTools.innerHTML = '';
   renderContent();
   renderDetail(detailEl, ctx);
 }
 
-function setView(v) {
+function setView(v, fromSearch = false) {
   const valid =
-    (v.type === 'smart' && SMART_VIEWS.has(v.id)) ||
+    (v.type === 'smart' && Object.hasOwn(SMART, v.id)) ||
     (v.type === 'project' && Boolean(S.project(v.id))) ||
     (v.type === 'tag' && S.tagNames().includes(v.id)) ||
     (v.type === 'filter' && (S.state.filters || []).some((filter) => filter.id === v.id));
   if (!valid) return;
+  searchOrigin = fromSearch && viewKey(v) !== viewKey() ? view : null;
+  document.body.classList.remove('panel-open');
   closeImmersive();
+  selecting = false;
   view = v;
   searchQuery = '';
   saveView();
@@ -650,7 +666,7 @@ function setView(v) {
 }
 
 function isPopover() {
-  return S.settings.detailStyle !== 'sidebar';
+  return window.innerWidth < 1180 || S.settings.detailStyle !== 'sidebar';
 }
 
 function positionDetail() {
@@ -686,7 +702,6 @@ function positionDetail() {
   top = Math.max(12, Math.min(top, H - ch - 12));
   detailEl.style.left = left + 'px';
   detailEl.style.top = top + 'px';
-  detailEl.style.width = cw + 'px';
 }
 
 function openTask(id, opts = {}) {
@@ -699,6 +714,7 @@ function openTask(id, opts = {}) {
   contentEl.querySelectorAll('.selected').forEach((r) => r.classList.remove('selected'));
   const row = contentEl.querySelector(`.task-row[data-id="${id}"], .kb-card[data-id="${id}"]`);
   if (row) row.classList.add('selected');
+  if (opts.keyboard) detailEl.querySelector('.dc-date')?.focus({ preventScroll: true });
   if (opts.focusTitle) {
     setTimeout(() => {
       const ta = detailEl.querySelector('.dc-title');
@@ -711,11 +727,14 @@ function openTask(id, opts = {}) {
 }
 
 function closeTask() {
+  const returnFocus = detailEl.contains(document.activeElement);
+  const title = contentEl.querySelector('.task-row.selected .task-title, .kb-card.selected .kb-title');
   S.pruneEmpty();
   selectedTaskId = null;
   detailEl.classList.add('hidden');
   detailEl.innerHTML = '';
   contentEl.querySelectorAll('.selected').forEach((r) => r.classList.remove('selected'));
+  if (returnFocus) title?.focus({ preventScroll: true });
 }
 
 /* ------------------------------ 任务菜单 ------------------------------ */
@@ -1026,13 +1045,16 @@ document.addEventListener('keydown', (e) => {
   if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); S.save().then(() => toast('已保存')); return; }
   if (e.key === 'Escape') {
     if (document.body.classList.contains('panel-open')) {
-      document.body.classList.remove('panel-open');
-      return;
+      return togglePanel(false);
     }
     if (!document.getElementById('palette').classList.contains('hidden')) return closePalette();
     if (document.querySelector('.search-panel')) return closeSearch();
     if (document.getElementById('modal-root').children.length) return;
     if (selectedTaskId) return closeTask();
+    if (selecting) {
+      ctx.endSelection();
+      return topActions.querySelector('[data-act="select"]')?.focus();
+    }
     return;
   }
   if (isTyping(document.activeElement)) return;
@@ -1098,9 +1120,9 @@ function closePalette() {
 }
 function buildPalette(q) {
   const items = [];
-  const addView = (id, label, ico) => items.push({ label, icon: ico, hint: '前往', run: () => setView({ type: 'smart', id }) });
-  addView('today', '今天', 'today');
-  addView('pomodoro', '番茄专注', 'timer');
+  for (const [id, meta] of Object.entries(SMART)) {
+    items.push({ label: meta.name, icon: meta.ico, hint: '前往', run: () => setView({ type: 'smart', id }) });
+  }
   items.push({ label: '新建任务', icon: 'plus', hint: 'Alt+Shift+A', run: () => { addbarWrap.classList.remove('hidden'); qaInput.focus(); } });
   items.push({ label: '新建清单', icon: 'folder', run: () => newProjectDialog() });
   items.push({ label: '设置', icon: 'settings', run: () => openSettings() });
@@ -1111,30 +1133,27 @@ function buildPalette(q) {
     }
     return items.filter((it) => it.label.toLowerCase().includes(ql) || (it.hint || '').includes(q));
   }
-  return items.slice(0, 12);
+  return items;
 }
 
 /* -------------------------------- 搜索 -------------------------------- */
 function openSearch() {
   if (document.querySelector('.search-panel')) return;
-  let tab = 'task';
+  closePalette();
+  if (document.body.classList.contains('panel-open')) togglePanel(false);
   const panel = document.createElement('div');
   panel.className = 'search-panel';
   panel.innerHTML = `<div class="search-card">
       <div class="sc-head">
         <span class="sc-ico">${icon('search', 17)}</span>
-        <input placeholder="搜索" />
-        <button class="icon-btn" data-close>${icon('close', 16)}</button>
-      </div>
-      <div class="sc-tabs">
-        <button data-tab="task" class="on">任务</button>
+        <input placeholder="搜索任务、清单或标签" aria-label="搜索任务、清单或标签" />
+        <button class="icon-btn" data-close title="关闭搜索">${icon('close', 16)}</button>
       </div>
       <div class="sc-body"></div>
     </div>`;
   document.body.appendChild(panel);
   const input = panel.querySelector('input');
   const body = panel.querySelector('.sc-body');
-  const paintTabs = () => panel.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
 
   const emptyHtml = `<div class="sc-empty">
       <svg width="120" height="100" viewBox="0 0 120 100" fill="none">
@@ -1151,50 +1170,35 @@ function openSearch() {
   const run = (q) => {
     const query = q.trim().toLowerCase();
     if (!query) { body.innerHTML = emptyHtml; return; }
-    if (tab === 'list') {
-      const projects = S.projects().filter((p) => p.name.toLowerCase().includes(query));
-      const tags = S.tagNames().filter((t) => t.toLowerCase().includes(query));
-      let html = '';
-      if (projects.length) {
-        html += `<div class="search-group">清单</div>`;
-        html += projects.map((p) => `<div class="palette-item" data-proj="${p.id}"><span class="pi-ico">${icon('folder', 17)}</span>${esc(p.name)}<span class="pi-hint">${S.byProject(p.id).length} 项</span></div>`).join('');
-      }
-      if (tags.length) {
-        html += `<div class="search-group">标签</div>`;
-        html += tags.map((t) => `<div class="palette-item" data-tag="${esc(t)}"><span class="pi-ico">${icon('tag', 17)}</span>#${esc(t)}<span class="pi-hint">${S.tasksWithTag(t).length} 项</span></div>`).join('');
-      }
-      body.innerHTML = html || `<div class="palette-empty">没有匹配的清单</div>`;
-    } else {
-      const tasks = S.rootTasks(true).filter((t) => (t.title + ' ' + (t.content || '') + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(query));
-      body.innerHTML = tasks.length
-        ? tasks.map((t) => {
-            const dl = t.dueDate ? dateLabel(t) : null;
-            const proj = S.project(t.projectId);
-            return `<div class="palette-item" data-task="${t.id}">
-              <span class="pi-ico">${icon(t.abandoned ? 'abandon' : t.status === 2 ? 'checkCircle' : 'list', 17)}</span>
-              <span style="${t.status === 2 ? 'text-decoration:line-through;color:var(--text-3)' : ''}">${esc(t.title)}</span>
-              <span class="pi-hint">${esc(proj ? proj.name : '')}${dl ? ' · ' + esc(dl.text) : ''}</span></div>`;
-          }).join('')
-        : `<div class="palette-empty">没有匹配的任务</div>`;
-    }
-    body.querySelectorAll('[data-task]').forEach((n) => n.addEventListener('click', () => {
-      const id = n.dataset.task;
-      closeSearch();
-      const t = S.task(id);
-      if (t) setView({ type: 'project', id: t.projectId });
-      setTimeout(() => openTask(id), 30);
-    }));
-    body.querySelectorAll('[data-proj]').forEach((n) => n.addEventListener('click', () => { closeSearch(); setView({ type: 'project', id: n.dataset.proj }); }));
-    body.querySelectorAll('[data-tag]').forEach((n) => n.addEventListener('click', () => { closeSearch(); setView({ type: 'tag', id: n.dataset.tag }); }));
+    const matches = text => text.toLowerCase().includes(query);
+    const projects = S.projects().filter(p => matches(p.name));
+    const tags = S.tagNames().filter(t => matches('#' + t));
+    const tasks = S.rootTasks(true).filter(t => matches(`${t.title} ${t.content || ''} ${(t.tags || []).join(' ')}`));
+    const group = (label, rows) => rows.length ? `<div class="search-group">${label}</div>${rows.join('')}` : '';
+    const result = (type, id, ico, label, hint) => `<button class="palette-item" data-${type}="${esc(id)}">
+      <span class="pi-ico">${icon(ico, 17)}</span><span>${esc(label)}</span><span class="pi-hint">${esc(hint)}</span></button>`;
+    const html = group('清单', projects.map(p => result('proj', p.id, 'folder', p.name, `${S.byProject(p.id).length} 项`)))
+      + group('标签', tags.map(t => result('tag', t, 'tag', '#' + t, `${S.tasksWithTag(t).length} 项`)))
+      + group('任务', tasks.map(t => {
+        const state = t.abandoned ? SMART.abandoned : t.status === 2 ? SMART.completed : { name: '未完成', ico: 'list' };
+        const hint = [state.name, S.project(t.projectId)?.name, dateLabel(t)?.text || '未安排日期'].filter(Boolean).join(' · ');
+        return result('task', t.id, state.ico, t.title, hint);
+      }));
+    body.innerHTML = html || '<div class="palette-empty">没有匹配的任务、清单或标签</div>';
   };
 
-  panel.querySelectorAll('[data-tab]').forEach((b) =>
-    b.addEventListener('click', () => { tab = b.dataset.tab; paintTabs(); run(input.value); input.focus(); })
-  );
+  body.addEventListener('click', e => {
+    const item = e.target.closest('button');
+    if (!item) return;
+    const { task, proj, tag } = item.dataset;
+    closeSearch();
+    if (task) return openTask(task);
+    if (selectedTaskId) closeTask();
+    setView(proj ? { type: 'project', id: proj } : { type: 'tag', id: tag }, true);
+  });
   input.addEventListener('input', () => run(input.value));
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSearch();
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing) {
       const first = body.querySelector('[data-task],[data-proj],[data-tag]');
       if (first) first.click();
     }
@@ -1625,22 +1629,13 @@ async function boot() {
     closeTask();
   });
   // 窗口宽度不足时，详情自动从侧边栏切换为弹窗（原版「显示设置」里的说明）
-  const NARROW = 1180;
-  const syncDetailStyle = () => {
-    const narrow = window.innerWidth < NARROW;
-    detailEl.classList.toggle('popover', narrow || isPopover());
-    if (selectedTaskId) positionDetail();
-  };
   window.addEventListener('resize', () => {
-    syncDetailStyle();
+    detailEl.classList.toggle('popover', isPopover());
     applyPanelState();
     renderTopbar();
     positionDetail();
   });
-  document.getElementById('panel-backdrop')?.addEventListener('click', () => {
-    document.body.classList.remove('panel-open');
-    renderTopbar();
-  });
+  document.getElementById('panel-backdrop')?.addEventListener('click', () => togglePanel(false));
   contentEl.addEventListener('scroll', () => positionDetail());
 
   window.addEventListener('beforeunload', () => S.flush());
@@ -1648,6 +1643,14 @@ async function boot() {
     if (document.visibilityState === 'hidden' && !tauriWindow()) S.flush();
   });
   S.on('save-error', () => toast('保存失败，请检查本地服务是否在运行', 'info'));
+  async function syncTasks() {
+    const idle = () => !document.hidden && !selectedTaskId && !selecting &&
+      !document.querySelector('.modal, .menu, input:focus, textarea:focus, [contenteditable]:focus');
+    try {
+      if (await S.syncExternal(idle)) refreshAll();
+    } catch (error) { console.warn('待办同步失败', error); }
+  }
+  setInterval(syncTasks, 2500);
 
   if (window.Notification && Notification.permission === 'default') {
     setTimeout(() => Notification.requestPermission().catch(() => {}), 4000);
