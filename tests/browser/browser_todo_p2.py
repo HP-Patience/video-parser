@@ -44,7 +44,7 @@ class TodoP2(TodoBrowserCase):
                 const [title, meta, sub, more] = boxes.map(x => x.getBoundingClientRect());
                 const rect = row.getBoundingClientRect();
                 return [boxes.every(x => x.scrollWidth <= x.clientWidth + 1 && x.scrollHeight <= x.clientHeight + 1),
-                    title.bottom <= meta.top || title.right <= meta.left,
+                    meta.top <= title.top + 1 && meta.left > title.left,
                     sub.top >= meta.bottom && sub.bottom <= rect.bottom,
                     more.right <= rect.right && meta.right <= rect.right];
             }''')
@@ -52,12 +52,37 @@ class TodoP2(TodoBrowserCase):
             height = p.locator('.task-row').filter(has_text='晨跑').first.bounding_box()['height']
             self.assertTrue(36 <= height <= (88 if width == 390 else 48), (width, height))
 
+    def test_task_header_aligns_with_sidebar_top(self):
+        p = self.page
+        sidebar_row_top = p.locator('#panel-nav .p-item').first.bounding_box()['y']
+        header_content_top = p.locator('.tb-inner').bounding_box()['y']
+        self.assertLessEqual(abs(sidebar_row_top - header_content_top), 1,
+                             (sidebar_row_top, header_content_top))
+
     def test_sidebar_title_height(self):
         p = self.page
         p.evaluate('DIDA.S.settings.detailStyle = "sidebar"')
         p.locator('.task-row').filter(has_text='写产品').first.click()
         expect(p.locator('#detail-card')).to_have_css('width', '420px')
         self.assertLess(p.locator('.dc-title').bounding_box()['height'], 40)
+
+    def test_panel_toggle_preserves_open_detail(self):
+        p = self.page
+        for style in ('sidebar', 'popover'):
+            p.evaluate('style => { DIDA.S.settings.detailStyle = style; DIDA.refreshAll(); }', style)
+            p.locator('.task-row').filter(has_text='写产品').first.click()
+            card = p.locator('#detail-card')
+            expect(card).to_be_visible()
+            title = card.locator('.dc-title').input_value()
+
+            p.locator('.tb-panel-toggle').click()
+            expect(card).to_be_visible()
+            expect(card.locator('.dc-title')).to_have_value(title)
+            p.locator('.tb-panel-toggle').click()
+            expect(card).to_be_visible()
+            expect(card.locator('.dc-title')).to_have_value(title)
+
+            card.locator('[data-act="close"]').click()
 
     def test_mobile_check_visibility(self):
         p = self.page

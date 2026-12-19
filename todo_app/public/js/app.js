@@ -50,7 +50,8 @@ function isNarrowLayout() {
 }
 
 function applyPanelState() {
-  panelEl.classList.toggle('collapsed', !isNarrowLayout() && Boolean(S.settings.panelCollapsed));
+  const taskView = !(view.type === 'smart' && FULL_WIDTH.includes(view.id));
+  panelEl.classList.toggle('collapsed', !taskView || (!isNarrowLayout() && Boolean(S.settings.panelCollapsed)));
   if (!isNarrowLayout()) document.body.classList.remove('panel-open');
   panelEl.inert = isNarrowLayout() && !document.body.classList.contains('panel-open');
 }
@@ -278,19 +279,19 @@ function renderPanel() {
             more: p.id
           })
         )
-        .join(''), true)}
+        .join('') || '<div class="p-empty">暂无清单</div>', true)}
 
     ${group('tags', '标签', 'add-tag',
         tags.length
           ? tags
               .map((t) => row('tag:' + t, '#' + t, { count: S.tasksWithTag(t).length, more: 't:' + t }))
               .join('')
-          : `<div class="p-hint">以标签的维度展示不同清单的任务，在添加任务时输入 <b>#</b> 可快速添加标签</div>`, true)}
+          : '<div class="p-empty">暂无标签</div>', true)}
 
     ${group('filters', '过滤器', 'add-filter',
         filters.length
           ? filters.map((f) => row('filter:' + f.id, f.name, { ico: 'filter', count: S.applyFilter(f.id).length, more: 'f:' + f.id })).join('')
-          : `<div class="p-hint">根据清单、时间、四象限、标签等过滤出特定的任务</div>`, true)}`;
+          : '<div class="p-empty">暂无过滤器</div>', true)}`;
   panelNav.innerHTML += archivedProjects.length
     ? group('archived', '已归档', '', archivedProjects.map((p) => row('project:' + p.id, nameOfProject(p.name), {
           emoji: emojiOfName(p.name),
@@ -404,10 +405,13 @@ function renderTopbar() {
   topCount.textContent = n ? n : '';
 
   const actions = [];
+  const taskView = !(view.type === 'smart' && FULL_WIDTH.includes(view.id));
   const panelExpanded = isNarrowLayout()
     ? document.body.classList.contains('panel-open')
     : !S.settings.panelCollapsed;
-  topPanel.innerHTML = `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`;
+  topPanel.innerHTML = taskView
+    ? `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`
+    : '';
   if (searchOrigin) {
     topPanel.insertAdjacentHTML('beforeend', `<button class="icon-btn" data-back title="返回原视图">${icon('chevronLeft', 20)}</button>`);
     topPanel.querySelector('[data-back]').onclick = () => setView(searchOrigin);
@@ -429,7 +433,7 @@ function renderTopbar() {
   });
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
-  topPanel.querySelector('[data-act="panel"]').onclick = () => togglePanel(!panelExpanded);
+  topPanel.querySelector('[data-act="panel"]')?.addEventListener('click', () => togglePanel(!panelExpanded));
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
 
@@ -1624,6 +1628,7 @@ async function boot() {
   document.addEventListener('mousedown', (e) => {
     if (!selectedTaskId) return;
     if (detailEl.contains(e.target)) return;
+    if (e.target.closest('#tb-panel-slot')) return;
     if (e.target.closest('.menu, .modal, .palette, .search-panel')) return;
     if (e.target.closest('.task-row, .kb-card, .tl-row, .cal-task')) return;
     closeTask();

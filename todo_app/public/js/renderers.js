@@ -56,13 +56,7 @@ export function sublineHtml(task) {
   const done = kids.filter((k) => k.status === 2 && !k.abandoned).length;
   const pct = Math.round((done / kids.length) * 100);
   return `<div class="task-sub"><span class="sub-count">${icon('list', 11)}<span>${done}/${kids.length}</span>
-    <span class="bar"><i style="width:${pct}%"></i></span></span></div>
-    <div class="task-children"><div>
-      ${kids.map((kid) => `<label class="sub-item${kid.status === 2 && !kid.abandoned ? ' done' : ''}">
-        <input type="checkbox" data-child-check="${esc(kid.id)}"${kid.status === 2 && !kid.abandoned ? ' checked' : ''}>
-        <span class="sub-title">${esc(kid.title)}</span>
-      </label>`).join('')}
-    </div></div>`;
+    <span class="bar"><i style="width:${pct}%"></i></span></span></div>`;
 }
 
 export function taskRowHtml(task, opts = {}) {
@@ -103,13 +97,7 @@ export function bindRows(root, ctx, opts = {}) {
     row.addEventListener('click', (e) => {
       if (e.target.closest('[data-check]')) return;
       if (e.target.closest('[data-more]')) return;
-      if (e.target.closest('.task-children')) return;
       if (!S.task(id)?.deleted) ctx.openTask(id, { keyboard: e.detail === 0 });
-    });
-
-    row.querySelector('.task-children')?.addEventListener('change', (e) => {
-      S.toggleTask(e.target.dataset.childCheck);
-      ctx.refresh();
     });
 
     row.querySelector('[data-check]')?.addEventListener('click', (e) => {

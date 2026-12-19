@@ -26,6 +26,44 @@ class TodoBrowserCase(unittest.TestCase):
 
 
 class TodoP1(TodoBrowserCase):
+    def test_sidebar_groups_use_compact_empty_states(self):
+        p = self.page
+        state = p.evaluate('''() => {
+            const {S, refreshAll} = window.DIDA;
+            S.state.tasks = [];
+            S.state.projects = S.state.projects.filter((project) => project.isInbox);
+            S.state.tags = [];
+            S.state.filters = [];
+            refreshAll();
+            return {
+                projects: document.querySelector('[data-group="projects"] .p-group-body').textContent.trim(),
+                tags: document.querySelector('[data-group="tags"] .p-group-body').textContent.trim(),
+                filters: document.querySelector('[data-group="filters"] .p-group-body').textContent.trim(),
+                hints: document.querySelectorAll('.p-hint').length
+            };
+        }''')
+        self.assertEqual(state, {
+            'projects': '暂无清单',
+            'tags': '暂无标签',
+            'filters': '暂无过滤器',
+            'hints': 0
+        })
+
+    def test_task_list_does_not_expand_subtasks(self):
+        p = self.page
+        parent_id = p.evaluate('''() => {
+            const {S, refreshAll} = window.DIDA;
+            const parent = S.addTask({title: '列表父任务', dueDate: Date.now()});
+            S.addTask({title: '列表子任务', parentId: parent.id});
+            refreshAll();
+            return parent.id;
+        }''')
+
+        p.locator(f'.task-row[data-id="{parent_id}"]').click()
+        expect(p.locator('.task-row.selected .task-children')).to_have_count(0)
+        expect(p.locator('#detail-card')).to_contain_text('列表子任务')
+        expect(p.locator('#detail-card')).to_contain_text('子任务')
+
     def test_display(self):
         p = self.page
         for key in ('smart:today', 'project:p_work', 'tag:重要', 'filter:f1', 'smart:today'):
@@ -42,6 +80,11 @@ class TodoP1(TodoBrowserCase):
             else:
                 p.keyboard.press('Escape')
         self.assertFalse(p.evaluate('"showDetail" in DIDA.S.settings'))
+
+    def test_add_input_has_no_blue_focus_outline(self):
+        input_ = self.page.locator('#qa-input')
+        input_.focus()
+        expect(input_).to_have_css('outline-style', 'none')
 
     def test_navigation(self):
         p = self.page
@@ -60,6 +103,17 @@ class TodoP1(TodoBrowserCase):
         p.locator('.palette-input').fill('计划')
         p.keyboard.press('Enter')
         expect(p.locator('#tb-name')).to_have_text('计划')
+
+    def test_non_task_views_hide_task_panel(self):
+        p = self.page
+        for view_id in ('calendar', 'matrix', 'pomodoro', 'stats'):
+            p.locator(f'.rail-item[data-view="smart:{view_id}"]').click()
+            expect(p.locator('#panel')).to_be_hidden()
+            expect(p.locator('.tb-panel-toggle')).to_have_count(0)
+
+        p.locator('.rail-item.task-rail').click()
+        expect(p.locator('#panel')).to_be_visible()
+        expect(p.locator('.tb-panel-toggle')).to_have_count(1)
 
     def test_archive(self):
         p = self.page
