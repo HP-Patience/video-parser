@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { Media } from '../../lib/api';
 import { workspaceUrl } from '../../lib/api-base';
-import { t } from '../../lib/i18n';
 import { chapterTime } from '../analysis/chapters';
 import { backupKey, clearBackup, errorText, noteId, readBackup, studyPath, studyRequest, writeBackup } from './studyApi';
 import type { NoteDraft, PersonalNote } from './studyApi';
@@ -28,7 +27,9 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('正在读取个人笔记…'), [error, setError] = useState('');
   const [pasting, setPasting] = useState(false), [imageError, setImageError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<PersonalNote | null>(null), [deleteError, setDeleteError] = useState('');
   const current = useRef<NoteDraft | null>(null), mounted = useRef(false), editor = useRef<HTMLTextAreaElement>(null);
+  const confirmDialog = useRef<HTMLDialogElement>(null);
   const inFlight = useRef<Promise<boolean> | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const key = backupKey(projectId, media.resource, 'notes'), path = studyPath(projectId, 'notes');
   const removeTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
@@ -162,7 +163,8 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
   async function closeEditor() {
     removeTimer();
     const value = current.current;
-    if (!value || (!value.text.trim() && !value.images?.length)) { stage(null); setError(''); setStatus('已关闭编辑'); return; }
+    if (!value) return;
+    if (!value.text.trim() && !value.images?.length) { stage(null); setError(''); setStatus('已关闭编辑'); return; }
     if (value.dirty) {
       const ok = await flush();
       if (!ok || !mounted.current || current.current?.dirty) return;
@@ -170,17 +172,17 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
     stage(null); setError(''); setStatus('已关闭编辑');
   }
   async function remove(note: PersonalNote) {
-    if (!window.confirm(t('确定删除这条个人笔记？此操作不能撤销。'))) return;
-    if (!(await flush()) || !mounted.current) return;
     const latest = current.current?.id === note.id ? current.current : note;
-    setSaving(true); setError('');
+    if (current.current?.id === note.id) removeTimer();
+    setSaving(true); setDeleteError('');
     try {
       await studyRequest(path + '/' + note.id + '/delete', { resource: media.resource, expected_revision: latest.revision });
       if (!mounted.current) return;
       setNotes(previous => previous.filter(item => item.id !== note.id));
       if (current.current?.id === note.id) stage(null);
+      setDeleteTarget(null);
       setStatus('笔记已删除');
-    } catch (reason) { if (mounted.current) setError(errorText(reason)); }
+    } catch (reason) { if (mounted.current) setDeleteError(errorText(reason)); }
     finally { if (mounted.current) setSaving(false); }
   }
   function copyAsNew() {
@@ -188,6 +190,12 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
     stage({ ...current.current, id: noteId(), revision: 0, dirty: true, editing: false });
     setError(''); void flush();
   }
+  useEffect(() => {
+    const dialog = confirmDialog.current;
+    if (!dialog) return;
+    if (deleteTarget && !dialog.open) dialog.showModal();
+    else if (!deleteTarget && dialog.open) dialog.close();
+  }, [deleteTarget]);
   return <section className="timestamp-notes" aria-label="我的时间戳笔记">
     {!!notes.length && <div className="timestamp-notes-tools">
       <span>{`${notes.length} 条笔记`}</span>
@@ -205,7 +213,7 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
       <div className="timestamp-note-meta"><button type="button" className="timestamp-note-seek" onClick={() => onSeek(note.time)} aria-label={`跳到笔记 ${chapterTime(note.time)}`}><Icon name="play" /><time>{chapterTime(note.time)}</time></button>
         <NoteMenu label={`更多操作 · ${chapterTime(note.time)}`} trigger={<Icon name="ellipsis" />}>
           <button type="button" disabled={saving || pasting} onClick={() => { void start(note); }} aria-label={`编辑 ${chapterTime(note.time)} 的笔记`}><Icon name="pencil" />编辑</button>
-          <button type="button" disabled={saving} onClick={() => { void remove(note); }} aria-label={`删除 ${chapterTime(note.time)} 的笔记`}><Icon name="trash-2" />删除</button>
+          <button type="button" disabled={saving} onClick={() => { setDeleteError(''); setDeleteTarget(note); }} aria-label={`删除 ${chapterTime(note.time)} 的笔记`}><Icon name="trash-2" />删除</button>
         </NoteMenu></div>
       {!!note.text && <p><MathText text={note.text} /></p>}
       <ImageTray projectId={projectId} images={note.images ?? []} label={`${chapterTime(note.time)} 的笔记图片`} /></li>)}</ol>
@@ -237,9 +245,19 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek }: P
       {imageError && <p className="error-text" role="alert">{imageError}</p>}
       <div className="timestamp-note-editor-actions"><small>{(draft?.text.length ?? 0)} / 5000</small>
         {draft && (!!draft.text.trim() || !!draft.images?.length) && <button type="button" disabled={saving || !draft.dirty} onClick={() => { void flush(); }} aria-label="立即保存笔记" title="立即保存笔记"><Icon name="save" /></button>}
-        {draft?.editing
-          ? <button type="button" disabled={saving || pasting} onClick={() => { void closeEditor(); }}>完成</button>
+        {draft
+          ? <button type="button" disabled={saving || pasting} onClick={() => { void closeEditor(); }}>确认</button>
           : <button type="button" disabled={loading || saving || pasting} onClick={() => { void start(); }}><Icon name="plus" />记下当前时刻</button>}</div>
     </div>
+    <dialog ref={confirmDialog} className="timestamp-note-confirm-dialog" aria-labelledby="timestamp-note-delete-title" aria-describedby="timestamp-note-delete-description"
+      onCancel={event => { event.preventDefault(); if (!saving) setDeleteTarget(null); }} onClose={() => setDeleteTarget(null)}>
+      <h2 id="timestamp-note-delete-title">确认删除</h2>
+      <p id="timestamp-note-delete-description">确定删除这条个人笔记？此操作不能撤销。</p>
+      {deleteError && <p className="timestamp-note-confirm-error" role="alert">{deleteError}</p>}
+      <div className="timestamp-note-confirm-actions">
+        <button type="button" disabled={saving} onClick={() => setDeleteTarget(null)}>取消</button>
+        <button type="button" className="danger-button" disabled={saving} onClick={() => { if (deleteTarget) void remove(deleteTarget); }}>确认删除</button>
+      </div>
+    </dialog>
   </section>;
 }

@@ -47,3 +47,14 @@
 }
 .timestamp-note-menu:popover-open { display: grid; }
 .modern-app .timestamp-notes .timestamp-note-menu :is(button, a) { justify-content: flex-start; gap: 9px; color: var(--color-text); padding: 8px 12px; }
+
+.timestamp-note-confirm-dialog {
+  width: min(420px, calc(100% - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 20px; box-sizing: border-box; overflow: auto;
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+.timestamp-note-confirm-dialog::backdrop { background: var(--color-overlay); }
+.timestamp-note-confirm-dialog h2 { margin: 0; font-size: var(--font-size-section); }
+.timestamp-note-confirm-dialog p { margin: 10px 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.65; }
+.timestamp-note-confirm-dialog .timestamp-note-confirm-error { color: var(--color-text); overflow-wrap: anywhere; }
+.timestamp-note-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }

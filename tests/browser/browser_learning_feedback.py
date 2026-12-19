@@ -55,7 +55,17 @@ def fixture_type():
                 if '/study/notes' in path:
                     if method == 'GET':
                         return route.fulfill(json={'notes': list(self.notes.values())})
-                    if method == 'POST' and not path.endswith('/delete'):
+                    if method == 'POST' and path.endswith('/delete'):
+                        body = route.request.post_data_json
+                        self.assertEqual(body['resource'], self.resource)
+                        identifier = path.split('/')[-2]
+                        previous = self.notes.get(identifier)
+                        self.assertIsNotNone(previous)
+                        self.assertEqual(body['expected_revision'], previous['revision'])
+                        del self.notes[identifier]
+                        self.requests.append((method, path.removeprefix('/api/workspace'), body))
+                        return route.fulfill(json={'deleted': identifier})
+                    if method == 'POST':
                         body = route.request.post_data_json
                         self.assertEqual(body['resource'], self.resource)
                         identifier = path.rsplit('/', 1)[1]

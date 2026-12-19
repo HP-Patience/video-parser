@@ -105,6 +105,9 @@ class NotesUiTrimTests(unittest.TestCase):
                         for i in (1, 2)}
         self.notes()
         self.create.click()
+        confirm = self.panel.get_by_role('button', name='确认', exact=True)
+        expect(confirm).to_be_visible()
+        expect(self.create).to_be_hidden()
         editor = self.panel.locator('textarea')
         self.panel.get_by_role('button', name='更多操作 · 00:02').click()
         self.panel.get_by_role('button', name='编辑 00:02 的笔记').click()
@@ -116,7 +119,8 @@ class NotesUiTrimTests(unittest.TestCase):
         self.panel.get_by_role('button', name='编辑 00:01 的笔记').click()
         expect(editor).to_have_value('笔记 1')
         expect(self.panel.locator('.timestamp-note-draft time')).to_have_text('00:01')
-        self.panel.get_by_role('button', name='完成', exact=True).click()
+        expect(self.panel.get_by_role('button', name='确认', exact=True)).to_be_visible()
+        self.panel.get_by_role('button', name='确认', exact=True).click()
         expect(editor).to_be_empty()
         expect(self.create).to_be_enabled()
         self.assertEqual([(n['time'], n['text'], n['revision']) for n in self.f.notes.values()],
@@ -130,11 +134,15 @@ class NotesUiTrimTests(unittest.TestCase):
         editor.press('Control+Enter')
         expect(editor).to_have_value('第一行\n第二行', timeout=1000)
         self.assertEqual(editor.evaluate('e => e.selectionStart'), 4)
+        confirm = self.panel.get_by_role('button', name='确认', exact=True)
+        expect(confirm).to_be_visible()
+        expect(self.create).to_be_hidden()
         editor.dispatch_event('keydown', {'key': 'Enter', 'isComposing': True})
         expect(editor).to_have_value('第一行\n第二行')
         editor.press('Enter')
         expect(editor).to_be_empty()
         expect(self.panel.locator('.timestamp-note-draft')).to_have_count(0)
+        expect(confirm).to_have_count(0)
         expect(self.panel.locator('.timestamp-notes-list li')).to_have_count(1)
         self.assertEqual(next(iter(self.f.notes.values()))['text'], '第一行\n第二行')
         self.panel.get_by_role('button', name='更多操作').click()
@@ -144,6 +152,50 @@ class NotesUiTrimTests(unittest.TestCase):
         expect(editor).to_be_empty()
         expect(self.create).to_be_enabled()
         expect(self.panel.locator('.timestamp-notes-list > li > p')).to_have_text(['修改后的笔记'])
+
+    def test_delete_uses_themed_centered_dialog_and_works_with_a_blank_draft(self):
+        self.f.notes = {str(i) * 32: {'id': str(i) * 32, 'time': i, 'text': f'笔记 {i}', 'revision': 1}
+                        for i in (1, 2)}
+        self.notes()
+        self.create.click()
+        row = self.panel.locator('.timestamp-notes-list li').last
+        row.get_by_role('button', name='更多操作').click()
+        row.get_by_role('button', name='删除 00:02 的笔记', exact=True).click()
+        dialog = self.page.locator('dialog.timestamp-note-confirm-dialog')
+        expect(dialog).to_be_visible()
+        expect(dialog.get_by_role('heading', name='确认删除', exact=True)).to_be_visible()
+        expect(dialog).to_contain_text('确定删除这条个人笔记？此操作不能撤销。')
+        for theme in ('dark', 'light'):
+            self.page.evaluate('(theme) => { document.documentElement.dataset.theme = theme; }', theme)
+            for width in (1440, 390):
+                self.page.set_viewport_size({'width': width, 'height': 1000})
+                box = dialog.bounding_box()
+                viewport = self.page.evaluate('({ width: document.body.getBoundingClientRect().width, height: window.innerHeight })')
+                self.assertAlmostEqual(box['x'] + box['width'] / 2, viewport['width'] / 2, delta=2)
+                self.assertAlmostEqual(box['y'] + box['height'] / 2, viewport['height'] / 2, delta=2)
+                self.assertLessEqual(box['width'], viewport['width'] - 32)
+                colors = dialog.evaluate("""(element) => ({
+                    dialog: getComputedStyle(element).backgroundColor,
+                    panel: getComputedStyle(document.querySelector('.timestamp-notes')).backgroundColor
+                })""")
+                self.assertEqual(colors['dialog'], colors['panel'])
+                if width == 1440:
+                    self.page.screenshot(path=str(self.f.output / f'notes-delete-dialog-{theme}.png'), full_page=False)
+        self.page.set_viewport_size({'width': 1440, 'height': 1000})
+        dialog.get_by_role('button', name='取消', exact=True).click()
+        expect(dialog).to_be_hidden()
+        expect(self.panel.locator('.timestamp-notes-list li')).to_have_count(2)
+        cat = self.f.notes[str(2) * 32]
+        row.get_by_role('button', name='更多操作').click()
+        row.get_by_role('button', name='删除 00:02 的笔记', exact=True).click()
+        expect(dialog).to_be_visible()
+        dialog.get_by_role('button', name='确认删除', exact=True).click()
+        expect(dialog).to_be_hidden()
+        expect(self.panel.locator('.timestamp-notes-list li')).to_have_count(1)
+        self.assertNotIn(cat['id'], self.f.notes)
+        self.assertTrue(any(method == 'POST' and path.endswith(f"/notes/{cat['id']}/delete")
+                            and body == {'resource': self.f.resource, 'expected_revision': cat['revision']}
+                            for method, path, body in self.f.requests))
 
     def test_timestamp_action_is_inside_notes_and_uses_current_time(self):
         self.notes()
