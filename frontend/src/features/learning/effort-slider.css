@@ -20,13 +20,14 @@
 }
 .effort-heading, .effort-scale, .effort-marks { display: flex; align-items: center; justify-content: space-between; }
 .effort-heading { margin-bottom: 8px; }
-.effort-scale { margin-top: 6px; }
+.effort-scale { margin-top: 6px; font-size: 12px; }
 .modern-app .agent-model-row .effort-popup button {
   min-width: 0; min-height: 26px; height: auto; padding: 3px 4px; line-height: 1.4;
   color: var(--color-text-secondary); font-size: inherit; font-weight: 400;
   border: 0; border-radius: 5px; background: transparent; box-shadow: none; overflow-wrap: anywhere;
 }
 .modern-app .agent-model-row .effort-popup button:hover { background: var(--color-fill-hover); }
+.modern-app .agent-model-row .effort-scale button { padding-inline: 2px; }
 .modern-app .agent-model-row .effort-popup button[aria-pressed=true] { color: var(--color-accent-ink); font-weight: 600; }
 .effort-track {
   --travel: calc((100% - 32px) * var(--ratio));

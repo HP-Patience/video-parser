@@ -1,6 +1,7 @@
 import MathText from '../../components/MathText';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { request } from '../../lib/api';
 import type { TranscriptOption } from '../../lib/api';
 import './subtitle-panel.css';
@@ -253,7 +254,7 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     </>}
   </section>
   {notice && <p className="subtitle-toast" role="status">{notice}</p>}
-  {actionOpen && <div className="subtitle-action-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setActionOpen(false); }}>
+  {actionOpen && createPortal(<div className="subtitle-action-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setActionOpen(false); }}>
     <div className="subtitle-action-dialog" role="dialog" aria-modal="true" aria-label="字幕修改">
       <div className="subtitle-action-heading"><strong>字幕修改</strong><button type="button" aria-label="关闭" onClick={() => setActionOpen(false)}>×</button></div>
       <p>已自动保存临时修改，请选择最终处理方式。</p>
@@ -264,6 +265,6 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
       </div>
       {editError && <p className="error-text" role="alert">{editError}</p>}
     </div>
-  </div>}
+  </div>, document.body)}
   </>;
 }

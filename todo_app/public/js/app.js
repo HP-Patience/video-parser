@@ -73,9 +73,8 @@ function toggleRail(open) {
   S.settings.railCollapsed = !open;
   S.touch();
   renderRail();
-  const target = open
-    ? railMain.querySelector('[aria-current]') || railMain.querySelector('.rail-item')
-    : railFoot.querySelector('[data-act="rail-toggle"]');
+  renderTopbar();
+  const target = topPanel.querySelector('[data-act="rail-toggle"]');
   target?.focus({ preventScroll: true });
 }
 
@@ -102,6 +101,7 @@ let collapsedSections = new Set(['week-ahead']);
 let selecting = false;
 let mdPreview = true;
 let lastMenuAnchor = null;
+let detailCloseTimer = null;
 
 function saveView() {
   try {
@@ -203,13 +203,7 @@ function renderRail() {
     `<button class="rail-item" data-act="search" title="搜索" aria-label="搜索">${icon('search-sidebar', 28)}</button>`
   ].join('');
 
-  const railToggleLabel = railCollapsed ? '展开主导航' : '收起主导航';
-  railFoot.innerHTML = railItem({
-    act: 'rail-toggle',
-    off: railCollapsed ? 'sidebar-expand' : 'sidebar-collapse',
-    title: railToggleLabel
-  });
-  railFoot.querySelector('[data-act="rail-toggle"]')?.setAttribute('aria-label', railToggleLabel);
+  railFoot.innerHTML = '';
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
     node.addEventListener('click', () => {
@@ -228,10 +222,6 @@ function renderRail() {
   document.querySelectorAll('.rail-item[data-act]').forEach((node) => {
     node.addEventListener('click', () => {
       const act = node.dataset.act;
-      if (act === 'rail-toggle') {
-        toggleRail(Boolean(S.settings.railCollapsed));
-        return;
-      }
       if (act === 'tasks') {
         setView(TODAY);
         togglePanel(true);
@@ -432,9 +422,12 @@ function renderTopbar() {
   const panelExpanded = isNarrowLayout()
     ? document.body.classList.contains('panel-open')
     : !S.settings.panelCollapsed;
-  topPanel.innerHTML = taskView
-    ? `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`
-    : '';
+  const railCollapsed = Boolean(S.settings.railCollapsed);
+  const railToggleLabel = railCollapsed ? '展开主导航' : '收起主导航';
+  topPanel.innerHTML = `<button class="icon-btn tb-rail-toggle" data-act="rail-toggle" title="${railToggleLabel}" aria-label="${railToggleLabel}" aria-expanded="${!railCollapsed}">${icon('chevronsHorizontal', 18)}</button>`;
+  if (taskView) {
+    topPanel.insertAdjacentHTML('beforeend', `<button class="icon-btn tb-panel-toggle" data-act="panel" title="${panelExpanded ? '收起侧边栏' : '展开侧边栏'}" aria-expanded="${panelExpanded}">${icon('layout', 20)}</button>`);
+  }
   if (searchOrigin) {
     topPanel.insertAdjacentHTML('beforeend', `<button class="icon-btn" data-back title="返回原视图">${icon('chevronLeft', 20)}</button>`);
     topPanel.querySelector('[data-back]').onclick = () => setView(searchOrigin);
@@ -456,6 +449,7 @@ function renderTopbar() {
   });
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
+  topPanel.querySelector('[data-act="rail-toggle"]')?.addEventListener('click', () => toggleRail(railCollapsed));
   topPanel.querySelector('[data-act="panel"]')?.addEventListener('click', () => togglePanel(!panelExpanded));
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
@@ -732,6 +726,8 @@ function positionDetail() {
 }
 
 function openTask(id, opts = {}) {
+  clearTimeout(detailCloseTimer);
+  detailEl.classList.remove('closing');
   const same = selectedTaskId === id;
   selectedTaskId = id;
   if (!same) mdPreview = true;
@@ -758,10 +754,19 @@ function closeTask() {
   const title = contentEl.querySelector('.task-row.selected .task-title, .kb-card.selected .kb-title');
   S.pruneEmpty();
   selectedTaskId = null;
-  detailEl.classList.add('hidden');
-  detailEl.innerHTML = '';
   contentEl.querySelectorAll('.selected').forEach((r) => r.classList.remove('selected'));
   if (returnFocus) title?.focus({ preventScroll: true });
+
+  clearTimeout(detailCloseTimer);
+  if (detailEl.classList.contains('hidden')) return;
+  detailEl.classList.add('closing');
+  const finish = () => {
+    if (!detailEl.classList.contains('closing')) return;
+    detailEl.classList.remove('closing');
+    detailEl.classList.add('hidden');
+    detailEl.innerHTML = '';
+  };
+  detailCloseTimer = setTimeout(finish, 280);
 }
 
 /* ------------------------------ 任务菜单 ------------------------------ */

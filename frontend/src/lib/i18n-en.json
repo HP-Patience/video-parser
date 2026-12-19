@@ -2174,7 +2174,7 @@
   "未保存": "Unsaved",
   "放弃修改": "Discard changes",
   "正在保存…": "Saving…",
-  "Ctrl+Enter 完成 · Esc 取消": "Ctrl+Enter to finish \u00b7 Esc to cancel",
+  "Enter 完成 · Ctrl+Enter 换行 · Esc 取消": "Enter to finish \u00b7 Ctrl+Enter for a new line \u00b7 Esc to cancel",
   "双击（或按 F2）任意条目可校对；保存会新增「-校对」版本，原字幕文件不变。": "Double-click a line (or press F2) to proofread. Saving adds a proofread version; the original file stays unchanged.",
   "单条字幕不能为空；如需删除整条，请保留原文后另行处理。": "A subtitle line cannot be empty. To drop a line, keep its text and handle it separately.",
   "保存校对版本失败，请重试。": "Could not save the proofread version. Please try again.",

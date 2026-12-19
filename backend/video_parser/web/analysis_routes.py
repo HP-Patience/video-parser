@@ -420,7 +420,7 @@ def overwrite_subtitle(project_id: str, body: SubtitleEditBody):
     try:
         return subtitle_edits.overwrite(project_id, body.resource, [{'time': item.time, 'text': item.text} for item in body.edits])
     except KeyError:
-        raise HTTPException(404, '找不到这个视频项目或字幕，请刷新后重试。') from None
+        raise HTTPException(409, '当前字幕资源已变化或不可写，请先刷新字幕列表后重试。') from None
     except ValueError as error:
         raise HTTPException(400, str(error)) from None
     except OSError:

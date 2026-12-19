@@ -86,6 +86,18 @@ class TodoP1(TodoBrowserCase):
         input_.focus()
         expect(input_).to_have_css('outline-style', 'none')
 
+    def test_task_inputs_have_no_blue_focus_border(self):
+        p = self.page
+        p.locator('.task-row').filter(has_text='写产品').first.click()
+        title = p.locator('#detail-card .dc-title')
+        title.focus()
+        expect(title).to_have_css('outline-style', 'none')
+        p.locator('#detail-card [data-md="edit"]').click()
+        editor = p.locator('#detail-card .md-editor')
+        editor.focus()
+        expect(editor).to_have_css('outline-style', 'none')
+        self.assertNotEqual(editor.evaluate('el => getComputedStyle(el).borderColor'), 'rgb(71, 114, 250)')
+
     def test_navigation(self):
         p = self.page
         self.assertTrue(p.locator('[data-view="smart:week"]').is_visible())

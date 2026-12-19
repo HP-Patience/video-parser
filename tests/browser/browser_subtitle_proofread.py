@@ -34,6 +34,13 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
             self.labels[CORRECTED] = '人工校对（中文）'
             route.fulfill(json={'resource': CORRECTED, 'filename': '线性代数 · 合成测试课程-中文-校对.srt',
                                 'edited': len(body['edits']), 'cues': len(self.cues)})
+        def overwrite(route):
+            body = route.request.post_data_json
+            self.saved.append(body)
+            self.cues = [dict(row, text=next((edit['text'] for edit in body['edits'] if edit['time'] == row['time']), row['text']))
+                         for row in self.cues]
+            route.fulfill(json={'resource': 'subtitles/fixture.srt', 'filename': 'fixture.srt',
+                                'edited': len(body['edits']), 'cues': len(self.cues)})
         def draft(route):
             if route.request.method == 'GET':
                 route.fulfill(json={'resource': 'subtitles/fixture.srt', 'edits': self.drafts.get('subtitles/fixture.srt', [])})
@@ -48,6 +55,7 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
         self.page.route('**/api/workspace/projects/*/subtitle-cues*', cues)
         self.page.route('**/api/workspace/projects/*/subtitle-edits/draft*', draft)
         self.page.route('**/api/workspace/projects/*/subtitle-edits/discard', discard)
+        self.page.route('**/api/workspace/projects/*/subtitle-edits/overwrite', overwrite)
         self.page.route('**/api/workspace/projects/*/subtitle-edits', edits)
         self.h.open(learning=True)
         self.page.get_by_role('tab', name='字幕', exact=True).click()
@@ -111,6 +119,8 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
         expect(self.list.locator('.subtitle-draft-mark')).to_have_count(1)
         self.page.get_by_role('button', name='字幕修改（1 处修改）', exact=True).click()
         expect(self.page.get_by_role('dialog', name='字幕修改')).to_be_visible()
+        expect(self.page.locator('body > .subtitle-action-backdrop')).to_have_count(1)
+        self.assertEqual(self.page.locator('.subtitle-action-dialog').evaluate('el => el.parentElement === document.body'), True)
         self.page.get_by_role('button', name='生成新的字幕文件', exact=True).click()
         expect(self.page.locator('.subtitle-toast')).to_contain_text('已生成新的字幕文件')
         self.assertEqual(self.saved, [{'resource': 'subtitles/fixture.srt', 'edits': [{'time': 0, 'text': '校对后的第一条（Transformer）'}]}])
@@ -130,6 +140,15 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
         expect(self.list.locator('button').first).to_contain_text('原始字幕第0条')
         expect(self.list.locator('.subtitle-draft-mark')).to_have_count(0)
         self.assertEqual(self.saved, [])
+
+    def test_overwrite_current_file_action(self):
+        self.list.locator('button').first.dblclick()
+        self.editor.locator('textarea').fill('覆盖当前文件')
+        self.editor.locator('textarea').press('Enter')
+        self.page.get_by_role('button', name='字幕修改（1 处修改）', exact=True).click()
+        self.page.get_by_role('dialog', name='字幕修改').get_by_role('button', name='覆盖当前字幕文件', exact=True).click()
+        expect(self.page.locator('.subtitle-toast')).to_contain_text('已覆盖当前字幕文件')
+        self.assertEqual(self.saved[-1], {'resource': 'subtitles/fixture.srt', 'edits': [{'time': 0, 'text': '覆盖当前文件'}]})
 
     def test_edit_is_auto_saved_and_restored_after_reload(self):
         self.list.locator('button').first.dblclick()

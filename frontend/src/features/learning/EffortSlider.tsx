@@ -91,8 +91,8 @@ export default function EffortSlider({ levels, value, disabled, onSelect }: Prop
             commit(Math.max(0, Math.min(last, next)));
           }} />
       </div>}
-      <div className="effort-scale">{levels.map((level, i) => <button type="button" key={level} title={level}
-        aria-pressed={active === i} onClick={() => commit(i)}>{label(i)}</button>)}</div>
+      <div className="effort-scale" translate="no">{levels.map((level, i) => <button type="button" key={level} title={level}
+        aria-pressed={active === i} onClick={() => commit(i)}>{level === 'xhigh' ? 'XHigh' : level.charAt(0).toUpperCase() + level.slice(1)}</button>)}</div>
     </div>}
   </>;
 }

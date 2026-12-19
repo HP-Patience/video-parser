@@ -60,18 +60,36 @@ class TodoP2(TodoBrowserCase):
         self.assertLessEqual(abs(sidebar_row_top - header_content_top), 1,
                              (sidebar_row_top, header_content_top))
 
+    def test_sidebar_groups_do_not_add_large_gap(self):
+        p = self.page
+        projects = p.locator('#panel-nav [data-group="projects"]')
+        tags = p.locator('#panel-nav [data-group="tags"]')
+        projects_bottom = projects.bounding_box()['y'] + projects.bounding_box()['height']
+        tags_top = tags.bounding_box()['y']
+        self.assertLessEqual(tags_top - projects_bottom, 1,
+                             (projects_bottom, tags_top))
+
     def test_rail_can_collapse_and_restore(self):
         p = self.page
         rail = p.locator('#rail')
+        toggle = p.locator('#tb-panel-slot [data-act="rail-toggle"]')
+        title = p.locator('#tb-name')
         expanded_width = rail.bounding_box()['width']
 
-        p.locator('[data-act="rail-toggle"]').click()
+        expect(toggle).to_be_visible()
+        expect(p.locator('#rail [data-act="rail-toggle"]')).to_have_count(0)
+        self.assertEqual(toggle.locator('svg path').count(), 2)
+        self.assertLessEqual(toggle.bounding_box()['x'] + toggle.bounding_box()['width'], title.bounding_box()['x'])
+
+        toggle.click()
         expect(rail).to_have_class(re.compile(r'\bcollapsed\b'))
-        expect(p.locator('[data-act="rail-toggle"][aria-label="展开主导航"]')).to_be_visible()
+        toggle = p.locator('#tb-panel-slot [data-act="rail-toggle"][aria-label="展开主导航"]')
+        expect(toggle).to_be_visible()
         p.wait_for_function('''() => document.querySelector('#rail').getBoundingClientRect().width < 1''')
 
-        p.locator('[data-act="rail-toggle"][aria-label="展开主导航"]').click()
+        toggle.click()
         expect(rail).not_to_have_class(re.compile(r'\bcollapsed\b'))
+        expect(p.locator('#rail [data-act="rail-toggle"]')).to_have_count(0)
         p.wait_for_function(
             '''width => Math.abs(document.querySelector('#rail').getBoundingClientRect().width - width) <= 1''',
             arg=expanded_width
@@ -101,6 +119,18 @@ class TodoP2(TodoBrowserCase):
             expect(card.locator('.dc-title')).to_have_value(title)
 
             card.locator('[data-act="close"]').click()
+
+    def test_detail_close_uses_width_transition(self):
+        p = self.page
+        p.evaluate('style => { DIDA.S.settings.detailStyle = style; DIDA.refreshAll(); }', 'sidebar')
+        p.locator('.task-row').filter(has_text='写产品').first.click()
+        card = p.locator('#detail-card')
+        transition = card.evaluate('el => getComputedStyle(el).transitionProperty')
+        self.assertIn('width', transition)
+        card.locator('[data-act="close"]').click()
+        expect(card).to_have_class(re.compile(r'\bclosing\b'))
+        expect(card).not_to_have_class(re.compile(r'\bhidden\b'))
+        expect(card).to_be_hidden()
 
     def test_mobile_check_visibility(self):
         p = self.page

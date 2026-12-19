@@ -48,7 +48,7 @@
 .modern-app .ai-chat-actions .ai-chat-more:hover, .modern-app .ai-chat-actions .agent-model-row select:hover:enabled { background: var(--color-fill-hover); color: var(--color-text); }
 .ai-chat-actions .ai-chat-more .icon, .ai-chat-actions .ai-chat-primary .icon { width: 20px; height: 20px; }
 .ai-chat-primary .icon[data-icon="lucide:square"] rect { fill: currentColor; stroke: none; transform: scale(.8); transform-origin: center; }
-.ai-chat-tools { position: fixed; inset: auto auto anchor(top) anchor(left); margin: 6px 0; position-try-fallbacks: flip-block; padding: 5px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-md); }
+.ai-chat-tools { position: fixed; position-anchor: auto; inset: auto auto anchor(top) anchor(left); margin: 6px 0; position-try-fallbacks: flip-block; padding: 5px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-md); }
 .ai-chat-tools:popover-open { display: grid; }
 .modern-app .ai-chat-tools button { justify-content: flex-start; gap: 10px; background: transparent; border: 0; box-shadow: none; padding: 8px 10px; font-size: var(--font-size-control); }
 @supports (appearance: base-select) and selector(select::picker(select)) {

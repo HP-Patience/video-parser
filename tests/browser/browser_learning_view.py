@@ -552,7 +552,7 @@ def main(timeline_test=False, study_test=False, agent_test=False):
                             expect(chat.locator('.agent-manage, .agent-mode')).to_have_count(0)
                         if engine in ('claude','codex'):
                             chat.get_by_role('button',name='推理强度',exact=True).click()
-                            chat.get_by_role('button',name='深度',exact=True).click()
+                            chat.get_by_role('button',name='High',exact=True).click()
                             page.keyboard.press('Escape')
                             command_input = chat.get_by_label('向 AI 提问',exact=True)
                             command_input.fill('/fixture native-' + engine)

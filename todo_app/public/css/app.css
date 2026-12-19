@@ -197,20 +197,7 @@ body[data-theme="dark"] #rail { background: #202020; border-right-color: rgba(25
   padding-inline: 0;
   border-right: 0 solid transparent;
 }
-#rail.collapsed > :not(.rail-foot) { display: none; }
-#rail.collapsed .rail-foot {
-  position: fixed;
-  left: 0;
-  bottom: 11px;
-  z-index: 7;
-}
-#rail.collapsed .rail-foot .rail-item {
-  width: 32px;
-  height: 36px;
-  border-radius: 0 8px 8px 0;
-  background: var(--panel-bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
-}
+#rail.collapsed > * { display: none; }
 .rail-top { flex: none; }
 .rail-main { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
 .rail-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -320,7 +307,7 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 .p-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin: 0 5.5px; }
 
 .p-group { margin-top: 16px; }
-.p-group + .p-group { margin-top: 20px; }
+.p-group + .p-group { margin-top: 0; }
 .p-group.is-collapsed + .p-group { margin-top: 6px; }
 .p-group-head {
   display: flex; align-items: center; gap: 6px;
@@ -363,6 +350,7 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 .tb-count { font-size: 13px; color: var(--text-3); }
 .tb-actions { display: flex; align-items: center; gap: 2px; }
 .tb-panel-toggle { display: inline-flex; }
+.tb-rail-toggle { display: inline-flex; }
 #panel-backdrop { display: none; }
 .tb-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 6px; }
 
@@ -388,6 +376,9 @@ body[data-mode="list"] #view-tools:empty { display: none; }
 .addbar:focus-within { background: var(--bg); border-color: var(--border-strong); }
 .qa-plus { color: var(--text-3); display: flex; }
 #qa-input { flex: 1; min-width: 60px; height: 34px; font-size: 13.5px; outline: none; }
+#qa-input:focus-visible { outline: none; }
+#main :is(input[type="text"], input:not([type]), textarea):focus-visible,
+#detail-card :is(input[type="text"], input:not([type]), textarea):focus-visible { outline: none; }
 #qa-input::placeholder { color: var(--text-3); }
 .qa-hint { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--text-3); flex: none; max-width: 46%; overflow: hidden; }
 .qa-hint .chip { background: var(--bg-sel); border-radius: 5px; padding: 2px 6px; color: var(--text-2); }
@@ -524,9 +515,10 @@ body[data-mode="list"] #view-tools:empty { display: none; }
 }
 .detail-card.hidden { display: none; }
 body[data-mode="list"] .detail-card:not(.popover) {
-  transition: width var(--duration-md) var(--ease-in-out);
+  transition: width var(--duration-md) var(--ease-in-out), opacity var(--duration-md) var(--ease-in-out);
   animation-name: fade;
 }
+body[data-mode="list"] .detail-card:not(.popover).closing { width: 0; opacity: 0; }
 @starting-style {
   body[data-mode="list"] .detail-card:not(.popover, .hidden) { width: 0; }
 }
@@ -543,6 +535,8 @@ body[data-mode="list"] .detail-card:not(.popover) {
 }
 .detail-card.popover .dc-foot { border-radius: 0 0 12px 12px; }
 @keyframes cardIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@keyframes cardOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(8px); } }
+.detail-card.popover.closing { animation: cardOut var(--duration-md) var(--ease-in) forwards; pointer-events: none; }
 .dc-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; }
 .dc-tab {
   display: flex; align-items: center; gap: 10px; height: 34px;
@@ -588,7 +582,7 @@ body[data-mode="list"] .detail-card:not(.popover) {
 .sub-add input { flex: 1; font-size: 13.5px; }
 
 .md-editor { width: 100%; min-height: 110px; resize: vertical; font-size: 13.5px; line-height: 22px; color: var(--text); padding: 8px 10px; background: var(--bg-input); border-radius: 8px; border: 1px solid transparent; }
-.md-editor:focus { border-color: var(--accent); background: var(--bg); }
+.md-editor:focus { border-color: var(--border-strong); background: var(--bg); }
 .md-view { font-size: 13.5px; line-height: 22px; color: var(--text); user-select: text; overflow-wrap: anywhere; }
 .md-view p { margin: 0 0 8px; }
 .md-view h1, .md-view h2, .md-view h3 { margin: 12px 0 6px; font-size: 15px; }

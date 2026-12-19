@@ -425,6 +425,7 @@ input:where([type=text], [type=number], [type=search], [type=url], [type=passwor
   box-shadow: var(--shadow-sm);
 }
 .modern-app .source-row textarea { height: 39px; min-height: 39px; }
+.modern-app .source-row textarea:hover { border-color: transparent; }
 .modern-app .source-row .parse-button { min-height: 40px; border-radius: var(--radius-full); }
 .modern-app .work-grid { gap: 20px; }
 .modern-app .details-panel { border-radius: 22px; }

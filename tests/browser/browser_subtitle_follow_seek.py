@@ -55,7 +55,8 @@ class SubtitleFollowSeekTests(unittest.TestCase):
         self.page.keyboard.press('Tab')
         self.page.keyboard.press('Shift+Tab')
         expect(cue).to_be_focused()
-        expect(cue).to_have_css('outline-style', 'solid')
+        expect(cue).to_have_css('outline-style', 'none')
+        expect(cue).not_to_have_css('background-color', self.list.locator('button').nth(25).evaluate('el=>getComputedStyle(el).backgroundColor'))
 
     def test_learning_shortcuts_leave_editors_and_keyboard_navigation_alone(self):
         self.page.keyboard.press('Home')
