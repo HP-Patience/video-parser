@@ -33,6 +33,7 @@ function emptyState() {
       detailStyle: 'popover',
       dateFormat: 'task',
       panelCollapsed: false,
+      railCollapsed: false,
       panelGroups: { projects: false, tags: false },
       weekStart: 1,
       userName: '我',

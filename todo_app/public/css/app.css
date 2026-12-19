@@ -189,8 +189,28 @@ html[data-quick-mode] #quick-add-app {
   align-items: center;
   padding: 12px 0 11px;
   z-index: 6;
+  transition: width 180ms var(--ease-out), padding 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 body[data-theme="dark"] #rail { background: #202020; border-right-color: rgba(255, 255, 255, 0.06); }
+#rail.collapsed {
+  width: 0;
+  padding-inline: 0;
+  border-right: 0 solid transparent;
+}
+#rail.collapsed > :not(.rail-foot) { display: none; }
+#rail.collapsed .rail-foot {
+  position: fixed;
+  left: 0;
+  bottom: 11px;
+  z-index: 7;
+}
+#rail.collapsed .rail-foot .rail-item {
+  width: 32px;
+  height: 36px;
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
 .rail-top { flex: none; }
 .rail-main { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
 .rail-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }

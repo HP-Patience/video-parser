@@ -57,6 +57,7 @@ export const S = {
     if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
     if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
     if (typeof st.settings.panelCollapsed !== 'boolean') st.settings.panelCollapsed = false;
+    if (typeof st.settings.railCollapsed !== 'boolean') st.settings.railCollapsed = false;
     if (!st.settings.panelGroups || typeof st.settings.panelGroups !== 'object') st.settings.panelGroups = {};
     if (typeof st.settings.panelGroups.projects !== 'boolean') st.settings.panelGroups.projects = false;
     if (typeof st.settings.panelGroups.tags !== 'boolean') st.settings.panelGroups.tags = false;

@@ -21,6 +21,7 @@ import { QUADRANTS } from './quadrants.js';
 const railTop = document.getElementById('rail-top');
 const railMain = document.getElementById('rail-main');
 const railFoot = document.getElementById('rail-foot');
+const railEl = document.getElementById('rail');
 const panelEl = document.getElementById('panel');
 const panelNav = document.getElementById('panel-nav');
 const panelFoot = document.getElementById('panel-foot');
@@ -65,6 +66,16 @@ function togglePanel(open) {
   applyPanelState();
   renderTopbar();
   const target = open ? panelEl.querySelector('.active .p-name') || panelEl.querySelector('.p-name') : topPanel.querySelector('[data-act="panel"]');
+  target?.focus({ preventScroll: true });
+}
+
+function toggleRail(open) {
+  S.settings.railCollapsed = !open;
+  S.touch();
+  renderRail();
+  const target = open
+    ? railMain.querySelector('[aria-current]') || railMain.querySelector('.rail-item')
+    : railFoot.querySelector('[data-act="rail-toggle"]');
   target?.focus({ preventScroll: true });
 }
 
@@ -178,6 +189,8 @@ function railItem({ key, ico, off, count, active, cls = '', title, act }) {
 
 function renderRail() {
   const k = viewKey();
+  const railCollapsed = Boolean(S.settings.railCollapsed);
+  railEl.classList.toggle('collapsed', railCollapsed);
   railTop.innerHTML = '';
 
   // 参考滴答清单：左侧图标栏承载全局视图，清单面板承载内容导航与分类。
@@ -190,7 +203,13 @@ function renderRail() {
     `<button class="rail-item" data-act="search" title="搜索" aria-label="搜索">${icon('search-sidebar', 28)}</button>`
   ].join('');
 
-  railFoot.innerHTML = '';
+  const railToggleLabel = railCollapsed ? '展开主导航' : '收起主导航';
+  railFoot.innerHTML = railItem({
+    act: 'rail-toggle',
+    off: railCollapsed ? 'sidebar-expand' : 'sidebar-collapse',
+    title: railToggleLabel
+  });
+  railFoot.querySelector('[data-act="rail-toggle"]')?.setAttribute('aria-label', railToggleLabel);
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
     node.addEventListener('click', () => {
@@ -209,6 +228,10 @@ function renderRail() {
   document.querySelectorAll('.rail-item[data-act]').forEach((node) => {
     node.addEventListener('click', () => {
       const act = node.dataset.act;
+      if (act === 'rail-toggle') {
+        toggleRail(Boolean(S.settings.railCollapsed));
+        return;
+      }
       if (act === 'tasks') {
         setView(TODAY);
         togglePanel(true);

@@ -1,4 +1,5 @@
 """Task readability, detail actions and keyboard-only workflows."""
+import re
 import unittest
 
 from playwright.sync_api import expect
@@ -58,6 +59,23 @@ class TodoP2(TodoBrowserCase):
         header_content_top = p.locator('.tb-inner').bounding_box()['y']
         self.assertLessEqual(abs(sidebar_row_top - header_content_top), 1,
                              (sidebar_row_top, header_content_top))
+
+    def test_rail_can_collapse_and_restore(self):
+        p = self.page
+        rail = p.locator('#rail')
+        expanded_width = rail.bounding_box()['width']
+
+        p.locator('[data-act="rail-toggle"]').click()
+        expect(rail).to_have_class(re.compile(r'\bcollapsed\b'))
+        expect(p.locator('[data-act="rail-toggle"][aria-label="展开主导航"]')).to_be_visible()
+        p.wait_for_function('''() => document.querySelector('#rail').getBoundingClientRect().width < 1''')
+
+        p.locator('[data-act="rail-toggle"][aria-label="展开主导航"]').click()
+        expect(rail).not_to_have_class(re.compile(r'\bcollapsed\b'))
+        p.wait_for_function(
+            '''width => Math.abs(document.querySelector('#rail').getBoundingClientRect().width - width) <= 1''',
+            arg=expanded_width
+        )
 
     def test_sidebar_title_height(self):
         p = self.page
