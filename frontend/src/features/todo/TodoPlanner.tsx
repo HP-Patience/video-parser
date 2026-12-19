@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
+import Select from '../../components/Select';
 import type { AISettings } from '../../lib/api';
 import './todo.css';
 
@@ -54,9 +55,8 @@ export default function TodoPlanner({ entry }: { entry: AISettings }) {
         {['AI 安排', '复盘'].map((label, index) => <button key={label} type="button" disabled={busy}
           aria-pressed={review === !!index} onClick={() => { if (review !== !!index) { reset(); setReview(!!index); setText(''); } }}>{label}</button>)}
       </div>
-      {review && <select aria-label="复盘时段" value={days} disabled={busy} onChange={e => setDays(Number(e.target.value))}>
-        {[7, 30, 90].map(n => <option key={n} value={n}>{`近 ${n} 天`}</option>)}
-      </select>}
+      {review && <Select ariaLabel="复盘时段" value={String(days)} disabled={busy} onChange={value => setDays(Number(value))}
+        options={[7, 30, 90].map(n => ({ value: String(n), label: `近 ${n} 天` }))} />}
       <input type="text" aria-label={prompt ? '补充说明' : '规划要求'} maxLength={prompt ? 2000 : 4000}
         placeholder={prompt ? '补充说明…' : review ? '想重点复盘什么？（可选）' : '这周想做什么？'}
         value={prompt ? answer : text} readOnly={busy} onChange={e => prompt ? setAnswer(e.target.value) : setText(e.target.value)} />

@@ -37,9 +37,11 @@
 }
 .modern-app .todo-planner .todo-plan-mode button[aria-pressed=true] { color: var(--color-on-primary); background: var(--color-fill-primary); }
 .modern-app .todo-planner .todo-plan-result button { width: 32px; min-width: 32px; padding: 0; }
-.modern-app .todo-plan-row :is(input,select,.primary) { height: 38px; min-height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
+.modern-app .todo-plan-row :is(input,select,.primary),
+.modern-app .todo-plan-row .vp-select-trigger { height: 38px; min-height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
 .todo-plan-row input { flex: 1; min-width: 0; }
-.settings-page .todo-planner .todo-plan-row select { flex: none; width: auto; }
+.settings-page .todo-planner .todo-plan-row select,
+.settings-page .todo-planner .todo-plan-row .vp-select { flex: none; width: auto; }
 .todo-plan-row .primary { flex: none; white-space: nowrap; }
 .todo-planner label { overflow-wrap: anywhere; }
 .todo-plan-result { justify-content: space-between; align-items: flex-start; }
@@ -47,7 +49,7 @@
 .todo-plan-result[role=alert] { color: var(--color-danger); }
 @media (max-width: 600px) {
   .todo-plan-row { flex-wrap: wrap; gap: 6px; }
-  .todo-plan-row:has(select) input { flex-basis: calc(100% - 44px); }
+  .todo-plan-row:has(select, .vp-select) input { flex-basis: calc(100% - 44px); }
   .todo-plan-row .primary span { display: none; }
   .modern-app .todo-plan-row .primary { width: 38px; padding: 0; }
 }

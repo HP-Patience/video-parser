@@ -401,7 +401,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
 .quality-field label {
   font-size: var(--font-size-control)
 }
-.quality-field select {
+.quality-field select,
+.quality-field .vp-select {
   width:100%;
   font-size: var(--font-size-control)
 }

@@ -4,6 +4,7 @@ import type { AIProvider, AISettings, AIRuntimeStatus, AITestTarget, AITestResul
 import LocalAIStartup, { launchError, launchPayload, toLaunchDraft } from './LocalAIStartup';
 import type { LaunchDraft } from './LocalAIStartup';
 import LocalAIRuntime from './LocalAIRuntime';
+import Select from '../../components/Select';
 import TodoPlanner from '../todo/TodoPlanner';
 
 type Draft = { id?: string; name: string; provider: string; base_url: string; model: string; models: string[];
@@ -214,9 +215,11 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
       <div className="ai-provider-layout">
       <fieldset className="ai-provider-connection" aria-label="连接信息"><div className="ai-common-fields">
         <div><label htmlFor="ai-provider-name">供应商名称</label><input ref={nameInput} id="ai-provider-name" value={draft.name} maxLength={80} onChange={event => update({ name: event.target.value })} /></div>
-        <div><label htmlFor="ai-provider">服务模板</label><select id="ai-provider" value={draft.provider} onChange={event => chooseTemplate(event.target.value)}>
-          {Object.entries(saved.presets).map(([key, item]) => <option key={key} value={key}>{item.name}</option>)}
-          {!saved.presets[draft.provider] && <option value={draft.provider}>{draft.provider}</option>}</select></div>
+        <div><label htmlFor="ai-provider">服务模板</label><Select id="ai-provider" ariaLabel="服务模板" value={draft.provider}
+          onChange={chooseTemplate} options={[
+            ...Object.entries(saved.presets).map(([key, item]) => ({ value: key, label: item.name })),
+            ...(!saved.presets[draft.provider] ? [{ value: draft.provider, label: draft.provider }] : []),
+          ]} /></div>
         <div className="ai-field-wide"><label htmlFor="ai-base-url">接口地址</label><input id="ai-base-url" type="url" value={draft.base_url} spellCheck={false} placeholder="https://…/v1" onChange={event => { update({ base_url: event.target.value, api_key: '' }); setDiscovered([]); setDiscoverySelection([]); }} /></div>
         {draft.provider !== 'llamacpp' && <div className="ai-field-wide"><label htmlFor="ai-key">API Key</label><input id="ai-key" name="new-provider-api-key" type="password" autoComplete="new-password" spellCheck={false} value={draft.api_key}
           placeholder={sameService && editing?.key_saved && !draft.clear_key ? `已保存（${editing.key_hint}），留空表示不修改` : '粘贴 API Key；本机或无密钥服务可留空'} onChange={event => update({ api_key: event.target.value, clear_key: false })} />

@@ -163,6 +163,54 @@ export function menu(anchor, items, opts = {}) {
   return box;
 }
 
+/* 让旧页面里的原生 <select> 使用与菜单一致的深色/浅色主题展开层。 */
+export function enhanceSelect(select) {
+  if (!select || select.dataset.themed === '1' || !select.parentNode) return;
+  select.dataset.themed = '1';
+  const wrap = document.createElement('div');
+  wrap.className = 'themed-select';
+  if (select.style.width) wrap.style.width = select.style.width;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'themed-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'menu');
+  const label = select.id ? document.querySelector(`label[for="${select.id}"]`) : null;
+  const aria = select.getAttribute('aria-label') || label?.textContent?.trim();
+  if (aria) trigger.setAttribute('aria-label', aria);
+  const value = document.createElement('span');
+  value.className = 'themed-select-value';
+  const chevron = document.createElement('span');
+  chevron.className = 'themed-select-chevron';
+  chevron.innerHTML = icon('chevronDown', 15);
+  trigger.append(value, chevron);
+  wrap.append(trigger);
+  const sync = () => {
+    value.textContent = select.selectedOptions[0]?.textContent || '';
+  };
+  trigger.addEventListener('click', () => {
+    const items = Array.from(select.options).filter(option => !option.disabled).map(option => ({
+      label: option.textContent || '',
+      checked: option.value === select.value,
+      onClick: () => {
+        if (select.value === option.value) return;
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        sync();
+      }
+    }));
+    menu(trigger, items, { width: Math.max(trigger.offsetWidth, 212) });
+  });
+  sync();
+  select.classList.add('native-select-hidden');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.parentNode.insertBefore(wrap, select);
+  if (label) label.addEventListener('click', (event) => {
+    event.preventDefault();
+    trigger.click();
+  });
+}
+
 /* 二级菜单：独立一层，贴在被点击项的右侧 */
 function subMenu(rect, items) {
   if (openSubEl) { openSubEl.remove(); openSubEl = null; }

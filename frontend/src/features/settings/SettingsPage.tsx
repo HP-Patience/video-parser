@@ -17,6 +17,7 @@ import CloudStorage from './CloudStorage';
 import { setLanguage, useLanguage } from '../../lib/i18n';
 import { getApiBaseUrl, setApiBaseUrl } from '../../lib/api-base';
 import type { Language } from '../../lib/i18n';
+import Select from '../../components/Select';
 import './settings-page.css';
 
 const groups = { general: '常用设置', ai: 'AI 模型', usage: '用量看板' } as const;
@@ -102,10 +103,14 @@ export default function SettingsPage({ settings, onChange, config, configError, 
         </section>}
         <section className="settings-card" aria-labelledby="settings-preferences"><h3 id="settings-preferences">下载偏好</h3>
           <label htmlFor="default-quality">默认画质</label>
-          <select id="default-quality" value={settings.qualityPreference} onChange={event => onChange({ ...settings, qualityPreference: event.target.value as Settings['qualityPreference'] })}>
-            <option value="best">最高可用</option><option value="1080p">1080P 高清</option><option value="720p">720P 准高清</option>
-            <option value="480p">480P 标清</option><option value="360p">360P 流畅</option>
-          </select>
+          <Select id="default-quality" ariaLabel="默认画质" value={settings.qualityPreference}
+            onChange={value => onChange({ ...settings, qualityPreference: value as Settings['qualityPreference'] })} options={[
+              { value: 'best', label: '最高可用' },
+              { value: '1080p', label: '1080P 高清' },
+              { value: '720p', label: '720P 准高清' },
+              { value: '480p', label: '480P 标清' },
+              { value: '360p', label: '360P 流畅' },
+            ]} />
           <label className="settings-check"><input type="checkbox" checked={settings.completionReminder} onChange={event => onChange({ ...settings, completionReminder: event.target.checked })} />归档完成提醒</label>
           {saveStatus && <p role="status" className="settings-save-status" aria-live="polite">{saveStatus}</p>}
         </section>

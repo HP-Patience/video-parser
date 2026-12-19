@@ -3,7 +3,12 @@
 .playback-speed { position: absolute; top: 10px; right: 10px; z-index: 3; }
 .playback-speed-trigger { min-width: 48px; min-height: 32px; padding: 4px 10px; font-size: var(--font-size-control); font-variant-numeric: tabular-nums; color: #fff; background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .28); border-radius: var(--radius-md); cursor: pointer; }
 .playback-speed-trigger:hover { background: rgba(0, 0, 0, .78); }
-.playback-speed-trigger:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.modern-app .playback-speed .playback-speed-trigger[aria-expanded="true"],
+.modern-app .playback-speed .playback-speed-trigger[aria-expanded="true"]:hover:not(:disabled),
+.modern-app .playback-speed .playback-speed-trigger:focus-visible,
+.modern-app .playback-speed .playback-speed-trigger:focus-visible:hover:not(:disabled) {
+  outline: none; border-color: #fff; box-shadow: 0 0 0 1px #fff;
+}
 .playback-speed-panel { position: fixed; z-index: 60; display: grid; gap: 8px; width: 220px; box-sizing: border-box; padding: 10px; color: var(--color-text); background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
 .playback-speed-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .playback-speed-presets button { min-height: 32px; padding: 4px; font-size: var(--font-size-control); font-variant-numeric: tabular-nums; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }

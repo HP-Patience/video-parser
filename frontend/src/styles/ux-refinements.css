@@ -78,7 +78,7 @@
   .modern-app .learning-materials .analysis-record-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
   .modern-app .learning-materials .analysis-record-bar > h2 { min-width: 0; margin: 0; font-size: var(--font-size-lg); overflow-wrap: anywhere; }
   .modern-app .learning-materials .analysis-record-bar > .learning-manage-materials { width: auto; }
-  .modern-app .learning-materials .analysis-record-bar > select { grid-column: 1 / -1; width: 100%; }
+  .modern-app .learning-materials .analysis-record-bar > :is(select, .vp-select) { grid-column: 1 / -1; width: 100%; }
 }
 
 @media (max-width: 1170px) {
@@ -137,7 +137,7 @@
 .modern-app .learning-materials :is(.analysis-record, .analysis-markdown) { font-size: var(--font-size-md); line-height:1.7; }
 .settings-page .learning-targets { display:grid; gap:20px; }
 .settings-page .learning-default-control { margin:0; padding:22px; }
-.settings-page .learning-default-control > select { max-width:none; }
+.settings-page .learning-default-control > :is(select, .vp-select) { max-width:720px; }
 .settings-page .model-sources { display:grid; gap:16px; }
 .settings-page .model-source { margin:0; padding:18px 22px; border:1px solid var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface-raised); }
 .settings-page .model-source-row { padding:0; min-height:44px; }
@@ -151,10 +151,10 @@
 .modern-app :is(#study-panel-subtitles,#study-panel-chapters) { display:flex; flex-direction:column; flex:1; min-height:0; }
 .modern-app .study-sidebar :is(.subtitle-scroll-panel, .chapter-timeline-directory) { display:flex; flex-direction:column; flex:1; min-height:0; margin:0; border:0; border-radius:0; padding:12px; }
 .modern-app .study-sidebar .subtitle-toolbar { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; margin:0; }
-.modern-app .subtitle-toolbar select { flex:1; min-width:0; width:0; }
+.modern-app .subtitle-toolbar > :is(select, .vp-select) { flex:1; min-width:0; width:0; }
 .modern-app .subtitle-toolbar button { flex:none; font-size: var(--font-size-control); padding-inline:8px; }
 .modern-app .subtitle-toolbar :is(select,button) { min-height:30px; }
-.modern-app .study-sidebar .subtitle-toolbar :is(select, button[aria-pressed], .subtitle-help-trigger) {
+.modern-app .study-sidebar .subtitle-toolbar :is(select, button[aria-pressed], .vp-select-trigger, .subtitle-help-trigger) {
   box-sizing: border-box; height: var(--control-height-md); min-height: var(--control-height-md); padding-block: 0;
 }
 .modern-app .study-sidebar .subtitle-toolbar button[aria-pressed] { padding-inline: 8px; }

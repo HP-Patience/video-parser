@@ -3,6 +3,7 @@ import { isActive } from '../../lib/jobs';
 import { saveFiles } from '../../lib/download';
 import Icon from '../../components/Icon';
 import Panel from '../../components/Panel';
+import Select from '../../components/Select';
 import TimeProgress from '../../components/TimeProgress';
 import { useEffect, useState } from 'react';
 import { request } from '../../lib/api';
@@ -129,16 +130,18 @@ export default function Transcription({ projectId, media, ready, subtitlesReady,
   const chooseMethod = (next: 'platform' | 'transcribe') => { setMethod(next); setAcquireOpen(true); };
   const archiveFolder = sourceProject ? `outputs/${sourceProject.location}/subtitles/` : '视频所在项目的 subtitles 文件夹';
   const saveHint = destinationHint;
+  const destinationOptions = [
+    mode === 'video' ? { value: 'source', label: '视频所在项目' } : { value: 'default', label: '默认输出目录' },
+    { value: 'project', label: '其他项目' },
+    { value: 'folder', label: '自选文件夹' },
+  ];
   const saveControls = <>
-        <select id="save-destination" value={destination} disabled={locked} onChange={event => setDestination(event.target.value as typeof destination)}>
-          {mode === 'video' ? <option value="source">视频所在项目</option> : <option value="default">默认输出目录</option>}
-          <option value="project">其他项目</option>
-          <option value="folder">自选文件夹</option>
-        </select>
-        {destination === 'project' && <select aria-label="选择项目" value={targetProject} disabled={locked} onChange={event => setTargetProject(event.target.value)}>
-          <option value="">{projects === null ? '正在读取项目…' : projects.length ? '选择一个项目' : '资料库里还没有项目'}</option>
-          {(projects || []).map(item => <option key={item.id} value={item.id}>{[item.platform, item.title, item.part ? 'P' + item.part : ''].filter(Boolean).join('　')}</option>)}
-        </select>}
+        <Select id="save-destination" ariaLabel="保存到" value={destination} disabled={locked}
+          onChange={value => setDestination(value as typeof destination)} options={destinationOptions} />
+        {destination === 'project' && <Select ariaLabel="选择项目" value={targetProject} disabled={locked} onChange={setTargetProject} options={[
+          { value: '', label: projects === null ? '正在读取项目…' : projects.length ? '选择一个项目' : '资料库里还没有项目' },
+          ...(projects || []).map(item => ({ value: item.id, label: [item.platform, item.title, item.part ? 'P' + item.part : ''].filter(Boolean).join('　') })),
+        ]} />}
         {destination === 'folder' && <><code className="folder-path" title={folder}>{folder || '还没有选择文件夹'}</code>
           <button type="button" disabled={locked || picking} aria-busy={picking} onClick={() => { void pickFolder(); }}>{picking ? '等待选择…' : folder ? '更换' : '选择文件夹'}</button></>}
   </>;

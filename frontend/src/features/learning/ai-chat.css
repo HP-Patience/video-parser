@@ -42,52 +42,25 @@
 .ai-chat-actions { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-top: 12px; }
 .ai-chat-actions .agent-controls { margin: 0; }
 .ai-chat-actions .agent-model-row { flex-wrap: nowrap; }
-.modern-app .ai-chat-actions .agent-model-row select { flex: 0 1 auto; field-sizing: content; width: auto; height: 32px; padding: 0 4px; min-width: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+.modern-app .ai-chat-actions .agent-model-row .agent-model-picker { flex: 0 1 auto; width: auto; min-width: 0; }
+.modern-app .ai-chat-actions .agent-model-row .agent-model-picker .vp-select-trigger {
+  width: auto; height: 32px; min-height: 32px; padding: 0 4px; min-width: 0;
+  border: 0; border-radius: 6px; background: transparent; box-shadow: none;
+  color: var(--color-text-secondary); font-size: var(--font-size-caption);
+}
+.modern-app .ai-chat-actions .agent-model-row .agent-model-picker .vp-select-chevron { width: 12px; height: 12px; }
 .modern-app .ai-chat-composer .ai-chat-actions > button { min-height: 34px; width: 34px; height: 34px; padding: 0; border-radius: 50%; box-shadow: none; }
 .modern-app .ai-chat-actions .ai-chat-more { border: 0; background: transparent; color: var(--color-text-secondary); }
-.modern-app .ai-chat-actions .ai-chat-more:hover, .modern-app .ai-chat-actions .agent-model-row select:hover:enabled { background: var(--color-fill-hover); color: var(--color-text); }
+.modern-app .ai-chat-actions .ai-chat-more:hover,
+.modern-app .ai-chat-actions .agent-model-row .agent-model-picker .vp-select-trigger:hover:not(:disabled),
+.modern-app .ai-chat-actions .agent-model-row .agent-model-picker .vp-select-trigger[aria-expanded="true"] {
+  background: var(--color-fill-hover); color: var(--color-text);
+}
 .ai-chat-actions .ai-chat-more .icon, .ai-chat-actions .ai-chat-primary .icon { width: 20px; height: 20px; }
 .ai-chat-primary .icon[data-icon="lucide:square"] rect { fill: currentColor; stroke: none; transform: scale(.8); transform-origin: center; }
 .ai-chat-tools { position: fixed; position-anchor: auto; inset: auto auto anchor(top) anchor(left); margin: 6px 0; position-try-fallbacks: flip-block; padding: 5px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-md); }
 .ai-chat-tools:popover-open { display: grid; }
 .modern-app .ai-chat-tools button { justify-content: flex-start; gap: 10px; background: transparent; border: 0; box-shadow: none; padding: 8px 10px; font-size: var(--font-size-control); }
-@supports (appearance: base-select) and selector(select::picker(select)) {
-  .ai-chat-actions select, .ai-chat-actions select::picker(select) { appearance: base-select; }
-  .modern-app .ai-chat-actions .agent-model-row select { align-items: center; line-height: 1.4; padding-bottom: 2px; white-space: nowrap; }
-  .modern-app .ai-chat-actions .agent-model-row select:open { background: var(--color-fill-hover); color: var(--color-text); outline: none; }
-  .ai-chat-actions select::picker(select) {
-    --picker-width: min(288px, 100vw - 32px);
-    position-anchor: auto;
-    position-area: none;
-    inset: auto auto anchor(top) clamp(8px, anchor(left), 100% - var(--picker-width) - 8px);
-    position-try: normal flip-block;
-    margin: 6px 0;
-    padding: 5px;
-    width: var(--picker-width);
-    max-height: min(340px, 50dvh - 26px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-md);
-    color: var(--color-text);
-    font-size: var(--font-size-control);
-  }
-  .ai-chat-actions optgroup { color: var(--color-text-secondary); font-size: var(--font-size-caption); font-weight: 500; }
-  .ai-chat-actions optgroup + optgroup { margin-top: 5px; border-top: 1px solid var(--color-border); padding-top: 5px; }
-  .ai-chat-actions option {
-    gap: 12px; padding: 7px 10px; border-radius: 7px;
-    font-size: var(--font-size-control); line-height: 1.45; color: var(--color-text);
-    white-space: normal; overflow-wrap: anywhere; cursor: pointer;
-  }
-  .ai-chat-actions option::checkmark { order: 1; margin-left: auto; }
-  .ai-chat-actions option:checked { background: var(--color-fill-hover); }
-  .ai-chat-actions option:focus-visible { outline: 1px solid var(--color-border-strong); outline-offset: -1px; }
-  .ai-chat-actions option:enabled:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-raised)); }
-  .ai-chat-actions option:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
-}
 .ai-chat-upload-status, .ai-chat-count { display: block; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
 .ai-chat-count { text-align: right; font-variant-numeric: tabular-nums; }
 .ai-chat-consent { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; font-size: var(--font-size-caption); line-height: 1.6; overflow-wrap: anywhere; }

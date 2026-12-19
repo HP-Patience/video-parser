@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { request } from '../../lib/api';
+import Select from '../../components/Select';
 import { formatBytes, formatEta } from '../../lib/format';
 import './cloud-storage.css';
 
@@ -190,10 +191,11 @@ export default function CloudStorage({ visible }: { visible: boolean }) {
         {local.length > 0 && cloud.some(project => !project.deleted_at) && <div className="cloud-associate">
           <label htmlFor="cloud-associate">关联已有云端项目</label>
           <p className="settings-hint">本地与云端出现重复项目时，勾选一个本地项目并选择同一视频的云端项目。关联会保留双方材料。</p>
-          <select id="cloud-associate" value={associateCloud} onChange={event => setAssociateCloud(event.target.value)} disabled={busy}>
-            <option value="">选择已有云端项目</option>
-            {cloud.filter(project => !project.deleted_at).map(project => <option key={project.id} value={project.id}>{project.title}</option>)}
-          </select>
+          <Select id="cloud-associate" ariaLabel="关联已有云端项目" value={associateCloud} onChange={setAssociateCloud} disabled={busy}
+            options={[
+              { value: '', label: '选择已有云端项目' },
+              ...cloud.filter(project => !project.deleted_at).map(project => ({ value: project.id, label: project.title })),
+            ]} />
           <div className="settings-actions"><button type="button" disabled={busy || selected.length !== 1 || !associateCloud} onClick={() => {
             if (window.confirm('将勾选的本地项目与此云端项目关联？仅允许关联同一视频，双方材料会保留。')) void run(async () => {
               await post('/associate', { local_project_id: selected[0], cloud_project_id: associateCloud }); setSelected([]); setAssociateCloud('');

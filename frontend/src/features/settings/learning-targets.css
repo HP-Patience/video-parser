@@ -4,6 +4,7 @@
 .settings-page .learning-default-control .learning-targets-title > label { margin: 0; font-size: var(--font-size-subheading); font-weight: var(--font-weight-semibold); }
 .learning-targets-title > small { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .settings-page .learning-default-control > select { min-height: var(--control-height-md); max-width: 720px; }
+.settings-page .learning-default-control > .vp-select { max-width: 720px; }
 .settings-page .model-sources > h3 { margin: 8px 0 4px; }
 .model-source { min-width: 0; border-bottom: 1px solid var(--color-border); }
 .model-source-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 74px; padding: 14px 0; }

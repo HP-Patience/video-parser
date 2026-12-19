@@ -1,4 +1,5 @@
 import MathTextArea from '../../components/MathTextArea';
+import Select from '../../components/Select';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ArchivedSubtitles, Configuration, SubtitleVersion, TranscriptionJob } from '../../lib/api';
 import TranslationWorkspace from './TranslationWorkspace';
@@ -61,6 +62,13 @@ export default function SubtitleViewer({ acquireContent, readError = '', archive
   const originals = versions.filter(item => origin(item) !== 'translation');
   const groups = subtitleGroups(versions.filter(item => origin(item) === view));
   const results = [...groups.values()].map(representative);
+  const versionOptions = results.flatMap(result => {
+    const files = groups.get(groupId(result)) || [result];
+    return files.map((item, index) => ({
+      value: item.resource,
+      label: `${subtitleLabel(result, results)}（${format(item)}）${files.filter(row => format(row) === format(item)).length > 1 ? `（文件${index + 1}）` : ''}`,
+    }));
+  });
   const chooseFunction = (next: string) => {
     if (selected && origin(selected) !== 'translation') setPreferredSource(selected.resource);
     setViewOverride(next); onFunctionChange?.();
@@ -91,14 +99,8 @@ export default function SubtitleViewer({ acquireContent, readError = '', archive
     </div>}
     {selected ? <>
     {translated && provenance}
-    <label className="subtitle-version-label">{!translated && '字幕版本'}<select aria-label="字幕版本" value={selected.resource} onChange={event => onSelect(event.target.value)}>
-      {results.flatMap(result => {
-        const files = groups.get(groupId(result)) || [result];
-        return files.map((item, index) => <option key={item.resource} value={item.resource}>
-          {subtitleLabel(result, results)}（{format(item)}）{files.filter(row => format(row) === format(item)).length > 1 ? `（文件${index + 1}）` : ''}
-        </option>);
-      })}
-    </select></label>
+    <label className="subtitle-version-label">{!translated && '字幕版本'}<Select ariaLabel="字幕版本" value={selected.resource}
+      onChange={onSelect} options={versionOptions} /></label>
     {!translated && provenance}
     {!translated && acquireAction && <div className="subtitle-result-actions">{acquireAction}</div>}
     {!translated && acquireContent}

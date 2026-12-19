@@ -4,6 +4,7 @@ import { request } from '../../lib/api';
 import type { AgentCatalog, AgentTarget, AISettings } from '../../lib/api';
 import { API_TARGET, isEnabled, saveAgentPreferences, targetKey, useAgentPreferences } from '../learning/agentPreferences';
 import { Switch } from '../../components/ChoiceControls';
+import Select, { type SelectEntry } from '../../components/Select';
 import './learning-targets.css';
 
 type Row = { key: string; target: AgentTarget; label: string; ready: boolean };
@@ -109,18 +110,23 @@ export default function LearningTargets({ api, children, focusRequest = 0 }: { a
   const problem = !selected ? '所选默认模型不在当前列表，请检查工具或更换。' : selected.target.engine === 'api'
     ? api && (selected.target.provider_id ? !selected.ready : !api.configured) ? '所选供应商尚未配置完成，请检查接口地址、密钥和模型。' : ''
     : !catalog ? '正在读取所选工具状态…' : selected.ready ? '' : '所选默认工具未安装或已关闭，请检查对应来源；不会自动切换模型。';
+  const defaultOptions: SelectEntry[] = [];
+  if (!currentVisible) defaultOptions.push({ value: '', label: '请选择默认模型', disabled: true });
+  if (showLegacyAPI) defaultOptions.push({ value: apiRow.key, label: apiRow.label, translate: api?.configured ? false : undefined });
+  for (const group of visibleAPIGroups) {
+    defaultOptions.push({ label: 'API · ' + group.name,
+      options: group.rows.map(row => ({ value: row.key, label: group.name + ' · ' + row.label, translate: false })) });
+  }
+  for (const group of visibleGroups) {
+    defaultOptions.push({ label: group.name,
+      options: group.rows.map(row => ({ value: row.key, label: group.name + ' · ' + row.label, translate: row.target.model ? false : undefined })) });
+  }
 
   return <div className="learning-targets">
     <section className="learning-default-control settings-card" aria-labelledby="learning-targets-title">
       <div className="learning-targets-title"><label id="learning-targets-title" htmlFor="learning-default-model">默认模型</label></div>
-      <select id="learning-default-model" aria-describedby={problem ? 'learning-default-state' : undefined} value={currentVisible ? current : ''} onChange={event => makeDefault(event.target.value)}>
-        {!currentVisible && <option value="" disabled>请选择默认模型</option>}
-        {showLegacyAPI && <option value={apiRow.key} translate={api?.configured ? 'no' : undefined}>{apiRow.label}</option>}
-        {visibleAPIGroups.map(group => <optgroup key={group.id} label={'API · ' + group.name}>{group.rows.map(row =>
-          <option key={row.key} value={row.key} translate="no">{group.name + ' · ' + row.label}</option>)}</optgroup>)}
-        {visibleGroups.map(group => <optgroup key={group.id} label={group.name}>{group.rows.map(row =>
-          <option key={row.key} value={row.key} translate={row.target.model ? 'no' : undefined}>{group.name + ' · ' + row.label}</option>)}</optgroup>)}
-      </select>
+      <Select id="learning-default-model" ariaLabel="默认模型" ariaDescribedBy={problem ? 'learning-default-state' : undefined}
+        value={currentVisible ? current : ''} onChange={makeDefault} options={defaultOptions} />
       {problem && <p id="learning-default-state" className="settings-hint" role="status">{problem}</p>}
     </section>
     {status && <p role={failed ? 'alert' : 'status'} aria-live="polite" className={failed ? 'error-text' : 'settings-save-status'}>{status}</p>}

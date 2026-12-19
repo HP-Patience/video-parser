@@ -13,7 +13,7 @@
 .settings-card-wide { grid-column: 1 / -1; }
 .settings-page h3 { margin: 0 0 16px; font-size: var(--font-size-subheading); }
 .settings-page label:not(.settings-check) { display: block; margin: 16px 0 7px; font-size: var(--font-size-sm); color: var(--color-text); }
-.settings-page :is(input:not([type=checkbox]), select, textarea) { width: 100%; min-width: 0; max-width: 100%; }
+.settings-page :is(input:not([type=checkbox]), select, .vp-select, textarea) { width: 100%; min-width: 0; max-width: 100%; }
 .settings-page .language-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); overflow: hidden; }
 .settings-page .language-switch label { position: relative; display: inline-flex; align-items: center; min-height: 36px; margin: 0; padding: 0 18px; font-size: var(--font-size-sm); color: var(--color-text-secondary); cursor: pointer; border-left: 1px solid var(--color-border); }
 .settings-page .language-switch label:first-child { border-left: 0; }

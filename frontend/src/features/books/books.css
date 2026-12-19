@@ -10,8 +10,9 @@
 .books-recent-item small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .books-sortbar { display: flex; justify-content: flex-end; }
 .books-sortbar label { display: inline-flex; align-items: center; gap: 8px; }
-.books-sortbar select { width: auto; }
+.books-sortbar select, .books-sortbar .vp-select { width: auto; }
 .books-shelf select, .books-tools select { width: auto; max-width: min(100%, 20rem); padding: 7px 10px; }
+.books-shelf .vp-select, .books-tools .vp-select { width: auto; max-width: min(100%, 20rem); }
 .books-shelf button { white-space: nowrap; }
 .books-reading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22%); gap: 20px; }
 .books-document, .books-notes { min-width: 0; }

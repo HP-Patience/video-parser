@@ -1,4 +1,5 @@
 import MathTextArea from '../../components/MathTextArea';
+import Select from '../../components/Select';
 import { useEffect, useRef, useState } from 'react';
 import { request } from '../../lib/api';
 import type { ArchivedTranslation, Configuration, TranscriptionJob } from '../../lib/api';
@@ -68,9 +69,11 @@ export default function SubtitleTranslation({ initialOpen = false, onOpenChange,
     </div>
     {label && <MathTextArea id={textId} aria-label={label} rows={rows} value={text} />}
     {open && <>
-      <div className="translation-controls"><label>翻译方向<select aria-label="翻译方向" value={target} disabled={working} onChange={event => setTarget(event.target.value as 'zh' | 'en')}>
-        <option value="zh">英文 → 中文</option><option value="en">中文 → 英文</option>
-      </select></label></div>
+      <div className="translation-controls"><label>翻译方向<Select ariaLabel="翻译方向" value={target} disabled={working}
+        onChange={value => setTarget(value as 'zh' | 'en')} options={[
+          { value: 'zh', label: '英文 → 中文' },
+          { value: 'en', label: '中文 → 英文' },
+        ]} /></label></div>
       <AgentModelPicker state={models} disabled={working} onManage={button => { if (onOpenSettings) onOpenSettings(button); else setError('请在设置中配置 AI 模型。'); }} />
       <p className="subtitle-note">翻译仅发送当前字幕文字，不发送音视频。长字幕会分批请求，可能产生多次费用；失败不自动重试。原字幕保留，时间戳不变，译文单独保存。</p>
       {local ? <p className="subtitle-note">本机模型按启动配置的上下文和单次回复上限自动分批。</p>
@@ -84,7 +87,8 @@ export default function SubtitleTranslation({ initialOpen = false, onOpenChange,
     {current && current.state !== 'completed' && <p className="translation-status" role="status">{current.message}</p>}
     {error && <p role="alert" className="error-text">{error}</p>}
     {saved && !unified && <div className="translation-result">
-      <label>已保存译文<select aria-label="已保存译文" value={saved.key} onChange={e => setTranslationResource(e.target.value)}>{choices.map(item => <option key={item.key} value={item.key}>{item.filename}</option>)}</select></label>
+      <label>已保存译文<Select ariaLabel="已保存译文" value={saved.key} onChange={setTranslationResource}
+        options={choices.map(item => ({ value: item.key, label: item.filename }))} /></label>
       <div><span>译文</span><MathTextArea aria-label="译文" rows={8} value={saved.text} /></div>
       {saved.location && <SavedLocation label="译文已保存到" location={saved.location} openPath={saved.openPath} body={saved.body} />}
     </div>}

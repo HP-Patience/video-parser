@@ -25,6 +25,8 @@
 .archive-status .subtitle-badge { margin: 0; }
 .archive-meta { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .modern-app .archive-status select { width: auto; max-width: min(440px, 60%); min-height: 30px; margin-left: auto; font-size: var(--font-size-control); }
+.modern-app .archive-status .vp-select { width: auto; max-width: min(440px, 60%); margin-left: auto; }
+.modern-app .archive-status .vp-select-trigger { min-height: 30px; font-size: var(--font-size-control); }
 .acquire-section[hidden] { display: none !important; }
 /* Unfolded re-fetch controls read as part of the selected video, under a divider. */
 .archived-subtitles:not(.is-missing) + .acquire-section { margin-top: 12px; padding-top: 2px; border-top: 1px dashed var(--color-border); }
@@ -85,7 +87,7 @@
 .subtitle-view-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 .modern-app .subtitle-view-sources button[aria-pressed="true"] { --button-edge: var(--color-fill-primary); border-color: var(--color-fill-primary); background: var(--color-fill-primary); color: var(--color-on-primary); font-weight: 600; box-shadow: none; }
 .subtitle-version-label { display: grid; gap: 6px; font-size: var(--font-size-sm); }
-.subtitle-version-label select { width: 100%; min-width: 0; max-width: 100%; }
+.subtitle-version-label select, .subtitle-version-label .vp-select { width: 100%; min-width: 0; max-width: 100%; }
 .subtitle-provenance { font-size: var(--font-size-sm); line-height: 1.65; margin: 12px 0; }
 .subtitle-viewer textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; }
 .subtitle-version-file { overflow-wrap: anywhere; }
@@ -135,7 +137,7 @@
 .compact-acquire > :last-child { margin-bottom: 0; }
 .compact-acquire-fields { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin: 10px 0; }
 .compact-acquire-fields > label, .compact-save-field { display: grid; gap: 6px; flex: 1 1 180px; min-width: 0; font-size: var(--font-size-sm); }
-.compact-acquire-fields select, .compact-acquire-fields input { max-width: 100%; min-width: 0; }
+.compact-acquire-fields select, .compact-acquire-fields .vp-select, .compact-acquire-fields input { max-width: 100%; min-width: 0; }
 .compact-save-field .save-controls { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .compact-acquire-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
 .compact-acquire-actions a { font-size: var(--font-size-sm); }

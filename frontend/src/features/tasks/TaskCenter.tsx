@@ -2,6 +2,7 @@ import Icon from '../../components/Icon';
 import ProjectTitle from '../../components/ProjectTitle';
 import Panel from '../../components/Panel';
 import ProgressBar from '../../components/ProgressBar';
+import Select from '../../components/Select';
 import useTaskCenter from './useTaskCenter';
 import { formatMegabytes as bytes } from '../../lib/format';
 import { useEffect, useRef, useState } from 'react';
@@ -73,10 +74,14 @@ export default function TaskCenter({ onActivityChange, onOpenWorkspace }: {
       <summary><span>高级筛选</span>{advancedConditions.length > 0 && <span className="chip-count">（{advancedConditions.length}）</span>}</summary>
     <div className="task-advanced-filters">
       {([['template', '分析类型', templates], ['engine', '执行工具', engines], ['source', '分析依据', sources], ['model', '模型', {}]] as const).map(([key, label, labels]) =>
-        <label key={key}>{label}<select aria-label={label} value={facets[key]} onChange={e => setFacets(old => ({ ...old, [key]: e.target.value }))}>
-          <option value="">全部</option>{Array.from(new Set(jobs.map(job => job.details?.[key]).filter((v): v is string => !!v))).sort().map(value =>
-            <option key={value} value={value}>{(labels as Record<string, string>)[value] || value}</option>)}
-        </select></label>)}
+        <label key={key}>{label}<Select ariaLabel={label} value={facets[key]}
+          onChange={value => setFacets(old => ({ ...old, [key]: value }))} options={[
+            { value: '', label: '全部' },
+            ...Array.from(new Set(jobs.map(job => job.details?.[key]).filter((v): v is string => !!v))).sort().map(value => ({
+              value,
+              label: (labels as Record<string, string>)[value] || value,
+            })),
+          ]} /></label>)}
       <label>开始日期<input type="date" aria-label="开始日期" value={facets.after} onChange={e => setFacets(old => ({ ...old, after: e.target.value }))} /></label>
       <label>结束日期<input type="date" aria-label="结束日期" value={facets.before} onChange={e => setFacets(old => ({ ...old, before: e.target.value }))} /></label>
     </div>

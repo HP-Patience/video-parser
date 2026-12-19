@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import Select from '../../components/Select';
 import type { TranscriptionJob } from '../../lib/api';
 import { isActive } from '../../lib/jobs';
 
@@ -14,9 +15,12 @@ export default function CompactTranscriptionOptions({ disabled, ready, busy, err
     : job && isActive(job.state) ? '本视频已有生成任务进行中，可到任务中心查看。' : '';
   return <div className="compact-acquire" role="group" aria-label="本地字幕生成确认">
     <div className="compact-acquire-fields">
-      <label>字幕语言<select aria-label="字幕语言" disabled={busy || disabled} value={language} onChange={event => setLanguage(event.target.value as Language)}>
-        <option value="auto">自动识别</option><option value="zh">中文</option><option value="en">英文</option>
-      </select></label>
+      <label>字幕语言<Select ariaLabel="字幕语言" disabled={busy || disabled} value={language}
+        onChange={value => setLanguage(value as Language)} options={[
+          { value: 'auto', label: '自动识别' },
+          { value: 'zh', label: '中文' },
+          { value: 'en', label: '英文' },
+        ]} /></label>
       <div className="compact-save-field"><label htmlFor="save-destination">保存到</label><div className="save-controls">{saveControls}</div></div>
     </div>
     {saveHint && <p className="subtitle-note compact-save-hint">保存位置：{saveHint}</p>}

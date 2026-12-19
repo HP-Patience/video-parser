@@ -1,5 +1,6 @@
 import Panel, { PanelTitle } from '../../components/Panel';
 import FormField from '../../components/FormField';
+import Select from '../../components/Select';
 import Icon from '../../components/Icon';
 import BiliLogin from './BiliLogin';
 import ProjectPanel from '../library/ProjectPanel';
@@ -39,9 +40,12 @@ export default function Subtitles({ source, ready, projectContext, embedded = fa
     {!embedded && <PanelTitle id="subtitle-heading">B站分集字幕</PanelTitle>}
     {ready === false && <p className="error-text">未找到本机 B站字幕工具或校验脚本，请检查安装路径。</p>}
     <div className="subtitle-controls">
-      <FormField htmlFor="subtitle-scope" label="下载范围"><select id="subtitle-scope" value={scope} disabled={busy} onChange={event => setScope(event.target.value as typeof scope)}>
-        <option value="current">当前分集</option><option value="all">全部分集</option><option value="custom">指定分集</option>
-      </select></FormField>
+      <FormField htmlFor="subtitle-scope" label="下载范围"><Select id="subtitle-scope" ariaLabel="下载范围" value={scope} disabled={busy}
+        onChange={value => setScope(value as typeof scope)} options={[
+          { value: 'current', label: '当前分集' },
+          { value: 'all', label: '全部分集' },
+          { value: 'custom', label: '指定分集' },
+        ]} /></FormField>
       {scope === 'custom' && <FormField className="subtitle-episodes" htmlFor="subtitle-episodes" label="指定集数">
         <input id="subtitle-episodes" type="text" maxLength={500} value={episodes} placeholder="例如 1-5,8" disabled={busy} onChange={event => setEpisodes(event.target.value)} /></FormField>}
       {/* Nothing to fetch: no disabled "已有字幕" button, just one short hint in the same slot. */}

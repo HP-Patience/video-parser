@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request, type ArchivedSubtitles, type Configuration, type SubtitleVersion, type TranscriptionJob } from '../../lib/api';
+import Select from '../../components/Select';
 import SubtitleTranslation from './SubtitleTranslation';
 import { subtitleGroups, subtitleLabel, subtitleRepresentative } from './subtitlePresentation';
 
@@ -36,9 +37,8 @@ export default function TranslationWorkspace({ originals, preferredSource, proje
   const ready = direct !== null || loaded?.key === key && !error;
   const matching = restored && (restored.translation_source === key || !!restored.translation_source_sha256 && restored.translation_source_sha256 === selected.sha256) ? restored : null;
   return <div className="translation-workspace">
-    <label className="subtitle-version-label">翻译原字幕<select aria-label="翻译原字幕" value={selectedChoice.resource} onChange={event => setResource(event.target.value)}>
-      {choices.map(row => <option key={row.resource} value={row.resource}>{subtitleLabel(row, choices, true)}</option>)}
-    </select></label>
+    <label className="subtitle-version-label">翻译原字幕<Select ariaLabel="翻译原字幕" value={selectedChoice.resource}
+      onChange={setResource} options={choices.map(row => ({ value: row.resource, label: subtitleLabel(row, choices, true) }))} /></label>
     {error ? <p role="alert" className="error-text">{error}</p> : !ready && <p role="status">正在读取翻译原字幕…</p>}
     {ready && <SubtitleTranslation key={key} unified source={task ? { job_id: task.id } : { project_id: projectId, resource: key, video_resource: video }}
       text={ready ? text : ''} language={selected.language} config={config} onOpenSettings={onOpenSettings}

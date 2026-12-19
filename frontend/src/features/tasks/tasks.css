@@ -41,7 +41,7 @@ button.danger-button:disabled { color: var(--color-text-disabled); background: v
 .task-semantic-search h2 { margin: 0 0 var(--space-4); font-size: var(--font-size-section); }
 .semantic-project-controls { display: flex; align-items: end; gap: var(--space-2); flex-wrap: wrap; }
 .semantic-project-controls label { display: flex; flex-direction: column; gap: var(--space-2); flex: 1 1 280px; min-width: 0; }
-.semantic-project-controls select { width: 100%; min-width: 0; }
+.semantic-project-controls select, .semantic-project-controls .vp-select { width: 100%; min-width: 0; }
 /* A fixed-height slot: the transient "正在读取项目列表…" must not resize the panel. */
 .task-semantic-search .semantic-project-status { min-height: 1.4em; margin: var(--space-2) 0 0; font-size: var(--font-size-caption); color: var(--color-text-secondary); }
 .task-semantic-search .semantic-project-status.error-text { color: var(--color-text); }
@@ -51,7 +51,7 @@ button.danger-button:disabled { color: var(--color-text-disabled); background: v
 .task-semantic-search .subtitle-scroll-panel > label input { flex: 0 0 auto; }
 .task-semantic-search small { overflow-wrap: anywhere; }
 .subtitle-translation .translation-result > label { display: flex; flex-direction: column; gap: var(--space-2); margin-block: var(--space-3); min-width: 0; }
-.subtitle-translation .translation-result select { width: 100%; min-width: 0; }
+.subtitle-translation .translation-result select, .subtitle-translation .translation-result .vp-select { width: 100%; min-width: 0; }
 .task-semantic-search .subtitle-scroll-panel > p { overflow-wrap: anywhere; }
 .modern-app .task-semantic-search li button { max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: flex-start; line-height: 1.6; }
 

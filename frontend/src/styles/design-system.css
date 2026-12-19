@@ -250,7 +250,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--color-fill-primary
 .option-hint { grid-column: 2; color: var(--color-text-secondary); font-size: var(--font-size-xs); overflow-wrap: anywhere; }
 .method-switch { justify-self: start; }
 .save-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.modern-app .save-controls select { width: auto; min-width: 150px; max-width: 100%; min-height: 36px; font-size: var(--font-size-sm); }
+.modern-app .save-controls select,
+.modern-app .save-controls .vp-select { width: auto; min-width: 150px; max-width: 100%; }
+.modern-app .save-controls select,
+.modern-app .save-controls .vp-select-trigger { min-height: 36px; font-size: var(--font-size-sm); }
 .modern-app .save-controls button { min-height: 36px; padding: 5px 12px; font-size: var(--font-size-sm); }
 .folder-path { overflow: hidden; max-width: 100%; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); font-size: var(--font-size-xs); text-overflow: ellipsis; white-space: nowrap; }
 .transcription-panel > .notice { margin: 12px 0 0; }

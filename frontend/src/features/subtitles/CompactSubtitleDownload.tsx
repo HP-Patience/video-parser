@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isActive } from '../../lib/jobs';
+import Select from '../../components/Select';
 import BiliLogin from './BiliLogin';
 import useSubtitles, { linkPart } from './useSubtitles';
 
@@ -28,9 +29,12 @@ export default function CompactSubtitleDownload({ source, ready, currentArchived
     <button type="button" className="compact-range-toggle" aria-expanded={batch} disabled={locked}
       onClick={() => { setBatch(value => !value); setScope('current'); setEpisodes(''); }}>{batch ? '收起批量范围' : '选择批量范围（可选）'}</button>
     {batch && <div className="compact-acquire-fields">
-      <label>下载范围<select aria-label="下载范围" value={scope} disabled={locked} onChange={event => setScope(event.target.value as typeof scope)}>
-        <option value="current">当前分集</option><option value="all">全部分集</option><option value="custom">指定分集</option>
-      </select></label>
+      <label>下载范围<Select ariaLabel="下载范围" value={scope} disabled={locked}
+        onChange={value => setScope(value as typeof scope)} options={[
+          { value: 'current', label: '当前分集' },
+          { value: 'all', label: '全部分集' },
+          { value: 'custom', label: '指定分集' },
+        ]} /></label>
       {scope === 'custom' && <label>指定集数<input aria-label="指定集数" value={episodes} maxLength={500} placeholder="例如 1-3,8" disabled={locked} onChange={event => setEpisodes(event.target.value)} /></label>}
     </div>}
     {scope === 'custom' && !valid && <p className="subtitle-note">请输入有效集数范围，例如 1-3,8。</p>}

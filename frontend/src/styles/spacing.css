@@ -56,7 +56,7 @@
 /* Task filters share field rhythm and align controls rather than stretching the reset button. */
 .task-advanced-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; gap: var(--space-3); padding-block: var(--space-4); }
 .modern-app .task-advanced-filters > label { min-width: 0; gap: var(--label-gap); }
-.modern-app .task-advanced-filters :is(input, select) { width: 100%; max-width: none; }
+.modern-app .task-advanced-filters :is(input, select, .vp-select) { width: 100%; max-width: none; }
 .modern-app .task-advanced-filters > button { min-height: var(--control-height-md); padding: 7px var(--space-3); line-height: 20px; }
 
 /* Analysis cards and subtitle tools follow the same section/field scale.
@@ -72,6 +72,14 @@
   font-size: var(--font-size-control);
   white-space: normal;
   max-width: 100%;
+}
+.modern-app .subtitle-toolbar > .vp-select { min-width: 0; max-width: 100%; }
+.modern-app .subtitle-toolbar .vp-select-trigger {
+  min-height: 30px;
+  padding: 4px var(--space-2);
+  line-height: 20px;
+  font-size: var(--font-size-control);
+  white-space: normal;
 }
 .modern-app .subtitle-toolbar input { flex: 1 1 200px; }
 .modern-app :is(.subtitle-scroll-list, .chapter-timeline-list) { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-3); }
@@ -105,7 +113,7 @@
 .modern-app .episode-refresh .collection-list button small { flex: none; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 
 /* Keep controls separated after wrapping, including dialogs and the narrow subtitle rail. */
-.modern-app :is(.subtitle-scroll-panel, .chapter-timeline-directory) > select + button { display: block; margin-top: var(--space-2); }
+.modern-app :is(.subtitle-scroll-panel, .chapter-timeline-directory) > :is(select, .vp-select) + button { display: block; margin-top: var(--space-2); }
 .modern-app .frame-lightbox > img + button { margin-top: var(--space-4); }
 .modern-app .episode-refresh + .learning-progress { margin-top: var(--space-4); }
 .modern-app input:where([type=date], [type=datetime-local]) { color: var(--color-text); background: var(--color-bg); }

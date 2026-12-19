@@ -7,6 +7,7 @@ import type { TaskInfo } from '../../lib/jobs';
 import Icon from '../../components/Icon';
 import ProgressiveImage from '../../components/ProgressiveImage';
 import Panel, { PanelTitle } from '../../components/Panel';
+import Select from '../../components/Select';
 import Markdown from '../../components/Markdown';
 import FrameLightbox from '../../components/FrameLightbox';
 import './analysis.css';
@@ -303,9 +304,8 @@ export default function AnalysisPanel(props: Props) {
         </div>
         {usesTranscript && transcripts.length > 1 && <label className="analysis-inline">
           <span>字幕</span>
-          <select value={chosen?.resource || ''} onChange={event => setTranscript(event.target.value)} aria-label="使用哪份字幕">
-            {transcripts.map(item => <option key={item.resource} value={item.resource}>{item.label} · {item.cues} 条 · 到 {item.end}</option>)}
-          </select>
+          <Select value={chosen?.resource || ''} onChange={setTranscript} ariaLabel="使用哪份字幕"
+            options={transcripts.map(item => ({ value: item.resource, label: `${item.label} · ${item.cues} 条 · 到 ${item.end}` }))} />
         </label>}
         {usesTranscript && transcripts.length === 1 && chosen && <p className="analysis-hint">使用{chosen.label}：{chosen.cues} 条，到 {chosen.end}{chosen.merged ? '（较长，会按时间段合并）' : ''}。</p>}
         {!transcripts.length && context && (source !== 'frames' || frameMode === 'ai') && <p className={'analysis-hint' + (missingTranscript ? ' analysis-warning' : '')}>
@@ -316,12 +316,17 @@ export default function AnalysisPanel(props: Props) {
       {usesFrames && <div className="analysis-block">
         <span className="analysis-label">画面</span>
         <div className="analysis-frame-controls">
-          <select aria-label="选取画面的方式" value={frameMode} disabled={running} onChange={event => setFrameMode(event.target.value as 'scene' | 'uniform' | 'ai')}>
-            <option value="ai">AI 根据字幕智能选帧</option><option value="scene">按镜头切换选取</option><option value="uniform">按时间平均选取</option>
-          </select>
-          <select aria-label="画面数量" value={count} disabled={running || frameMode === 'ai'} onChange={event => setCount(Number(event.target.value))}>
-            <option value={0}>{frameMode === 'ai' ? 'AI 自主决定（1–16 张）' : <>自动（{automatic} 张）</>}</option>{COUNTS.map(value => <option key={value} value={value}>{value} 张</option>)}
-          </select>
+          <Select ariaLabel="选取画面的方式" value={frameMode} disabled={running} onChange={value => setFrameMode(value as 'scene' | 'uniform' | 'ai')}
+            options={[
+              { value: 'ai', label: 'AI 根据字幕智能选帧' },
+              { value: 'scene', label: '按镜头切换选取' },
+              { value: 'uniform', label: '按时间平均选取' },
+            ]} />
+          <Select ariaLabel="画面数量" value={String(count)} disabled={running || frameMode === 'ai'}
+            onChange={value => setCount(Number(value))} options={[
+              { value: '0', label: frameMode === 'ai' ? 'AI 自主决定（1–16 张）' : `自动（${automatic} 张）` },
+              ...COUNTS.map(value => ({ value: String(value), label: `${value} 张` })),
+            ]} />
           {media ? <button type="button" disabled={previewing || running || frameMode === 'ai'} aria-busy={previewing} onClick={() => { void loadPreview(); }}>
             {previewing ? <><Icon name="loader-circle" className="spinner" />截取中…</> : <><Icon name="image" />{preview ? '重新截取' : '预览画面'}</>}
           </button> : <span className="analysis-hint">归档后可以先预览画面、去掉不要的。</span>}
@@ -366,10 +371,9 @@ export default function AnalysisPanel(props: Props) {
       <div className="analysis-record-bar">
         <PanelTitle id="analysis-records-title">{learning ? 'AI 学习材料' : '分析记录'}</PanelTitle>
         {learning && <button type="button" className="learning-manage-materials" aria-label="生成/管理 AI 学习材料" title="生成/管理 AI 学习材料" onClick={props.onManage}>管理材料</button>}
-        {visibleRecords.length > 0 && <select aria-label={learning ? '选择学习材料' : '选择分析记录'} value={record?.id || ''}
-          onChange={event => learning ? chooseLearningMaterial(event.target.value) : setActive(event.target.value)}>
-          {visibleRecords.map(item => <option key={item.id} value={item.id}>{item.template_name} · {when(item.created_at)}</option>)}
-        </select>}
+        {visibleRecords.length > 0 && <Select ariaLabel={learning ? '选择学习材料' : '选择分析记录'} value={record?.id || ''}
+          onChange={value => learning ? chooseLearningMaterial(value) : setActive(value)}
+          options={visibleRecords.map(item => ({ value: item.id, label: `${item.template_name} · ${when(item.created_at)}` }))} />}
       </div>
       {learning && loadError && <p className="error-text" role="alert">{learning && loadError}<button type="button" onClick={() => setReload(value => value+1)}>重新载入材料</button></p>}
       {learning && !record && !loadError && <p className="analysis-empty">{!recordsReady ? '正在读取学习材料…' : !media ? '先归档视频，再生成学习材料。' : '还没有当前视频的 AI 学习材料，可按需生成摘要、知识点或章节讲解。'}</p>}

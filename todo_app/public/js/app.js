@@ -4,7 +4,7 @@ import { datedCalendarIcon, icon } from './icons.js';
 import {
   esc, startOfDay, addDays, dayKey, fmtDateTime, WEEK_CN, PROJECT_COLORS, beep
 } from './util.js';
-import { menu, toast, modal, confirmDialog, promptDialog, datePicker, closeMenu } from './ui.js';
+import { menu, toast, modal, confirmDialog, promptDialog, datePicker, closeMenu, enhanceSelect } from './ui.js';
 import { parseQuickAdd, describeParse } from './nlp.js';
 import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
@@ -1327,6 +1327,7 @@ function projectDialog(p) {
   paintColors();
   m.box.querySelectorAll('.pm-select').forEach((select) => {
     if (select.dataset.value) select.value = select.dataset.value;
+    enhanceSelect(select);
   });
 
   const input = m.box.querySelector('#p-name');
@@ -1476,6 +1477,7 @@ function editFilter(id) {
   }));
   paint();
   m.box.querySelector('#f-range').value = rule.range || 'any';
+  enhanceSelect(m.box.querySelector('#f-range'));
   m.box.querySelector('[data-cancel]').onclick = () => m.close();
   m.box.querySelector('[data-save]').onclick = () => {
     const name = m.box.querySelector('#f-name').value.trim() || '未命名过滤器';

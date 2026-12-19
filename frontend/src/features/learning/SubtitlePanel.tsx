@@ -1,4 +1,5 @@
 import MathText from '../../components/MathText';
+import Select from '../../components/Select';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -200,7 +201,9 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     <strong className="sr-only">字幕</strong>
     {error && <p role="alert">{error}</p>}
     {!data?.cues.length ? <p>暂无字幕。<button type="button" onClick={onGenerate}>生成字幕</button></p> : <>
-      <div className="subtitle-toolbar"><select aria-label="字幕版本" value={data.resource} onChange={e => { setNotice(''); setResource(e.target.value); }}>{data.sources.map(source => <option key={source.resource} value={source.resource}>{source.label}</option>)}</select>
+      <div className="subtitle-toolbar"><Select ariaLabel="字幕版本" value={data.resource}
+        onChange={value => { setNotice(''); setResource(value); }}
+        options={data.sources.map(source => ({ value: source.resource, label: source.label }))} />
       <button type="button" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? '字幕跟随：已开启' : '字幕跟随：已关闭'}</button>
       {pending > 0 && <button type="button" className="primary" aria-busy={saving} disabled={saving} onClick={() => setActionOpen(true)}>
         {saving ? '正在保存…' : `字幕修改（${pending} 处修改）`}

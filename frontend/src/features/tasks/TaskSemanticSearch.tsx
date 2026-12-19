@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Panel from '../../components/Panel';
+import Select from '../../components/Select';
 import type { VideoProjectSummary } from '../../lib/api';
 import { cachedProjects, loadProjects } from '../../lib/projectCatalog';
 import SemanticSearch from '../learning/SemanticSearch';
@@ -32,10 +33,14 @@ export default function TaskSemanticSearch({ visible, version = 0, currentProjec
   }, [projects, currentProjectId]);
   return <Panel className="task-semantic-search" aria-label="字幕语义检索">
     <h2>字幕语义检索（Embedding）</h2>
-    <div className="semantic-project-controls"><label>检索项目<select aria-label="检索项目" value={selected} disabled={loading || opening} onChange={event => { setSelected(event.target.value); setError(''); }}>
-      <option value="">选择已归档视频…</option>
-      {projects.map(item => <option key={item.id} value={item.id}>{[item.episode_title || item.title, item.part ? `P${item.part}` : ''].filter(Boolean).join(' · ')}</option>)}
-    </select></label><button type="button" disabled={loading || opening} onClick={() => setReload(value => value + 1)}>刷新项目列表</button></div>
+    <div className="semantic-project-controls"><label>检索项目<Select ariaLabel="检索项目" value={selected} disabled={loading || opening}
+      onChange={value => { setSelected(value); setError(''); }} options={[
+        { value: '', label: '选择已归档视频…' },
+        ...projects.map(item => ({
+          value: item.id,
+          label: [item.episode_title || item.title, item.part ? `P${item.part}` : ''].filter(Boolean).join(' · '),
+        })),
+      ]} /></label><button type="button" disabled={loading || opening} onClick={() => setReload(value => value + 1)}>刷新项目列表</button></div>
     {/* A permanent slot: showing and then removing this line used to shift the whole page. */}
     <p className={'semantic-project-status' + (error ? ' error-text' : '')} role={error ? 'alert' : 'status'}>{error || (loading ? '正在读取项目列表…' : '')}</p>
     {selected ? <SemanticSearch key={selected} projectId={selected} onSeek={time => {

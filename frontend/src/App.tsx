@@ -45,6 +45,7 @@ import VideoSourceForm from './components/VideoSourceForm';
 import WorkspaceStart from './features/library/WorkspaceStart';
 import Panel, { PanelTitle } from './components/Panel';
 import FormField from './components/FormField';
+import Select from './components/Select';
 import { pageFromSearch, type Page } from './features/navigation/navigation';
 import type { AgentTarget, AISettings, AnalysisBody, AnalysisResult, Configuration, LearningEpisode, LocalVideoImport, Media, ParsedVideo, VideoProject, VideoProjectSummary } from './lib/api';
 
@@ -853,11 +854,14 @@ export default function App() {
           </div>
           </dl>
           <FormField className="info-field quality-field" labelClassName="field-label" htmlFor="video-quality" label="归档画质">
-          <select id="video-quality" disabled={!parsed || !parsed.qualities.length || busy !== null} value={quality} onChange={event => chooseQuality(event.target.value)}>{!parsed?.qualities.length && <option value="">解析后选择画质</option>}
-          {parsed?.qualities.map(item => <option key={item.id} value={item.id}>{item.label}
-          {item.media && !item.label.includes('已归档') ? ' · 已归档' : ''}
-          </option>)}
-          </select>
+          <Select id="video-quality" ariaLabel="归档画质" disabled={!parsed || !parsed.qualities.length || busy !== null} value={quality}
+            onChange={chooseQuality} options={[
+              ...(!parsed?.qualities.length ? [{ value: '', label: '解析后选择画质' }] : []),
+              ...(parsed?.qualities || []).map(item => ({
+                value: item.id,
+                label: item.label + (item.media && !item.label.includes('已归档') ? ' · 已归档' : ''),
+              })),
+            ]} />
           </FormField>
           </>}
               {fullInspector && <>

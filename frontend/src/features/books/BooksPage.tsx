@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
+import Select from '../../components/Select';
 import { request } from '../../lib/api';
 import { getApiBaseUrl, workspaceUrl } from '../../lib/api-base';
 import { t } from '../../lib/i18n';
@@ -389,9 +390,9 @@ function BookReading({ id, onBack, onProgress, onUpdate }: {
         <button type="button" title="上一页" aria-label="上一页" disabled={!active || busy || position === 1} onClick={() => void move(r => r.previous())}>‹</button>
         <span className="books-position" aria-live="polite" translate="no">{readerLabel || '—'}</span>
         <button type="button" title="下一页" aria-label="下一页" disabled={!active || busy || position === active.pages} onClick={() => void move(r => r.next())}>›</button>
-        {options.length > 0 && <select aria-label="目录" value="" disabled={busy} onChange={e => { const href = e.target.value; if (href) void move(r => r.jump(href)); }}>
-          <option value="">目录</option>{options.map((item, idx) => <option key={idx} value={item.href} translate="no">{item.label}</option>)}
-        </select>}
+        {options.length > 0 && <Select ariaLabel="目录" value="" disabled={busy} onChange={href => {
+          if (href) void move(r => r.jump(href));
+        }} options={[{ value: '', label: '目录' }, ...options.map(item => ({ value: item.href, label: item.label, translate: false }))]} />}
         {pdf && active && <form className="books-tools" onSubmit={e => { e.preventDefault(); const value = Number(pageInput); if (value >= 1 && value <= (active.pages || 0)) void move(r => r.jump(value)); }}>
           <input type="number" aria-label="页码" min={1} max={active.pages} placeholder="页码" value={pageInput} onChange={e => setPageInput(e.target.value)} required />
           <button disabled={busy}>跳转</button>
@@ -400,9 +401,9 @@ function BookReading({ id, onBack, onProgress, onUpdate }: {
           <label className="books-size">缩放 <input type="number" aria-label="缩放" min={25} max={400} step="any" required value={zoom} disabled={busy} onChange={e => setZoom(e.target.value)} />%</label>
           <button disabled={busy}>应用</button>
         </form>}
-        {!pdf && active && <label className="books-size">字号 <select aria-label="字号" value={size} disabled={busy} onChange={e => {
-          const value = Number(e.target.value); void changeFont(value);
-        }}>{[14, 16, 18, 21, 24, 28].map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
+        {!pdf && active && <label className="books-size">字号 <Select ariaLabel="字号" value={size ? String(size) : ''}
+          placeholder="字号" disabled={busy} onChange={value => { void changeFont(Number(value)); }}
+          options={[14, 16, 18, 21, 24, 28].map(value => ({ value: String(value), label: String(value) }))} /></label>}
       </div>
     </div>
     <div className="books-reading">
@@ -513,11 +514,11 @@ export default function BooksPage() {
         })}</div>
       </section>}
       <div className="books-sortbar">
-        <label>排序 <select aria-label="排序" value={sort} onChange={e => setSort(e.target.value as BookSort)}>
-          <option value="recent">最近阅读</option>
-          <option value="added">添加时间</option>
-          <option value="title">标题</option>
-        </select></label>
+        <label>排序 <Select ariaLabel="排序" value={sort} onChange={value => setSort(value as BookSort)} options={[
+          { value: 'recent', label: '最近阅读' },
+          { value: 'added', label: '添加时间' },
+          { value: 'title', label: '标题' },
+        ]} /></label>
       </div>
       <div className="books-grid">
         {visible.map(book =>
