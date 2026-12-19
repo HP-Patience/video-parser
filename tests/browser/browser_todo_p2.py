@@ -95,6 +95,35 @@ class TodoP2(TodoBrowserCase):
             arg=expanded_width
         )
 
+    def test_panel_collapse_uses_rail_easing(self):
+        p = self.page
+        panel = p.locator('#panel')
+        toggle = p.locator('.tb-panel-toggle')
+
+        def width_transition(locator):
+            return locator.evaluate('''el => {
+                const style = getComputedStyle(el);
+                const timing = style.transitionTimingFunction;
+                return [
+                    style.transitionProperty.split(',')[0],
+                    style.transitionDuration.split(',')[0],
+                    timing.slice(0, timing.indexOf(')') + 1)
+                ];
+            }''')
+
+        expected = width_transition(p.locator('#rail'))
+        self.assertEqual(expected, ['width', '0.18s', 'cubic-bezier(0, 0, 0.58, 1)'])
+        self.assertEqual(width_transition(panel), expected)
+
+        toggle.click()
+        expect(panel).to_have_class(re.compile(r'\bcollapsed\b'))
+        expect(panel).to_have_css('display', 'flex')
+        self.assertEqual(width_transition(panel), expected)
+
+        toggle.click()
+        expect(panel).not_to_have_class(re.compile(r'\bcollapsed\b'))
+        self.assertEqual(width_transition(panel), expected)
+
     def test_sidebar_title_height(self):
         p = self.page
         p.evaluate('DIDA.S.settings.detailStyle = "sidebar"')

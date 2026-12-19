@@ -6,14 +6,17 @@ import { backupKey, clearBackup, errorText, readBackup, studyPath, studyRequest,
 import type { PlaybackPoint } from './studyApi';
 import './study.css';
 
+export type PlaybackResumeHandle = { resume: () => boolean };
+
 type Props = {
-  projectId: string; media: Media; videoRef: RefObject<HTMLVideoElement | null>; onSeek: (time: number) => void;
+  projectId: string; media: Media; videoRef: RefObject<HTMLVideoElement | null>; onSeek: (time: number, play?: boolean) => void;
   /** The study sidebar lines its bottom up with this bar. */
   anchorRef: RefObject<HTMLElement | null>; children?: ReactNode;
+  resumeRef?: RefObject<PlaybackResumeHandle | null>;
   /** The study view keeps an empty anchor for layout; other views render nothing until there is an offer. */
   showEmpty?: boolean;
 };
-export default function PlaybackResume({ projectId, media, videoRef, onSeek, anchorRef, children, showEmpty = true }: Props) {
+export default function PlaybackResume({ projectId, media, videoRef, onSeek, anchorRef, children, resumeRef, showEmpty = true }: Props) {
   const [offer, setOffer] = useState<number | null>(null);
   const [status, setStatus] = useState('正在读取播放位置…');
   const [error, setError] = useState('');
@@ -24,7 +27,7 @@ export default function PlaybackResume({ projectId, media, videoRef, onSeek, anc
     const controller = new AbortController(), url = studyPath(projectId, 'progress');
     const key = backupKey(projectId, media.resource, 'progress');
     let alive = true, ready = false, blocked = false, awaitingChoice = false, touched = false;
-    let revision = 0, sending = false, pending: PlaybackPoint | null = null, lastSent = -1, lastSave = 0;
+    let revision = 0, sending = false, pending: PlaybackPoint | null = null, lastSent = -1, lastSave = 0, offerPosition: number | null = null;
     const message = (text: string, failure = '') => { if (alive) { setStatus(text); setError(failure); } };
     const snapshot = (): PlaybackPoint => ({ position: Math.max(0, video.currentTime),
       duration: Number.isFinite(video.duration) && video.duration > 0 ? video.duration : media.duration, revision });
@@ -48,7 +51,7 @@ export default function PlaybackResume({ projectId, media, videoRef, onSeek, anc
       if (!sending && Math.abs(point.position - lastSent) < .1) return;
       pending = point; writeBackup(key, point); void persist();
     };
-    const activate = () => { touched = true; awaitingChoice = false; if (alive) setOffer(null); };
+    const activate = () => { touched = true; awaitingChoice = false; offerPosition = null; if (alive) setOffer(null); };
     const play = () => { activate(); queue(true); };
     const seek = () => { if (video.currentTime > 0 || ready) { activate(); queue(true); } };
     const pause = () => queue(true);
@@ -60,24 +63,34 @@ export default function PlaybackResume({ projectId, media, videoRef, onSeek, anc
         const saved = await studyRequest<PlaybackPoint>(url + '?resource=' + encodeURIComponent(media.resource), undefined, controller.signal);
         if (!alive) return;
         revision = saved.revision; lastSent = saved.position; ready = true; blocked = false;
-        if (retry && touched) { touched = true; awaitingChoice = false; setOffer(null); queue(true); return; }
+        if (retry && touched) { touched = true; awaitingChoice = false; offerPosition = null; setOffer(null); queue(true); return; }
         const local = readBackup<PlaybackPoint>(key);
         const recover = local && local.revision === saved.revision && Number.isFinite(local.position) && local.position >= 0;
         const position = recover ? local.position : saved.position;
         const length = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : media.duration;
         if (!touched && position >= 1 && (!length || position < length)) {
-          awaitingChoice = true; setOffer(position); message(recover ? '发现未同步的本机播放位置' : '已读取上次播放位置');
-        } else { message('播放位置自动保存'); if (touched) queue(true); }
+          awaitingChoice = true; offerPosition = position; setOffer(position); message(recover ? '发现未同步的本机播放位置' : '已读取上次播放位置');
+        } else { offerPosition = null; message('播放位置自动保存'); if (touched) queue(true); }
       } catch (reason) { if (alive && !controller.signal.aborted) message('播放位置读取失败', errorText(reason)); }
     };
-    actions.current = { choose(time) { activate(); onSeek(time); pending = { ...snapshot(), position: time }; writeBackup(key, pending); void persist(); },
-      retry() { void load(true); } };
+    const choose = (time: number, autoplay = false) => {
+      activate(); onSeek(time, autoplay);
+      pending = { ...snapshot(), position: time }; writeBackup(key, pending); void persist();
+    };
+    const resume = () => {
+      if (!awaitingChoice || offerPosition === null) return false;
+      choose(offerPosition, true);
+      return true;
+    };
+    actions.current = { choose, retry() { void load(true); } };
+    if (resumeRef) resumeRef.current = { resume };
     video.addEventListener('play', play); video.addEventListener('seeked', seek);
     video.addEventListener('pause', pause); video.addEventListener('ended', pause); video.addEventListener('timeupdate', tick);
     window.addEventListener('pagehide', leaving); document.addEventListener('visibilitychange', visibility);
     void load();
     return () => {
       queue(true); alive = false; controller.abort(); actions.current = null;
+      if (resumeRef && resumeRef.current?.resume === resume) resumeRef.current = null;
       video.removeEventListener('play', play); video.removeEventListener('seeked', seek);
       video.removeEventListener('pause', pause); video.removeEventListener('ended', pause); video.removeEventListener('timeupdate', tick);
       window.removeEventListener('pagehide', leaving); document.removeEventListener('visibilitychange', visibility);

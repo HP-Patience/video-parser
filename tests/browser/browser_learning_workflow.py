@@ -24,6 +24,7 @@ class LearningWorkflowBrowserTests(unittest.TestCase):
         self.fixture.setUp()
         self.fixture.jobs = []
         self.fixture.with_media = True
+        self.resume_position = 0
         self.calls = []
         self.empty_parts = set()
         audio = io.BytesIO()
@@ -105,6 +106,12 @@ class LearningWorkflowBrowserTests(unittest.TestCase):
                 return route.fulfill(json=self.parsed(part))
             if suffix == '/analyses':
                 return route.fulfill(json={'records': self.records(part)})
+        if suffix == '/study/progress':
+            if request.method == 'GET':
+                return route.fulfill(json={'position': self.resume_position, 'duration': 20, 'revision': 0})
+            body = request.post_data_json
+            return route.fulfill(json={'position': body['position'], 'duration': body['duration'],
+                                        'revision': body['expected_revision'] + 1})
         if request.method == 'POST' and path == '/parse':
             source = request.post_data_json['text']
             part = int(parse_qs(urlsplit(source).query).get('p', ['1'])[0])
@@ -141,6 +148,26 @@ class LearningWorkflowBrowserTests(unittest.TestCase):
             pending[0].fulfill(json=self.parsed(1))
         expect(self.page.locator('video')).to_be_visible()
         expect(self.page.locator('.study-sidebar')).to_be_visible()
+
+    def test_clicking_cover_resumes_saved_position(self):
+        original = self.parsed
+        poster = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%229%22/%3E'
+        self.parsed = lambda part, online=False: {**original(part, online), 'cover_url': poster}
+        self.resume_position = 7
+        self.open()
+        video = self.page.locator('video')
+        expect(video).to_have_attribute('poster', poster)
+        expect(self.page.get_by_role('button', name='继续上次学习 · 00:07', exact=True)).to_be_visible()
+        self.assertLess(video.evaluate('video => video.currentTime'), 1)
+
+        video.click(position={'x': 100, 'y': 100})
+        self.page.wait_for_function('''() => {
+            const video = document.querySelector('video');
+            return video && !video.paused && video.currentTime >= 7;
+        }''')
+        expect(video).to_have_attribute('poster', poster)
+        expect(self.page.get_by_role('button', name='继续上次学习 · 00:07', exact=True)).to_have_count(0)
+        video.evaluate('video => video.pause()')
 
     def test_summary_does_not_hide_current_video_chapters(self):
         self.open()

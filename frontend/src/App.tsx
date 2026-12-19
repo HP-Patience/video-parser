@@ -21,7 +21,7 @@ import BooksPage from './features/books/BooksPage';
 import ProjectPanel from './features/library/ProjectPanel';
 import ProjectOverview from './features/library/ProjectOverview';
 import LearningProgress, { LearningToggle } from './features/library/LearningProgress';
-import PlaybackResume from './features/learning/PlaybackResume';
+import PlaybackResume, { type PlaybackResumeHandle } from './features/learning/PlaybackResume';
 import StudySidebar from './features/learning/StudySidebar';
 import StudySplitter from './features/learning/StudySplitter';
 import TaskSemanticSearch from './features/tasks/TaskSemanticSearch';
@@ -170,6 +170,7 @@ export default function App() {
   const [namingTask, setNamingTask] = useState<{ projectId: string; id: string } | null>(null);
   const [libraryVersion, setLibraryVersion] = useState(0);
   const resumeBar = useRef<HTMLElement>(null);
+  const resumeActions = useRef<PlaybackResumeHandle>(null);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [cancellingTask, setCancellingTask] = useState<string | null>(null);
   const parseEpoch = useRef(0);
@@ -640,20 +641,20 @@ export default function App() {
       if (workflowRequests.current.get(id) === controller) { workflowRequests.current.delete(id); updateProject(id, current => ({ ...current, busy: null })); }
     }
   }
-  function seekVideo(seconds: number) {
+  function seekVideo(seconds: number, play = false) {
     if (!Number.isFinite(seconds) || seconds < 0) return;
     const video = videoRef.current; if (!video) return;
     const sourceURL = video.getAttribute('src');
     requestAnimationFrame(() => {
       if (video !== videoRef.current || video.getAttribute('src') !== sourceURL) return;
       if (pendingSeek.current) pendingSeek.current.video.removeEventListener('loadedmetadata', pendingSeek.current.go);
-      // Seeking a paused video must not start playback; only resume what was already playing.
-      const wasPlaying = !video.paused;
+      // Seeking a paused video starts playback only when requested by the caller.
+      const shouldPlay = play || !video.paused;
       const go = () => {
         if (video !== videoRef.current || video.getAttribute('src') !== sourceURL) return;
         pendingSeek.current = null;
         video.currentTime = Number.isFinite(video.duration) ? Math.min(seconds, Math.max(0, video.duration - .01)) : seconds;
-        if (wasPlaying) void video.play().catch(() => undefined);
+        if (shouldPlay) void video.play().catch(() => undefined);
       };
       if (video.readyState >= 1) go(); else { pendingSeek.current = { video, go }; video.addEventListener('loadedmetadata', go, { once: true }); video.load(); }
       document.getElementById('video-stage')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -780,7 +781,8 @@ export default function App() {
                   <span className="sr-only">正在恢复学习视频…</span>
                 </div> : <MediaStage learning={learning} projectId={parsed?.project.id} title={parsed?.title} coverURL={parsed?.cover_url} switching={switching}
                   media={media} onlineURL={onlineURL} videoRef={videoRef} coverError={coverError} onCoverError={() => setCoverError(true)}
-                  onVideoError={() => setVideoError(true)} preparing={busy === 'prepare'} failed={archiveProblem && !onlineURL}
+                  onVideoError={() => setVideoError(true)} onPlay={() => resumeActions.current?.resume() ?? false}
+                  preparing={busy === 'prepare'} failed={archiveProblem && !onlineURL}
                   message={selected?.status || ''} task={selected?.task} cancelDisabled={cancelDisabled}
                   retryDisabled={busy !== null || !quality} onCancel={() => { void cancelWorkflow(); }} onRetry={() => { void run('prepare'); }} />}
                 {parsed && !media && busy !== 'prepare' && <a className="source-link" href={parsed.source_url} target="_blank" rel="noreferrer">
@@ -790,7 +792,7 @@ export default function App() {
                 {/* Resume is a player concern, so it also shows on the workspace tab, not only in the study view. */}
                 {parsed && media && <PlaybackResume key={`${parsed.project.id}:${media.resource}`}
                   projectId={parsed.project.id} media={media} videoRef={videoRef} onSeek={seekVideo} anchorRef={resumeBar}
-                  showEmpty={learning} />}
+                  resumeRef={resumeActions} showEmpty={learning} />}
                 <div hidden={!learning}>
                 {media && currentTimeline && <ChapterTimeline timeline={currentTimeline} view="player" compact
                   videoRef={videoRef} mediaKey={`${parsed?.project.id}:${media.preview_url}`} duration={media.duration}

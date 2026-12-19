@@ -17,11 +17,13 @@ type Props = {
   projectId?: string; title?: string; coverURL?: string | null; media: Media | null; onlineURL?: string | null;
   videoRef: RefObject<HTMLVideoElement | null>; coverError: boolean;
   onCoverError: () => void; onVideoError: () => void;
+  /** Return true when the play request was handled by resume logic. */
+  onPlay?: () => boolean;
   preparing: boolean; failed: boolean; message: string; task?: TaskInfo;
   cancelDisabled: boolean; retryDisabled: boolean; onCancel: () => void; onRetry: () => void;
 };
 export default function MediaStage({ learning, switching, projectId, title, coverURL, media, onlineURL, videoRef, coverError, onCoverError,
-  onVideoError, preparing, failed, message, task, cancelDisabled, retryDisabled, onCancel, onRetry }: Props) {
+  onVideoError, onPlay, preparing, failed, message, task, cancelDisabled, retryDisabled, onCancel, onRetry }: Props) {
   const state = media ? 'player' : preparing ? 'progress' : failed ? 'failure' : onlineURL ? 'online' : 'cover';
   const cancelled = task?.state === 'cancelled';
   useEffect(() => {
@@ -65,7 +67,9 @@ export default function MediaStage({ learning, switching, projectId, title, cove
     {media ? <video ref={videoRef} key={`${projectId}:${media.preview_url}`} playsInline preload="metadata" tabIndex={0} onClick={event => {
       const video = event.currentTarget;
       video.focus({ preventScroll: true });
-      if (video.paused) void video.play().catch(() => undefined); else video.pause();
+      if (video.paused) {
+        if (!onPlay?.()) void video.play().catch(() => undefined);
+      } else video.pause();
     }}
       poster={coverError ? undefined : coverURL || undefined} src={media.preview_url} onError={onVideoError} aria-label="视频播放器" />
       : preparing || failed ? <div className="empty-stage download-stage"><div className="download-preview-feedback">
