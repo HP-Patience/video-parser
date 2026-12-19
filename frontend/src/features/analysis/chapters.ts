@@ -65,7 +65,7 @@ export function extractChapters(text: string, duration = 0): Chapter[] {
     const tail = line.slice(match.index + match[0].length).replace(/^\s*[-–—~～至到]\s*\[?(?:(?:\d{1,2}):)?\d{1,3}:\d{2}\]?/, '');
     const cells = tail.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(value => value.trim());
     const heading = cells[0] || '';
-    const divider = /\s*[—–]{1,2}\s*|\s+-\s+|[:：]\s*/.exec(heading);
+    const divider = /\s*[—–]{1,2}\s*|\s+-\s+/.exec(heading);
     let title = clean(divider ? heading.slice(0, divider.index) : heading);
     const description = limit(plain([divider ? heading.slice(divider.index + divider[0].length) : '', ...cells.slice(1)]
       .filter(Boolean).join('\n')), 2000);
