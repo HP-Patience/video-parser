@@ -6,6 +6,7 @@ import type { TranscriptOption } from '../../lib/api';
 import './subtitle-panel.css';
 type Data = { resource: string; sources: TranscriptOption[]; cues: { time: number; text: string }[] };
 type Saved = { resource: string; filename: string; edited: number; cues: number };
+type DraftResponse = { resource: string; edits: { time: number; text: string }[] };
 export type SubtitlePanelProps = { projectId: string; mediaKey: string; videoRef: RefObject<HTMLVideoElement | null>; onSeek: (time: number) => void; onGenerate: () => void; version?: number };
 const stamp = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 /** Drafts are keyed by source resource and cue start time, the only stable keys across reloads. */
@@ -18,14 +19,49 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
   // Proofreading stays local until the user publishes one new "-校对" version; the source file is never rewritten.
   const [drafts, setDrafts] = useState<Record<string, string>>({}), [editing, setEditing] = useState<{ time: number; value: string } | null>(null);
   const [saving, setSaving] = useState(false), [editError, setEditError] = useState(''), [notice, setNotice] = useState('');
+  const [actionOpen, setActionOpen] = useState(false);
   const [help, setHelp] = useState(false);
   const helpBox = useRef<HTMLSpanElement>(null);
   const publishing = useRef<AbortController | null>(null);
   const focusBack = useRef<number | null>(null);
   const lastClick = useRef<{ time: number; at: number } | null>(null);
+  const hydratedDraft = useRef('');
   const list = useRef<HTMLDivElement>(null);
+  const source = data?.resource || '';
   useEffect(() => { setResource(''); setData(null); setCurrent(0); setFollow(true); }, [projectId, mediaKey]);
   useEffect(() => { setEditing(null); setEditError(''); }, [resource, projectId, mediaKey]);
+  useEffect(() => {
+    if (!data?.resource) return;
+    const source = data.resource;
+    const controller = new AbortController();
+    hydratedDraft.current = '';
+    request<DraftResponse>(`/projects/${projectId}/subtitle-edits/draft?resource=${encodeURIComponent(source)}`, controller.signal)
+      .then(result => {
+        if (controller.signal.aborted) return;
+        const prefix = source + '\u0000';
+        setDrafts(current => {
+          const next = Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(prefix)));
+          result.edits.forEach(edit => { next[draftKey(source, edit.time)] = edit.text; });
+          return next;
+        });
+        hydratedDraft.current = source;
+      })
+      .catch((reason: unknown) => { if (!controller.signal.aborted) setEditError(reason instanceof Error ? reason.message : '读取字幕临时修改失败'); });
+    return () => controller.abort();
+  }, [data?.resource, projectId]);
+  useEffect(() => {
+    if (!source || hydratedDraft.current !== source) return;
+    const prefix = source + '\u0000';
+    const edits = Object.entries(drafts).filter(([key]) => key.startsWith(prefix)).map(([key, text]) => ({ time: Number(key.slice(prefix.length)), text }));
+    const timer = setTimeout(() => {
+      const controller = new AbortController();
+      const save = edits.length
+        ? request(`/projects/${projectId}/subtitle-edits/draft`, controller.signal, { resource: source, edits })
+        : request(`/projects/${projectId}/subtitle-edits/discard`, controller.signal, { resource: source });
+      void save.catch((reason: unknown) => { setEditError(reason instanceof Error ? reason.message : '字幕临时修改保存失败，请重试。'); });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [drafts, projectId, data?.resource]);
   useEffect(() => () => publishing.current?.abort(), []);
   // The save confirmation is a corner toast, not a line inside the rail; it clears itself.
   useEffect(() => {
@@ -91,7 +127,6 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     focusBack.current = null;
     list.current?.querySelector<HTMLElement>(`button[data-cue="${time}"]`)?.focus();
   }, [editing]);
-  const source = data?.resource || '';
   const draftOf = (time: number) => drafts[draftKey(source, time)];
   const pending = Object.keys(drafts).filter(key => key.startsWith(source + '\u0000')).length;
   const begin = (time: number) => {
@@ -124,19 +159,21 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     });
     close();
   };
-  async function publish() {
+  async function publish(action: 'new' | 'overwrite') {
     if (!source || !pending) return;
     publishing.current?.abort();
     const controller = new AbortController(); publishing.current = controller;
     setSaving(true); setEditError(''); setNotice('');
     const prefix = source + '\u0000';
     try {
-      const saved = await request<Saved>(`/projects/${projectId}/subtitle-edits`, controller.signal,
+      const endpoint = action === 'overwrite' ? '/projects/' + projectId + '/subtitle-edits/overwrite' : '/projects/' + projectId + '/subtitle-edits';
+      const saved = await request<Saved>(endpoint, controller.signal,
         { resource: source, edits: Object.entries(drafts).filter(([key]) => key.startsWith(prefix))
           .map(([key, text]) => ({ time: Number(key.slice(prefix.length)), text })) });
       if (controller.signal.aborted) return;
       setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(prefix))));
-      setNotice('已保存校对版本');
+      setNotice(action === 'overwrite' ? '已覆盖当前字幕文件' : '已生成新的字幕文件');
+      setActionOpen(false);
       setResource(saved.resource);
       window.dispatchEvent(new Event('video-parser:subtitles-changed'));
     } catch (reason) {
@@ -144,6 +181,17 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     } finally {
       if (!controller.signal.aborted) setSaving(false);
     }
+  }
+  async function discard() {
+    if (!source || !pending) return;
+    setSaving(true); setEditError('');
+    try {
+      await request(`/projects/${projectId}/subtitle-edits/discard`, new AbortController().signal, { resource: source });
+      setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(source + '\u0000'))));
+      setActionOpen(false); setNotice('已放弃修改');
+    } catch (reason) {
+      setEditError(reason instanceof Error ? reason.message : '放弃修改失败，请重试。');
+    } finally { setSaving(false); }
   }
   // The publish notice sits outside the panel: inside, it was pinned under the last cue and read as part of the list.
   return <>
@@ -153,28 +201,40 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     {!data?.cues.length ? <p>暂无字幕。<button type="button" onClick={onGenerate}>生成字幕</button></p> : <>
       <div className="subtitle-toolbar"><select aria-label="字幕版本" value={data.resource} onChange={e => { setNotice(''); setResource(e.target.value); }}>{data.sources.map(source => <option key={source.resource} value={source.resource}>{source.label}</option>)}</select>
       <button type="button" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? '字幕跟随：已开启' : '字幕跟随：已关闭'}</button>
-      {pending > 0 && <><button type="button" className="primary" aria-busy={saving} disabled={saving} onClick={() => { void publish(); }}>{saving ? '正在保存…' : `保存为新版本（${pending} 处修改）`}</button>
-        <button type="button" disabled={saving} onClick={() => { setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith(source + '\u0000')))); setEditError(''); }}>放弃修改</button></>}
+      {pending > 0 && <button type="button" className="primary" aria-busy={saving} disabled={saving} onClick={() => setActionOpen(true)}>
+        {saving ? '正在保存…' : `字幕修改（${pending} 处修改）`}
+      </button>}
       <span className="subtitle-help" ref={helpBox}>
         <button type="button" className="subtitle-help-trigger" aria-label="校对说明" title="校对说明"
           aria-expanded={help} aria-controls="subtitle-help" onClick={() => setHelp(value => !value)}>?</button>
         {help && <span id="subtitle-help" className="subtitle-help-popover" role="note">
-          双击（或按 F2）任意条目可校对；保存会新增「-校对」版本，原字幕文件不变。</span>}
+          双击（或按 F2）任意条目可校对；修改会自动保存为临时草稿，最终处理方式在“字幕修改”中选择。</span>}
       </span></div>
       <div className="subtitle-scroll-list" ref={list} tabIndex={0} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} onKeyDown={e => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) setFollow(false); }}>
         {data.cues.map((cue, i) => {
           if (editing && editing.time === cue.time) return <div className="subtitle-cue-editor" key={`edit-${cue.time}`}>
             <time>{stamp(cue.time)}</time>
             <textarea aria-label={`校对第 ${i + 1} 条字幕`} rows={2} maxLength={1000} autoFocus value={editing.value}
+              title="Enter 完成 · Ctrl+Enter 换行 · Esc 取消" aria-keyshortcuts="Enter Control+Enter Escape"
               onChange={event => setEditing({ time: cue.time, value: event.target.value })}
               onKeyDown={event => {
+                if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
                 if (event.key === 'Escape') { event.preventDefault(); close(); }
-                else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); commit(); }
+                if (event.key !== 'Enter') return;
+                if (event.ctrlKey || event.metaKey) {
+                  event.preventDefault();
+                  const field = event.currentTarget;
+                  if (field.value.length >= field.maxLength && field.selectionStart === field.selectionEnd) return;
+                  field.setRangeText('\n', field.selectionStart, field.selectionEnd, 'end');
+                  setEditing({ time: cue.time, value: field.value });
+                } else if (!event.shiftKey && !event.altKey) {
+                  event.preventDefault(); commit();
+                }
               }} />
             <div className="subtitle-cue-actions">
               <button type="button" className="primary" onClick={commit}>完成</button>
               <button type="button" onClick={close}>取消</button>
-              <span>Ctrl+Enter 完成 · Esc 取消</span>
+              <span>Enter 完成 · Ctrl+Enter 换行 · Esc 取消</span>
             </div>
           </div>;
           return <button type="button" key={cue.time} data-cue={cue.time} aria-current={active === i ? 'true' : undefined}
@@ -193,5 +253,17 @@ export default function SubtitlePanel({ projectId, mediaKey, videoRef, onSeek, o
     </>}
   </section>
   {notice && <p className="subtitle-toast" role="status">{notice}</p>}
+  {actionOpen && <div className="subtitle-action-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setActionOpen(false); }}>
+    <div className="subtitle-action-dialog" role="dialog" aria-modal="true" aria-label="字幕修改">
+      <div className="subtitle-action-heading"><strong>字幕修改</strong><button type="button" aria-label="关闭" onClick={() => setActionOpen(false)}>×</button></div>
+      <p>已自动保存临时修改，请选择最终处理方式。</p>
+      <div className="subtitle-action-options">
+        <button type="button" className="primary" disabled={saving} onClick={() => { void publish('new'); }}>生成新的字幕文件</button>
+        <button type="button" disabled={saving} onClick={() => { void publish('overwrite'); }}>覆盖当前字幕文件</button>
+        <button type="button" disabled={saving} onClick={() => { void discard(); }}>放弃修改</button>
+      </div>
+      {editError && <p className="error-text" role="alert">{editError}</p>}
+    </div>
+  </div>}
   </>;
 }

@@ -136,5 +136,25 @@ class CorrectionTests(unittest.TestCase):
         self.assertEqual(cues.json()['cues'][0]['text'], 'Transformer 架构（编码器）')
         self.assertIn('人工校对', next(row['label'] for row in cues.json()['sources'] if row['resource'] == ok.json()['resource']))
 
+    def test_draft_survives_reload_and_can_be_discarded(self):
+        source = self.add(SRT, language='zh')
+        saved = subtitle_edits.save_draft(self.pid, source, [{'time': 2, 'text': '临时校对内容'}])
+        self.assertEqual(saved['edited'], 1)
+        loaded = subtitle_edits.load_draft(self.pid, source)
+        self.assertEqual(loaded['edits'], [{'time': 2, 'text': '临时校对内容'}])
+        self.assertTrue((self.project['directory'] / '.subtitle-drafts').exists())
+        subtitle_edits.discard_draft(self.pid, source)
+        self.assertEqual(subtitle_edits.load_draft(self.pid, source)['edits'], [])
+
+    def test_overwrite_publishes_to_current_subtitle_and_updates_manifest(self):
+        source = self.add(SRT, language='zh')
+        before = library.resource(self.pid, source).read_bytes()
+        result = subtitle_edits.overwrite(self.pid, source, [{'time': 2, 'text': '覆盖后的字幕'}])
+        self.assertEqual(result['resource'], source)
+        self.assertNotEqual(library.resource(self.pid, source).read_bytes(), before)
+        self.assertIn('覆盖后的字幕', library.resource(self.pid, source).read_text(encoding='utf-8'))
+        project = library.get(self.pid)
+        self.assertEqual(project['resources'][source]['sha256'], library.digest(library.resource(self.pid, source)))
+
 
 if __name__ == '__main__': unittest.main()

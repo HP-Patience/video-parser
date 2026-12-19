@@ -10,11 +10,21 @@
 .subtitle-toast{position:fixed;top:16px;right:16px;z-index:300;margin:0;padding:8px 14px;border-radius:8px;background:#468b7b;color:#fff;font-size:var(--font-size-control);box-shadow:0 8px 28px #0006;animation:subtitle-toast-in .16s ease}
 @keyframes subtitle-toast-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .subtitle-draft-mark{margin-left:auto;flex:none;align-self:flex-start;padding:0 6px;border:1px solid #468b7b66;border-radius:999px;font-size:var(--font-size-control);opacity:.8}
+.modern-app .subtitle-scroll-list > button[data-cue] { outline: none; }
 /* Playback shortcuts can trigger :focus-visible on a previously clicked cue. */
-.subtitle-scroll-list button[data-pointer-focus]:focus-visible:not([aria-current=true]) { outline: none; }
+.modern-app .subtitle-scroll-list > button[data-cue]:focus-visible:not([data-pointer-focus]) {
+  background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface-raised));
+}
 .subtitle-cue-editor{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #468b7b66;border-radius:8px;background:#468b7b12}
 .subtitle-cue-editor time{flex:none;font-variant-numeric:tabular-nums;opacity:.7}
 .subtitle-cue-editor textarea{width:100%;box-sizing:border-box;min-height:52px;resize:vertical;font:inherit;line-height:1.6;color:inherit;background:transparent;padding:8px;border:1px solid var(--border,#8885);border-radius:6px}
+.subtitle-action-backdrop{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:#0008}
+.subtitle-action-dialog{width:min(420px,calc(100vw - 40px));padding:20px;border:1px solid var(--color-border,#8885);border-radius:14px;background:var(--color-surface-raised,#242424);box-shadow:0 16px 48px #0008;color:var(--color-text,#fff)}
+.subtitle-action-heading{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.subtitle-action-heading button{width:30px;height:30px;border-radius:8px;font-size:22px;line-height:1}
+.subtitle-action-dialog>p{margin:10px 0 16px;color:var(--color-text-secondary,#aaa);font-size:var(--font-size-control,13px)}
+.subtitle-action-options{display:flex;flex-direction:column;gap:8px}
+.subtitle-action-options button{justify-content:center;min-height:38px;border:1px solid var(--color-border,#8885);border-radius:8px;padding:8px 12px}
 .subtitle-cue-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .subtitle-cue-actions span{font-size:var(--font-size-control);opacity:.65}
 :is(.subtitle-scroll-list, .chapter-timeline-list) .subtitle-cue-actions button{width:auto;flex:none;justify-content:center;padding:4px 12px;border:1px solid var(--border,#8885);border-radius:6px}

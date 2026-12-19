@@ -18,6 +18,7 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
         self.h = math.MarkdownMathBrowserTests('test_all_four_delimiters_and_multiline_matrix')
         self.h.setUp(); self.addCleanup(self.h.tearDown); self.page = self.h.page
         self.saved = []
+        self.drafts = {}
         self.cues = [dict(row) for row in ORIGINAL]
         self.labels = {'subtitles/fixture.srt': '平台字幕'}
         def cues(route):
@@ -33,7 +34,20 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
             self.labels[CORRECTED] = '人工校对（中文）'
             route.fulfill(json={'resource': CORRECTED, 'filename': '线性代数 · 合成测试课程-中文-校对.srt',
                                 'edited': len(body['edits']), 'cues': len(self.cues)})
+        def draft(route):
+            if route.request.method == 'GET':
+                route.fulfill(json={'resource': 'subtitles/fixture.srt', 'edits': self.drafts.get('subtitles/fixture.srt', [])})
+                return
+            body = route.request.post_data_json
+            self.drafts[body['resource']] = body['edits']
+            route.fulfill(json={'resource': body['resource'], 'edited': len(body['edits']), 'cues': len(self.cues)})
+        def discard(route):
+            body = route.request.post_data_json
+            self.drafts.pop(body['resource'], None)
+            route.fulfill(json={'discarded': True})
         self.page.route('**/api/workspace/projects/*/subtitle-cues*', cues)
+        self.page.route('**/api/workspace/projects/*/subtitle-edits/draft*', draft)
+        self.page.route('**/api/workspace/projects/*/subtitle-edits/discard', discard)
         self.page.route('**/api/workspace/projects/*/subtitle-edits', edits)
         self.h.open(learning=True)
         self.page.get_by_role('tab', name='字幕', exact=True).click()
@@ -52,10 +66,27 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
         expect(self.list.locator('button').first).to_contain_text('原始字幕第0条')
 
     def test_keyboard_f2_opens_the_same_editor(self):
-        first = self.list.locator('button').first
-        first.focus(); first.press('F2')
+        cue = self.list.locator('button').nth(1)
+        cue.focus(); cue.press('F2')
         expect(self.editor.locator('textarea')).to_be_focused()
         self.editor.locator('textarea').press('Escape')
+        expect(cue).to_be_focused()
+        expect(cue).to_have_css('outline-style', 'none', timeout=1000)
+
+    def test_ctrl_enter_inserts_a_line_break_and_ime_enter_keeps_editing(self):
+        self.list.locator('button').first.dblclick()
+        field = self.editor.locator('textarea')
+        expect(self.editor).to_contain_text('Enter 完成 · Ctrl+Enter 换行 · Esc 取消')
+        field.fill('上下')
+        field.press('ArrowLeft')
+        field.press('Control+Enter')
+        expect(field).to_have_value('上\n下', timeout=1000)
+        field.dispatch_event('keydown', {'key': 'Enter', 'isComposing': True})
+        expect(field).to_be_focused()
+        field.press('Enter')
+        expect(self.editor).to_have_count(0)
+        self.list.locator('button').first.press('F2')
+        expect(field).to_have_value('上\n下')
 
     def test_help_button_replaces_the_hint_line(self):
         # The permanent hint line moved into a popover, so the toolbar and list start higher.
@@ -74,12 +105,14 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
     def test_draft_publishes_one_new_version_and_keeps_the_rest(self):
         self.list.locator('button').first.dblclick()
         self.editor.locator('textarea').fill('校对后的第一条（Transformer）')
-        self.editor.locator('textarea').press('Control+Enter')
+        self.editor.locator('textarea').press('Enter')
         expect(self.editor).to_have_count(0)
         expect(self.list.locator('button').first).to_contain_text('校对后的第一条（Transformer）')
         expect(self.list.locator('.subtitle-draft-mark')).to_have_count(1)
-        self.page.get_by_role('button', name='保存为新版本（1 处修改）', exact=True).click()
-        expect(self.page.locator('.subtitle-toast')).to_contain_text('已保存校对版本')
+        self.page.get_by_role('button', name='字幕修改（1 处修改）', exact=True).click()
+        expect(self.page.get_by_role('dialog', name='字幕修改')).to_be_visible()
+        self.page.get_by_role('button', name='生成新的字幕文件', exact=True).click()
+        expect(self.page.locator('.subtitle-toast')).to_contain_text('已生成新的字幕文件')
         self.assertEqual(self.saved, [{'resource': 'subtitles/fixture.srt', 'edits': [{'time': 0, 'text': '校对后的第一条（Transformer）'}]}])
         # The panel switches to the published version, which is offered next to the original.
         expect(self.page.get_by_label('字幕版本')).to_have_value(CORRECTED)
@@ -91,11 +124,22 @@ class SubtitleProofreadBrowserTests(unittest.TestCase):
     def test_discarding_drafts_restores_the_original_text(self):
         self.list.locator('button').first.dblclick()
         self.editor.locator('textarea').fill('临时修改')
-        self.editor.locator('textarea').press('Control+Enter')
-        self.page.get_by_role('button', name='放弃修改', exact=True).click()
+        self.editor.locator('textarea').press('Enter')
+        self.page.get_by_role('button', name='字幕修改（1 处修改）', exact=True).click()
+        self.page.get_by_role('dialog', name='字幕修改').get_by_role('button', name='放弃修改', exact=True).click()
         expect(self.list.locator('button').first).to_contain_text('原始字幕第0条')
         expect(self.list.locator('.subtitle-draft-mark')).to_have_count(0)
         self.assertEqual(self.saved, [])
+
+    def test_edit_is_auto_saved_and_restored_after_reload(self):
+        self.list.locator('button').first.dblclick()
+        self.editor.locator('textarea').fill('刷新后仍然保留')
+        self.editor.locator('textarea').press('Enter')
+        expect(self.page.get_by_role('button', name='字幕修改（1 处修改）', exact=True)).to_be_visible()
+        self.page.reload(wait_until='networkidle')
+        self.page.get_by_role('tab', name='字幕', exact=True).click()
+        expect(self.page.locator('.subtitle-scroll-list').locator('button').first).to_contain_text('刷新后仍然保留')
+        expect(self.page.locator('.subtitle-draft-mark')).to_have_count(1)
 
     def test_empty_cue_is_refused_before_any_request(self):
         self.list.locator('button').first.dblclick()

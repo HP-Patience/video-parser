@@ -5,10 +5,14 @@ is expensive, so a proofread copy is published next to the original: only the cu
 the user actually edited change, timings and untouched text stay byte-identical,
 and the source file is never rewritten.
 """
+import hashlib
+import json
 import math
+import os
 from pathlib import Path
 import re
 import tempfile
+import time as clock
 
 from video_parser.services import library, subtitle_names, translations
 
@@ -49,6 +53,110 @@ def cues(text, suffix):
 
 def clean(text):
     return '\n'.join(line.strip() for line in text.replace('\r\n', '\n').splitlines() if line.strip())
+
+
+def _render(items, suffix):
+    blocks = []
+    for index, item in enumerate(items):
+        timing = item['range']
+        if suffix.lower() == '.vtt':
+            timing = timing.replace(',', '.')
+            blocks.append(f'{timing}\n{item["text"]}')
+        else:
+            blocks.append(f'{index + 1}\n{timing}\n{item["text"]}')
+    return ('WEBVTT\n\n' if suffix.lower() == '.vtt' else '') + '\n\n'.join(blocks) + '\n'
+
+
+def _validated(project_id, resource, edits):
+    project = library.get(project_id)
+    info = project['resources'].get(resource)
+    if not isinstance(info, dict) or info.get('kind') not in EDITABLE_KINDS:
+        raise ValueError('只能校对已归档的字幕或转写。')
+    path = library.resource_from_project(project, resource)
+    if path.suffix.lower() not in ('.srt', '.vtt'):
+        raise ValueError('只支持 SRT 或 WebVTT 字幕校对。')
+    if path.stat().st_size > MAX_BYTES: raise ValueError('字幕超过校对大小上限。')
+    try: items = cues(path.read_text(encoding='utf-8-sig'), path.suffix)
+    except UnicodeDecodeError: raise ValueError('字幕不是有效的 UTF-8 文本，未发布校对版本。') from None
+    if not items: raise ValueError('字幕是空的，无法校对。')
+    positions = {}
+    for index, item in enumerate(items): positions.setdefault(item['start'], []).append(index)
+    normalized, seen = [], set()
+    for edit in edits:
+        time_value, text = edit.get('time'), edit.get('text')
+        if type(time_value) not in (int, float) or not math.isfinite(time_value) or time_value < 0:
+            raise ValueError('字幕时间轴无效，请刷新字幕后重试。')
+        if not isinstance(text, str): raise ValueError('字幕文本无效。')
+        body = clean(text)
+        if not body: raise ValueError('单条字幕不能为空；如需删除整条，请保留原文后另行处理。')
+        if '-->' in body or '\x00' in body: raise ValueError('字幕文本不能包含 --> 或空字符。')
+        if len(body) > MAX_CUE_CHARS or body.count('\n') >= MAX_CUE_LINES:
+            raise ValueError('单条字幕过长，请拆分为多行后再保存。')
+        key = round(time_value, 3)
+        if key in seen: raise ValueError('同一条字幕被重复提交，请刷新后重试。')
+        seen.add(key)
+        found = positions.get(key)
+        if not found: raise ValueError('字幕时间轴已变化，请刷新后重试。')
+        if len(found) > 1: raise ValueError('这条字幕与其他条目时间轴重复，无法安全定位。')
+        item = items[found[0]]
+        if item['text'] != body:
+            item['text'] = body
+            normalized.append({'time': key, 'text': body})
+    if not normalized: raise ValueError('没有需要保存的修改。')
+    return project, info, path, normalized, _render(items, path.suffix), len(items)
+
+
+def _draft_path(project, resource):
+    key = hashlib.sha256(resource.encode('utf-8')).hexdigest()
+    return project['directory'] / '.subtitle-drafts' / f'{key}.json'
+
+
+def load_draft(project_id, resource):
+    project = library.get(project_id)
+    path = _draft_path(project, resource)
+    if not path.is_file(): return {'resource': resource, 'edits': []}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return {'resource': resource, 'edits': []}
+    edits = data.get('edits', []) if data.get('resource') == resource else []
+    return {'resource': resource, 'edits': edits if isinstance(edits, list) else []}
+
+
+def save_draft(project_id, resource, edits):
+    project, _info, _path, normalized, _body, count = _validated(project_id, resource, edits)
+    target = _draft_path(project, resource)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name('.' + target.name + '.' + next(tempfile._get_candidate_names()))
+    try:
+        temporary.write_text(json.dumps({'resource': resource, 'edits': normalized, 'updated_at': clock.time()}, ensure_ascii=False), encoding='utf-8')
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return {'resource': resource, 'edited': len(normalized), 'cues': count}
+
+
+def discard_draft(project_id, resource):
+    project = library.get(project_id)
+    _draft_path(project, resource).unlink(missing_ok=True)
+
+
+def overwrite(project_id, resource, edits):
+    project, _info, path, normalized, body, count = _validated(project_id, resource, edits)
+    with library.file_lock(library.contained(project['directory'], '.manifest.lock')):
+        project = library.get(project_id)
+        path = library.resource_from_project(project, resource)
+        temporary = path.with_name('.subtitle-overwrite-' + hashlib.sha256(resource.encode()).hexdigest()[:12])
+        try:
+            temporary.write_text(body, encoding='utf-8', newline='\n')
+            os.replace(temporary, path)
+            info = project['resources'][resource]
+            info.update({'size_bytes': path.stat().st_size, 'sha256': library.digest(path), 'validated': True})
+            library.atomic_json(project['directory'] / 'project.json', {k: v for k, v in project.items() if k != 'directory'})
+        finally:
+            temporary.unlink(missing_ok=True)
+    discard_draft(project_id, resource)
+    return {'resource': resource, 'filename': path.name, 'edited': len(normalized), 'cues': count}
 
 
 def save(project_id, resource, edits):

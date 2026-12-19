@@ -366,6 +366,11 @@ class SubtitleEditBody(BaseModel):
     edits: list[CueEditBody] = Field(min_length=1, max_length=2000)
 
 
+class SubtitleResourceBody(BaseModel):
+    model_config = {'extra': 'forbid'}
+    resource: str = Field(min_length=1, max_length=1000)
+
+
 @router.post('/projects/{project_id}/subtitle-edits')
 def save_subtitle_edits(project_id: str, body: SubtitleEditBody):
     """校对结果另存为新版本；原字幕文件保持不变。"""
@@ -377,6 +382,49 @@ def save_subtitle_edits(project_id: str, body: SubtitleEditBody):
         raise HTTPException(400, str(error)) from None
     except OSError:
         raise HTTPException(507, '无法写入校对版本，请检查磁盘空间与目录权限。') from None
+
+
+@router.get('/projects/{project_id}/subtitle-edits/draft')
+def load_subtitle_draft(project_id: str, resource: str = ''):
+    if not resource:
+        raise HTTPException(422, '缺少字幕资源。')
+    try:
+        return subtitle_edits.load_draft(project_id, resource)
+    except KeyError:
+        raise HTTPException(404, '找不到这个视频项目或字幕，请刷新后重试。') from None
+
+
+@router.post('/projects/{project_id}/subtitle-edits/draft')
+def save_subtitle_draft(project_id: str, body: SubtitleEditBody):
+    try:
+        return subtitle_edits.save_draft(project_id, body.resource, [{'time': item.time, 'text': item.text} for item in body.edits])
+    except KeyError:
+        raise HTTPException(404, '找不到这个视频项目或字幕，请刷新后重试。') from None
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    except OSError:
+        raise HTTPException(507, '无法保存字幕临时修改，请检查磁盘空间与目录权限。') from None
+
+
+@router.post('/projects/{project_id}/subtitle-edits/discard')
+def discard_subtitle_draft(project_id: str, body: SubtitleResourceBody):
+    try:
+        subtitle_edits.discard_draft(project_id, body.resource)
+        return {'discarded': True}
+    except KeyError:
+        raise HTTPException(404, '找不到这个视频项目或字幕，请刷新后重试。') from None
+
+
+@router.post('/projects/{project_id}/subtitle-edits/overwrite')
+def overwrite_subtitle(project_id: str, body: SubtitleEditBody):
+    try:
+        return subtitle_edits.overwrite(project_id, body.resource, [{'time': item.time, 'text': item.text} for item in body.edits])
+    except KeyError:
+        raise HTTPException(404, '找不到这个视频项目或字幕，请刷新后重试。') from None
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    except OSError:
+        raise HTTPException(507, '无法覆盖当前字幕文件，请检查磁盘空间与目录权限。') from None
 
 
 @router.get('/projects/{project_id}/analysis/context')
