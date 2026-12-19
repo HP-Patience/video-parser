@@ -33,12 +33,19 @@ class ChapterTrackSeekTests(unittest.TestCase):
         self.slider.click(position={'x':max(.1,min(b['width']-.1,b['width']*fraction)),'y':b['height']/2+(12 if below_dot else 0)})
         # Mouse coordinates can be quantized by up to one CSS pixel on narrow rails.
         self.at(fraction*70,70/b['width']+.35)
+    def check_intro_stacking(self):
+        geometry=self.timeline.locator('.chapter-timeline-intro-line').evaluate('''line => {
+            const meta = line.querySelector('.chapter-timeline-intro-meta').getBoundingClientRect();
+            const body = line.querySelector('.chapter-timeline-intro-body').getBoundingClientRect();
+            return {below: body.top >= meta.bottom - 1, left: Math.abs(body.left - meta.left)};
+        }''')
+        self.assertTrue(geometry['below'],geometry);self.assertLess(geometry['left'],1,geometry)
     def test_arbitrary_positions_and_former_marker_hit_area(self):
         for theme in ('dark','light'):
             self.page.evaluate('(x)=>document.documentElement.dataset.theme=x',theme)
             for width in (1440,768,390,280):
                 self.page.set_viewport_size({'width':width,'height':1000})
-                self.click_track(.37);expect(self.timeline.locator('.chapter-timeline-intro-meta')).to_have_text('当前章节 · 3 / 9')
+                self.click_track(.37);expect(self.timeline.locator('.chapter-timeline-intro-meta')).to_have_text('当前章节 · 3 / 9');self.check_intro_stacking()
                 # This is inside an old 32px marker box but outside the visible circle.
                 self.click_track(.93,below_dot=True)
                 expect(self.timeline.locator('.chapter-timeline-intro-meta')).to_have_text('当前章节 · 8 / 9')

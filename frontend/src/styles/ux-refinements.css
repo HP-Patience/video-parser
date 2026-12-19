@@ -37,25 +37,20 @@
 .chapter-timeline-player.is-compact .chapter-timeline-track .chapter-timeline-marker { top: 0; }
 .chapter-timeline-player.is-compact .chapter-timeline-intro { display: block; padding: 0; margin: 0; border: 0; background: transparent; }
 .chapter-timeline-player.is-compact .chapter-timeline-intro h4 { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; }
-/* The compact player puts the chapter counter at the start of the description, so the
-   hairline now sits above that shared line and the row above keeps only time + title. */
+/* The compact player stacks the description under the chapter counter, with the
+   hairline above both and the row above keeping only time + title. */
 .chapter-timeline-player.is-compact .chapter-timeline-intro-line {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  column-gap: 10px;
+  row-gap: 4px;
   min-width: 0;
   margin-top: 4px;
   padding-top: 8px;
   border-top: 1px solid var(--color-border);
 }
 .chapter-timeline-player.is-compact .chapter-timeline-intro-line .chapter-timeline-intro-meta { padding-top: 1px; }
-.chapter-timeline-player.is-compact .chapter-timeline-intro-line .chapter-timeline-intro-body { grid-column: 2; }
-/* One column would push the counter away from the text, so narrow players stack it. */
-@container (max-width: 360px) {
-  .chapter-timeline-player.is-compact .chapter-timeline-intro-line { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
-  .chapter-timeline-player.is-compact .chapter-timeline-intro-line .chapter-timeline-intro-body { grid-column: 1; }
-}
+.chapter-timeline-player.is-compact .chapter-timeline-intro-line .chapter-timeline-intro-body { grid-column: 1; }
 /* With the counter gone from the header, the title keeps the middle column and the
    stacked layout at narrow widths no longer needs an empty first row. */
 @container (max-width: 560px) {
