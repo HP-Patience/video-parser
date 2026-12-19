@@ -18,7 +18,7 @@ import BiliLogin from './features/subtitles/BiliLogin';
 import Transcription from './features/transcription/Transcription';
 import Accounts from './features/accounts/Accounts';
 import BooksPage from './features/books/BooksPage';
-import ProjectPanel from './features/library/ProjectPanel';
+import ProjectPanel, { VideoDetails } from './features/library/ProjectPanel';
 import ProjectOverview from './features/library/ProjectOverview';
 import LearningProgress, { LearningToggle } from './features/library/LearningProgress';
 import PlaybackResume, { type PlaybackResumeHandle } from './features/learning/PlaybackResume';
@@ -823,7 +823,10 @@ export default function App() {
                   onCancel: () => { void cancelWorkflow(); }, onOpenSettings: button => openSettings(button, true), onManage: openAnalysis, onGenerateSubtitles: generateSubtitles }} />}
               </div>
             <Panel as="aside" id="project-context" hidden={!parsed || (learning && ((!!media && studyCollapsed) || (parsed?.episodes?.length || 0) <= 1))} className={'details-panel' + (!fullInspector ? ' compact-inspector' : '')} aria-labelledby={learning ? undefined : 'details-heading'} aria-label={learning ? '分集学习上下文' : undefined}>
-          {!learning && <div className="project-context-heading"><PanelTitle secondary id="details-heading">{fullInspector ? '项目与归档' : '当前项目'}</PanelTitle></div>}
+          {!learning && <div className="project-context-heading">
+            <PanelTitle secondary id="details-heading">{fullInspector ? '项目与归档' : '当前项目'}</PanelTitle>
+            {fullInspector && parsed && <VideoDetails key={parsed.project.id} video={parsed} />}
+          </div>}
           <div className="inspector-identity" hidden={learning}>
           {parsed ? <ProjectTitle as="h3" className="info-title" text={videoTitle} projectId={parsed.project.id}
             disabled={parsing || !!restoringId || busy !== null} onRenamed={handleProjectRenamed} />

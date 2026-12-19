@@ -97,6 +97,28 @@ class ReactAPITests(unittest.TestCase):
         self.assertIn('attachment', saved.headers['content-disposition'])
         self.assertIn('.png', saved.headers['content-disposition'])
 
+    def test_video_details_survive_resume_and_partial_reparse(self):
+        self.parsed.metadata.update(description='第一段\n\n第二段', published_at='2024-01-01T00:00:00+00:00')
+        data = self.parse()
+        self.assertEqual(data.get('description'), '第一段\n\n第二段')
+        self.assertEqual(data.get('published_at'), '2024-01-01T00:00:00+00:00')
+        self.parsed.metadata.update(description='新简介', published_at=None)
+        self.parse()
+        workspace.entries.clear()
+        saved = self.client.get(f"/api/workspace/projects/{data['project']['id']}/resume").json()
+        self.assertEqual(saved.get('description'), '新简介')
+        self.assertEqual(saved.get('published_at'), '2024-01-01T00:00:00+00:00')
+        self.download_mock.assert_not_called()
+
+    def test_reparse_backfills_an_old_project_without_renaming_it(self):
+        project = self.parse()['project']
+        library.rename(project['id'], '自定义标题')
+        self.parsed.metadata.update(description='来自平台', published_at='2024-01-01')
+        data = self.parse()
+        self.assertEqual(data['title'], '自定义标题')
+        self.assertEqual(data.get('published_at'), '2024-01-01')
+        self.assertEqual(library.get(project['id']).get('description'), '来自平台')
+
     def test_prepare_cached_download_and_range(self):
         data = self.parse()
         first = self.prepare(data)

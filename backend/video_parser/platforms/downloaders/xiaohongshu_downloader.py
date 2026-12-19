@@ -89,13 +89,17 @@ class XiaohongshuDownloader(BaseDownloader):
 
     def get_title_content(self):
         try:
-            data_dict = json.loads(self.data)
-            first_note_id = data_dict['note']['firstNoteId']
-            title_content = data_dict['note']['noteDetailMap'][first_note_id]['note']['title']
-            desc_content = data_dict['note']['noteDetailMap'][first_note_id]['note']['desc']
-            return title_content + desc_content
+            note = self._note()
+            return note.get('title') or note.get('desc')
         except (KeyError, json.JSONDecodeError) as e:
             logger.warning(f"Failed to parse title content: {e}")
+
+    def get_publication(self):
+        try:
+            note = self._note()
+            return note.get('desc'), note.get('time')
+        except (KeyError, TypeError, AttributeError, json.JSONDecodeError):
+            return None, None
 
     def get_cover_photo_url(self):
         try:

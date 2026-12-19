@@ -267,6 +267,28 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
         self.page.get_by_role('button', name='解析视频', exact=True).click()
         expect(self.page.get_by_role('heading', name=self.title, exact=True)).to_be_visible()
 
+    def test_video_details_are_hidden_until_opened_and_wrap_long_text(self):
+        description = '课程资料\n\nhttps://example.test/' + 'a' * 240 + '\n章节内容' * 90
+        self.with_media = True
+        parsed = self.parsed()
+        self.parsed = lambda: {**parsed, 'description': description, 'published_at': '2024-01-01T00:00:00+00:00'}
+        self.parse()
+        trigger = self.page.get_by_role('button', name='视频详情')
+        details = self.page.get_by_role('dialog', name='视频详情')
+        expect(self.page.get_by_text('课程资料', exact=False)).to_be_hidden()
+        expect(trigger).to_be_visible()
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 840})
+            trigger.click()
+            expect(details).to_be_visible()
+            expect(details.locator('time')).to_have_attribute('datetime', '2024-01-01T00:00:00+00:00')
+            self.assertEqual(details.locator('p').text_content(), description)
+            self.assertTrue(details.evaluate('d => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().height <= innerHeight'))
+            self.assertTrue(details.locator('p').evaluate('p => p.scrollHeight > p.clientHeight && p.scrollWidth <= p.clientWidth'))
+            self.page.keyboard.press('Escape')
+            expect(details).to_be_hidden()
+            expect(trigger).to_be_focused()
+
     def subtitle_panel(self):
         self.parse()
         self.page.get_by_role('tab', name='AI 分析', exact=True).click()

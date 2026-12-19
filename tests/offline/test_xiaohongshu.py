@@ -56,6 +56,14 @@ class XiaohongshuTests(unittest.TestCase):
         self.assertEqual([q['id'] for q in parsed.metadata['qualities']], ['720p'])
         self.assertEqual(parsed.audio_urls, [])
 
+    def test_note_description_and_millisecond_publication_time(self):
+        data = json.loads(page())
+        data['note']['noteDetailMap']['n1']['note'].update(desc='正文', time=1704067200000)
+        parsed = self.parse(json.dumps(data))
+        self.assertEqual(parsed.metadata['title'], '标题')
+        self.assertEqual(parsed.metadata.get('description'), '正文')
+        self.assertEqual(parsed.metadata.get('published_at'), '2024-01-01T00:00:00+00:00')
+
 
 if __name__ == '__main__':
     unittest.main()

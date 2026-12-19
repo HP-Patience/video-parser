@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Shared video operations. No HTTP framework or command-line parser dependency."""
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 import importlib
 import hashlib
 import json
@@ -127,6 +128,22 @@ def track_urls(track):
     return sorted(urls, key=lambda url: (urlparse(url).port not in (None, 443), 'mcdn' in (urlparse(url).hostname or '')))
 
 
+def _published_at(timestamp, upload_date=None):
+    if type(timestamp) in (int, float) and timestamp > 0:
+        # Xiaohongshu uses milliseconds, the other platforms use seconds.
+        try:
+            seconds = timestamp / 1000 if timestamp >= 10**12 else timestamp
+            return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+        except (OverflowError, OSError, ValueError):
+            pass
+    if isinstance(upload_date, str) and re.fullmatch(r'\d{8}', upload_date):
+        try:
+            return datetime.strptime(upload_date, '%Y%m%d').date().isoformat()
+        except ValueError:
+            pass
+    return None
+
+
 def parse_link(text, require_video=True):
     from video_parser.platforms.factory import DownloaderFactory
     from video_parser.platforms.web_fetcher import UrlParser
@@ -143,12 +160,23 @@ def parse_link(text, require_video=True):
         'title': title or UrlParser.get_video_id(url) or 'video',
         'video_url': video_url, 'cover_url': cover_url,
     }
+    description = timestamp = upload_date = None
     if platform == 'YouTube':
         details = downloader.metadata()
         identifier = parse_qs(urlparse(url).query)['v'][0]
         if details['id'] != identifier:
             raise ValueError('YouTube 返回的视频标识与请求不符。')
         metadata.update(video_id=identifier, duration=details.get('duration'))
+        description, timestamp, upload_date = details.get('description'), details.get('timestamp'), details.get('upload_date')
+    elif platform == '抖音' and isinstance(getattr(downloader, 'data', None), dict):
+        detail = downloader.data.get('aweme_detail') or {}
+        description, timestamp = detail.get('desc'), detail.get('create_time')
+    elif callable(getattr(downloader, 'get_publication', None)):
+        description, timestamp = downloader.get_publication()
+    if isinstance(description, str) and description.strip():
+        metadata['description'] = description.strip()
+    if published_at := _published_at(timestamp, upload_date):
+        metadata['published_at'] = published_at
     video_urls = [video_url] if video_url else []
     audio_urls = []
     variants = {}

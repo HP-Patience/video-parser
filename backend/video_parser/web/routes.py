@@ -298,6 +298,7 @@ def parse(body: ParseBody):
     entry.media = choices[0]['media'] if choices else None
     # A renamed project keeps its own title; the platform title only names new projects.
     return {'id': identifier, 'title': project['title'], 'platform': metadata['platform'],
+            'description': project.get('description'), 'published_at': project.get('published_at'),
             'source_url': metadata['source_url'], 'cover_url': cover_url,
             'cover_download_url': cover_url + '?download=true' if cover_url else None, 'warning': warning,
             'project': library.public(project), 'media': entry.media,
@@ -872,6 +873,7 @@ def resume_project(identifier: str, quality_id: str | None = None):
         reports = [name for name, item in project['resources'].items() if item['kind'] == 'analysis' and (not item.get('video_resource') or (entry.media and item['video_resource'] == entry.media['resource']))]
         text = library.resource_from_project(project, reports[-1]).read_text(encoding='utf-8') if reports else ''
         return {'id': identifier, **metadata, 'project': library.public(project), 'media': entry.media,
+                'description': project.get('description'), 'published_at': project.get('published_at'),
                 'cover_url': cover_url, 'cover_download_url': cover_url + '?download=true' if cover_url else None,
                 'warning': None, 'analysis': text, 'qualities': choices, 'default_quality_id': selected['id'] if selected else None,
                 'episodes': library.learning_episodes(identifier)}

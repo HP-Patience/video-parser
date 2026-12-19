@@ -332,6 +332,9 @@ def ensure(metadata):
     info = identity(metadata)
     identifier = hashlib.sha256(info['key'].encode()).hexdigest()[:32]
     episodes = normalize_episodes(metadata.get('episodes')) if info['platform'] == 'bilibili' else []
+    details = {key: metadata[key] for key in ('description', 'published_at')
+               if isinstance(metadata.get(key), str) and metadata[key].strip()}
+    if episodes: details['episodes'] = episodes
     # Cloud imports have account-scoped local IDs. Reuse the active account's
     # default source project before creating a second native archive.
     from video_parser.services import cloud_sync
@@ -346,10 +349,10 @@ def ensure(metadata):
                 project = None
         if project is not None:
             identifier = project['id']
-            if episodes and episodes != normalize_episodes(project.get('episodes')):
+            if any(project.get(key) != value for key, value in details.items()):
                 with file_lock(contained(project['directory'], '.manifest.lock')):
                     project = get(identifier)
-                    project['episodes'] = episodes
+                    project.update(details)
                     atomic_json(project['directory'] / 'project.json', {k: v for k, v in project.items() if k != 'directory'})
                     project = get(identifier)
             return project
@@ -379,7 +382,7 @@ def ensure(metadata):
                 'created_at': datetime.now(timezone.utc).isoformat(), 'resources': {},
                 'identity_status': 'pending' if info['platform'] in ('unknown', 'local') else 'confirmed',
                 'learned': False}
-        if episodes: data['episodes'] = episodes
+        data.update(details)
         atomic_json(directory / 'project.json', data)
         return {**data, 'directory': directory}
 

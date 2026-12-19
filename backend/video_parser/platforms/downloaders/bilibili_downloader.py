@@ -64,6 +64,14 @@ class BilibiliDownloader(BaseDownloader):
         except (KeyError, json.JSONDecodeError) as e:
             logger.warning(f"Failed to parse title content:: {e}")
 
+    def get_publication(self):
+        try:
+            state = json.loads(self.data2) if isinstance(self.data2, str) else self.data2
+            video = state.get('videoData') or {}
+            return video.get('desc'), video.get('pubdate')
+        except (AttributeError, TypeError, json.JSONDecodeError):
+            return None, None
+
     def get_episodes(self):
         try:
             state = json.loads(self.data2) if isinstance(self.data2, str) else self.data2

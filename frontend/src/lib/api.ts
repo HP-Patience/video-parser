@@ -114,6 +114,8 @@ export interface ConversationContext { available: boolean; missing: string[] }
 export interface ParsedVideo {
   id: string;
   title: string;
+  description?: string | null;
+  published_at?: string | null;
   platform: string;
   source_url: string;
   cover_url: string | null;

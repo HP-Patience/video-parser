@@ -107,7 +107,8 @@ class YoutubeDownloader(BaseDownloader):
     def metadata(self):
         if self._metadata is None:
             data = self._data()
-            self._metadata = {key: data.get(key) for key in ('id', 'title', 'thumbnail', 'duration')}
+            self._metadata = {key: data.get(key) for key in ('id', 'title', 'thumbnail', 'duration',
+                                                             'description', 'timestamp', 'upload_date')}
         return self._metadata
 
     def qualities(self):

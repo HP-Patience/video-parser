@@ -1,4 +1,18 @@
 .project-context-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.modern-app .project-context-heading button.video-details-more {
+  align-self: flex-start; width: 32px; height: 32px; min-height: 0; margin: -5px 0; padding: 0;
+  color: var(--color-text-secondary); background: transparent; border: 0; box-shadow: none;
+}
+.modern-app .project-context-heading button.video-details-more:hover { color: var(--color-text); background: var(--color-fill-hover); }
+.video-details-date {
+  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--color-text-secondary);
+  font-size: var(--font-size-sm); margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border);
+}
+.video-details-date time { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.settings-dialog.video-details p {
+  max-height: 50dvh; overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere;
+  margin: 0; padding-right: 6px; color: var(--color-text); font-size: var(--font-size-md); line-height: 1.75; user-select: text;
+}
 
 /* The theme rounds this section like a card while only giving it a top border, which reads as a
    box missing three sides. Keep the divider straight; the path below carries its own full box. */
