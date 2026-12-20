@@ -25,8 +25,18 @@ def execute(payload):
         session=conversations.ask(project_id,payload['conversation'],payload['question'],payload['resource'],payload['position'],directory,images=payload.get('images'),**agent_options)
         return {'text':session['messages'][-1]['answer'],'conversation':session,'mode':'conversation',
                 'project':library.public(library.get(project_id))}
+    if payload.get('mode') == 'note_coach':
+        from video_parser.services import conversations
+        session = conversations.note_coach_ask(project_id, payload['conversation'], payload['question'],
+                                               payload['resource'], directory, agent=payload.get('agent'))
+        return {'text': session['messages'][-1]['answer'], 'conversation': session, 'mode': 'note_coach',
+                'project': library.public(library.get(project_id))}
     if payload.get('mode')=='ask':
         record=ai_analysis.ask(project_id,payload['record'],payload['question'],directory,**agent_options)
+    elif payload.get('mode') == 'note_review':
+        record = ai_analysis.run_note_review(project_id, payload, directory)
+    elif payload.get('mode') == 'note_analysis':
+        record = ai_analysis.run_note_analysis(project_id, payload, directory)
     else:
         if project['resources'][payload['resource']]['kind']!='video':raise ValueError('Not video')
         result=ai_analysis.run(project_id,payload,directory)

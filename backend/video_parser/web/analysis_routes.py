@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from video_parser.services import ai_analysis, conversations, ai_settings, ai_startup, ai_runtime, ai_files, docx_export, library, task_runtime, workflows, local_agents, model_calls, subtitle_edits, scrub_frames
+from video_parser.services import ai_analysis, conversations, ai_settings, ai_startup, ai_runtime, ai_files, docx_export, library, task_runtime, workflows, local_agents, model_calls, subtitle_edits, scrub_frames, study
 from video_parser.web import routes
 from video_parser.web.security import local_request
 from video_parser.services import covers
@@ -86,8 +86,8 @@ def selected_agent(value=None, fallback=None):
 class AnalysisTaskBody(routes.PrepareBody):
     agent: AgentTargetBody | None = None
     consent: Literal[True]
-    template: Literal[tuple(ai_analysis.TEMPLATES)] = 'summary'
-    templates: list[Literal[tuple(ai_analysis.TEMPLATES)]] | None = Field(default=None, min_length=1, max_length=8)
+    template: Literal[ai_analysis.PUBLIC_TEMPLATE_IDS] = 'summary'
+    templates: list[Literal[ai_analysis.PUBLIC_TEMPLATE_IDS]] | None = Field(default=None, min_length=1, max_length=8)
     source: Literal['both', 'transcript', 'frames'] = 'both'
     transcript_resource: str | None = Field(default=None, max_length=500)
     frame_mode: Literal['scene', 'uniform', 'ai'] = 'scene'
@@ -127,6 +127,46 @@ class AskBody(BaseModel):
     @classmethod
     def explicit_consent(cls, value):
         return explicit(value)
+
+
+class NoteReviewTaskBody(BaseModel):
+    model_config = {'extra': 'forbid'}
+    agent: AgentTargetBody | None = None
+    resource: str = Field(min_length=1, max_length=1000)
+    transcript_resource: str | None = Field(default=None, max_length=1000)
+    consent: Literal[True]
+
+    @field_validator('consent', mode='before')
+    @classmethod
+    def explicit_consent(cls, value):
+        return explicit(value)
+
+
+class NoteAnalysisTaskBody(NoteReviewTaskBody):
+    note_id: str = Field(pattern=r'^[a-f0-9]{32}$')
+
+
+class NoteCoachBody(BaseModel):
+    model_config = {'extra': 'forbid'}
+    agent: AgentTargetBody | None = None
+    resource: str = Field(min_length=1, max_length=1000)
+
+
+class NoteCoachAskBody(NoteCoachBody):
+    consent: Literal[True]
+    question: str = Field(min_length=1, max_length=2000)
+
+    @field_validator('consent', mode='before')
+    @classmethod
+    def explicit_consent(cls, value):
+        return explicit(value)
+
+    @field_validator('question')
+    @classmethod
+    def nonempty_question(cls, value):
+        if not value.strip():
+            raise ValueError('请输入问题。')
+        return value.strip()
 
 
 class ConfirmBody(BaseModel):
@@ -485,6 +525,64 @@ def ask_task(project_id: str, record_id: str, body: AskBody):
     payload = {'mode': 'ask', 'record': record_id, 'question': body.question.strip(), 'consent': True}
     if agent['engine'] != 'api' or agent.get('provider_id'):
         payload['agent'] = agent
+    return handled(workflows.start, 'analysis', project_id, project['title'], payload)
+
+
+@router.post('/projects/{project_id}/note-review-task', status_code=202)
+def note_review_task(project_id: str, body: NoteReviewTaskBody):
+    project = handled(library.get, project_id)
+    handled(ai_analysis.video_info, project, body.resource)
+    handled(ai_analysis.validate_material, project_id, 'transcript', body.transcript_resource)
+    handled(study.analysis_notes, project_id, body.resource)
+    agent = selected_agent(body.agent)
+    handled(model_calls.consent, agent)
+    payload = {'mode': 'note_review', 'resource': body.resource, 'transcript_resource': body.transcript_resource,
+               'consent': True}
+    if agent['engine'] != 'api' or agent.get('provider_id'):
+        payload['agent'] = agent
+    return handled(workflows.start, 'analysis', project_id, project['title'], payload)
+
+
+@router.post('/projects/{project_id}/note-analysis-task', status_code=202)
+def note_analysis_task(project_id: str, body: NoteAnalysisTaskBody):
+    project = handled(library.get, project_id)
+    handled(ai_analysis.video_info, project, body.resource)
+    handled(ai_analysis.validate_material, project_id, 'transcript', body.transcript_resource)
+    notes = handled(study.analysis_notes, project_id, body.resource)
+    if not any(note['id'] == body.note_id for note in notes):
+        raise HTTPException(404, '找不到这条个人笔记，请刷新后重试。')
+    agent = selected_agent(body.agent)
+    handled(model_calls.consent, agent)
+    payload = {'mode': 'note_analysis', 'resource': body.resource, 'note_id': body.note_id,
+               'transcript_resource': body.transcript_resource, 'consent': True}
+    if agent['engine'] != 'api' or agent.get('provider_id'):
+        payload['agent'] = agent
+    return handled(workflows.start, 'analysis', project_id, project['title'], payload)
+
+
+@router.get('/projects/{project_id}/note-coach')
+def note_coach(project_id: str, resource: str):
+    sessions = [item for item in handled(conversations.list_sessions, project_id)
+                if item.get('kind') == 'note_coach' and item.get('video_resource') == resource]
+    return {'conversation': sessions[0] if sessions else None}
+
+
+@router.post('/projects/{project_id}/note-coach')
+def create_note_coach(project_id: str, body: NoteCoachBody):
+    agent = selected_agent(body.agent)
+    return {'conversation': handled(conversations.create_note_coach, project_id, body.resource, agent)}
+
+
+@router.post('/projects/{project_id}/note-coach/{conversation_id}/ask-task', status_code=202)
+def ask_note_coach(project_id: str, conversation_id: str, body: NoteCoachAskBody):
+    session = handled(conversations.get, project_id, conversation_id)
+    if session.get('kind') != 'note_coach':
+        raise HTTPException(400, '这不是笔记学习教练会话。')
+    agent = selected_agent(body.agent, session.get('agent'))
+    handled(model_calls.consent, agent)
+    project = handled(library.get, project_id)
+    payload = {'mode': 'note_coach', 'conversation': conversation_id, 'resource': body.resource,
+               'question': body.question, 'consent': True, 'agent': agent}
     return handled(workflows.start, 'analysis', project_id, project['title'], payload)
 
 

@@ -88,7 +88,7 @@ export interface AnalysisRecord {
   frame_count: number; frames: AnalysisFrame[]; usage: { prompt_tokens?: number | null; completion_tokens?: number | null };
   /** Parsed structure for the `quiz` template; null when the model output could not be validated. */
   quiz?: Quiz | null;
-  text: string; followups: { id: string; question: string; answer: string; created_at: string | null }[];
+  text: string; note_id?: string; followups: { id: string; question: string; answer: string; created_at: string | null }[];
   /** Last follow-up before the user cleared the chat context; later questions resend only what follows it. */
   context_after?: string | null; legacy: boolean;
 }
@@ -110,6 +110,7 @@ export interface Conversation {
   origin_record?: string | null; context_after?: string | null; video_resource: string | null; messages: ConversationMessage[];
 }
 export interface ConversationContext { available: boolean; missing: string[] }
+export interface NoteReviewTaskBody { resource: string; transcript_resource?: string | null; agent?: AgentTarget; consent: true }
 
 export interface ParsedVideo {
   id: string;

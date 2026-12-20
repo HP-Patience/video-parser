@@ -86,6 +86,14 @@ def notes(identifier, resource):
     return sorted((note for note in data['notes'].values() if not note.get('deleted')), key=lambda row: (row['time'], row['id']))
 
 
+def analysis_notes(identifier, resource):
+    """Return the current video's notes for an explicit AI review request."""
+    rows = notes(identifier, resource)
+    if not rows:
+        raise ValueError('至少记录一条个人笔记后才能进行 AI 分析。')
+    return rows
+
+
 def mutate(identifier, resource, operation):
     project, _, _, _ = context(identifier, resource)
     lock = library.contained(project['directory'], '.personal-learning.lock')

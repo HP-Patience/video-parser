@@ -11,7 +11,7 @@ import re
 import tempfile
 from uuid import uuid4, uuid5, NAMESPACE_URL
 
-from video_parser.services import ai_analysis as analysis, ai_settings, attachments, library, task_runtime, model_calls, local_agents
+from video_parser.services import ai_analysis as analysis, ai_settings, attachments, library, task_runtime, model_calls, local_agents, study
 
 ID = re.compile(r'^[a-f0-9]{32}$')
 MAX_EXTRA_FRAMES = 8
@@ -56,7 +56,7 @@ def _public(project, name, item):
             'updated_at': messages[-1].get('created_at') if messages else item.get('created_at'),
             'origin_record': item.get('origin_record'), 'video_resource': item.get('video_resource'),
             'context_after': item.get('context_after'), 'messages': messages,
-            'agent': item.get('agent') or model_calls.target()}
+            'agent': item.get('agent') or model_calls.target(), 'kind': item.get('kind') or 'video'}
 
 
 def list_sessions(project_id):
@@ -104,7 +104,54 @@ def create(project_id, resource, agent=None):
     require_ready(project_id, resource)
     agent = model_calls.target(agent)
     return _save_header(project_id, uuid4().hex, [], {'title': '新对话', 'title_generated': False,
-                        'video_resource': resource, 'created_at': analysis.now(), 'agent': agent})
+                        'video_resource': resource, 'created_at': analysis.now(), 'agent': agent, 'kind': 'video'})
+
+
+def create_note_coach(project_id, resource, agent=None):
+    """Create a durable coach session whose context is the current personal notes."""
+    project = library.get(project_id)
+    analysis.video_path(project, resource)
+    study.analysis_notes(project_id, resource)
+    if not analysis.transcript_sources(project):
+        raise analysis.AnalysisError('当前视频暂无可用字幕，请先获取平台字幕或生成转写字幕。')
+    agent = model_calls.target(agent)
+    return _save_header(project_id, uuid4().hex, [], {'title': '笔记学习教练', 'title_generated': True,
+                        'video_resource': resource, 'created_at': analysis.now(), 'agent': agent, 'kind': 'note_coach'})
+
+
+def note_coach_ask(project_id, identifier, question, resource, directory, agent=None):
+    question = (question or '').strip()
+    if not question or len(question) > 2000:
+        raise analysis.AnalysisError('请输入不超过2000字的问题。')
+    session = get(project_id, identifier)
+    if session.get('kind') != 'note_coach':
+        raise ValueError('这不是笔记学习教练会话。')
+    if session.get('video_resource') not in (None, resource):
+        raise ValueError('这个教练会话属于另一个视频，请新建。')
+    selected = check_agent(session, agent)
+    project = library.get(project_id)
+    notes = study.analysis_notes(project_id, resource)
+    transcript_resource = next((row['resource'] for row in analysis.transcript_sources(project)), None)
+    if not transcript_resource:
+        raise analysis.AnalysisError('当前视频暂无可用字幕，请先获取平台字幕或生成转写字幕。')
+    transcript = analysis.load_transcript(project, transcript_resource)
+    reviews = [item for item in analysis.records(project_id)
+               if item.get('template') == 'note_review' and item.get('video_resource') == resource]
+    review_text = reviews[0]['text'] if reviews else ''
+    duration = analysis.video_info(project, resource)['duration']
+    settings = ai_settings.resolve(selected) if selected['engine'] == 'api' else {'model': selected['model'], 'provider': 'custom'}
+    messages = analysis.note_coach_messages({'title': project['title'], 'duration': duration}, transcript, notes,
+                                             session['messages'], question, review_text)
+    analysis._progress('analyzing', '正在结合全部笔记和字幕回答教练问题…')
+    reply = model_calls.call(messages, settings, selected, directory, purpose='note-coach', question=question)
+    analysis._progress('archiving', '正在保存学习教练回答…')
+    library.save_text(project_id, 'conversation-message', reply.text, {
+        'conversation': identifier, 'question': question, 'position': 0,
+        'sequence': len(session['messages']) + 1, 'model': reply.model or settings['model'], 'agent': selected,
+        'usage': reply.usage, 'created_at': analysis.now(),
+        'context': {'transcript_resource': transcript_resource, 'note_count': len(notes)}})
+    library.update_details(project_id, f'conversations/{identifier}.json', {'agent': selected})
+    return get(project_id, identifier)
 
 
 def migrate(project_id):

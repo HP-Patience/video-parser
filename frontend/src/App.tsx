@@ -47,7 +47,7 @@ import Panel, { PanelTitle } from './components/Panel';
 import FormField from './components/FormField';
 import Select from './components/Select';
 import { pageFromSearch, type Page } from './features/navigation/navigation';
-import type { AgentTarget, AISettings, AnalysisBody, AnalysisResult, Configuration, LearningEpisode, LocalVideoImport, Media, ParsedVideo, VideoProject, VideoProjectSummary } from './lib/api';
+import type { AgentTarget, AISettings, AnalysisBody, AnalysisResult, Configuration, LearningEpisode, LocalVideoImport, Media, NoteReviewTaskBody, ParsedVideo, VideoProject, VideoProjectSummary } from './lib/api';
 
 const tabs = [
   { name: '视频', id: 0, icon: 'circle-play', panel: 'workpanel' },
@@ -61,7 +61,10 @@ type Tab = typeof tabs[number]['name'];
 type Operation = 'prepare' | 'analyze';
 // analysisVersion changes when an analysis or follow-up finishes, so the panel reloads its records.
 type ProjectState = { parsed: ParsedVideo; quality: string; status: string; error: boolean; busy: Operation | null; analysisVersion: number; lastRecord?: string; task?: TaskInfo; learningPendingPart: number | null; learningError: string };
-type AnalysisRequest = { kind: 'analyze'; body: AnalysisBody } | { kind: 'ask'; recordId: string; question: string; position: number; agent?: AgentTarget; images?: { name: string }[] };
+type AnalysisRequest = { kind: 'analyze'; body: AnalysisBody } | { kind: 'review'; body: NoteReviewTaskBody }
+  | { kind: 'note'; noteId: string; transcriptResource?: string; agent?: AgentTarget }
+  | { kind: 'coach'; conversationId: string; question: string; agent?: AgentTarget }
+  | { kind: 'ask'; recordId: string; question: string; position: number; agent?: AgentTarget; images?: { name: string }[] };
 /** A Bilibili season (合集): separate BV ids, unlike the pages (分P) behind "解析视频集数". */
 type CollectionItem = { bvid: string; title: string; duration: number | null; current: boolean };
 type VideoCollection = { title: string; total: number; items: CollectionItem[] };
@@ -622,9 +625,17 @@ export default function App() {
     const controller = new AbortController(); workflowRequests.current.set(id, controller);
     // Keep the current content tab; its shared media stage owns cover/download/player states.
     const path = operation === 'prepare' ? `/videos/${parsedId}/prepare-task`
-      : analysis!.kind === 'ask' ? `/projects/${value.parsed.project.id}/conversations/${analysis!.recordId}/ask-task` : `/videos/${parsedId}/analyze-task`;
+      : analysis!.kind === 'ask' ? `/projects/${value.parsed.project.id}/conversations/${analysis!.recordId}/ask-task`
+      : analysis!.kind === 'review' ? `/projects/${value.parsed.project.id}/note-review-task`
+      : analysis!.kind === 'note' ? `/projects/${value.parsed.project.id}/note-analysis-task`
+      : analysis!.kind === 'coach' ? `/projects/${value.parsed.project.id}/note-coach/${analysis!.conversationId}/ask-task`
+      : `/videos/${parsedId}/analyze-task`;
     const body = operation === 'prepare' ? { quality_id: selectedQuality }
-      : analysis!.kind === 'ask' ? { consent: true, question: analysis!.question, position: analysis!.position, resource: archived!.resource, agent: analysis!.agent, images: analysis!.images ?? [] } : { ...analysis!.body, consent: true, quality_id: selectedQuality };
+      : analysis!.kind === 'ask' ? { consent: true, question: analysis!.question, position: analysis!.position, resource: archived!.resource, agent: analysis!.agent, images: analysis!.images ?? [] }
+      : analysis!.kind === 'review' ? { ...analysis!.body, resource: archived!.resource, consent: true }
+      : analysis!.kind === 'note' ? { consent: true, resource: archived!.resource, note_id: analysis!.noteId, transcript_resource: analysis!.transcriptResource || null, agent: analysis!.agent }
+      : analysis!.kind === 'coach' ? { consent: true, resource: archived!.resource, question: analysis!.question, agent: analysis!.agent }
+      : { ...analysis!.body, consent: true, quality_id: selectedQuality };
     updateProject(id, current => ({ ...current, busy: operation, task: undefined, error: false,
       status: operation === 'prepare' ? '正在下载所选画质并归档…' : analysis!.kind === 'ask' ? '正在发送追问…' : '正在准备分析材料…' }));
     try {
@@ -823,6 +834,17 @@ export default function App() {
                 subtitles={{ projectId: parsed.project.id, mediaKey: media.resource, videoRef, onSeek: seekVideo, onGenerate: generateSubtitles,
                   version: selected?.analysisVersion }}
                 onToggle={() => setStudyCollapsed(value => !value)} onSeek={seekVideo}
+                onReviewNotes={transcriptResource => { void run('analyze', { kind: 'review', body: { resource: media.resource, transcript_resource: transcriptResource || null, consent: true } }); }}
+                reviewVersion={selected?.analysisVersion || 0}
+                reviewing={busy === 'analyze' && selected?.task?.details?.mode === 'note_review'}
+                reviewStatus={selected?.status || ''}
+                reviewError={!!selected?.error && selected?.task?.details?.mode === 'note_review'}
+                onAnalyzeNote={(noteId, transcriptResource) => { void run('analyze', { kind: 'note', noteId, transcriptResource }); }}
+                coachAgent={currentChat?.models.selected}
+                coachBusy={busy === 'analyze' && selected?.task?.details?.mode === 'note_coach'}
+                coachStatus={selected?.status || ''}
+                coachError={!!selected?.error && selected?.task?.details?.mode === 'note_coach'}
+                onCoachAsk={(conversationId, question, agent) => { void run('analyze', { kind: 'coach', conversationId, question, agent }); }}
                 assistant={{ chat: currentChat, busy, status: selected?.status || '', error: !!selected?.error, task: selected?.task, cancelDisabled,
                   onAsk: (recordId, question, position, agent, images) => { void run('analyze', { kind: 'ask', recordId, question, position, agent, images }); },
                   onCancel: () => { void cancelWorkflow(); }, onOpenSettings: button => openSettings(button, true), onManage: openAnalysis, onGenerateSubtitles: generateSubtitles }} />}

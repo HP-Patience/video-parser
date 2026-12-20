@@ -1,7 +1,7 @@
 import { request } from './api';
 
 export interface TaskInfo {
-  created?: number; details?: { template?: string; templates?: string[]; source?: string; engine?: string; model?: string; frame_mode?: string; count?: number };
+  created?: number; details?: { mode?: string; template?: string; templates?: string[]; source?: string; engine?: string; model?: string; frame_mode?: string; count?: number };
   id: string; state: string; message: string; kind?: string; title?: string; operation?: string;
   phase?: string; progress?: { done?: number; total?: number; bytes?: number; total_bytes?: number; speed_bytes_per_second?: number; eta_seconds?: number; sampled_at?: number; track?: number; tracks?: number; estimated_total?: number };
   error_code?: string; queue_position?: number; elapsed_seconds?: number; project_id?: string;
