@@ -52,6 +52,21 @@ class NoteReviewMaterialTests(unittest.TestCase):
         self.assertIn('整体复盘：需要区分矩阵和线性变换', content)
         self.assertEqual(messages[-1]['role'], 'user')
 
+    def test_note_coach_messages_can_scope_to_one_note(self):
+        transcript = {'label': '平台字幕', 'body': '[00:02] 今天讲矩阵', 'merged': False}
+        notes = [
+            {'id': 'a' * 32, 'time': 5, 'text': '第一条理解', 'images': []},
+            {'id': 'b' * 32, 'time': 65, 'text': '第二条理解', 'images': []},
+        ]
+
+        messages = ai_analysis.note_coach_messages({'title': '测试视频', 'duration': 120}, transcript, notes, [],
+                                                   '这条笔记哪里需要修正？', note=notes[0])
+        content = '\n'.join(str(message['content']) for message in messages)
+
+        self.assertIn('第一条理解', content)
+        self.assertNotIn('第二条理解', content)
+        self.assertIn('单个个人笔记', content)
+
     def test_empty_notes_are_rejected_before_model_material_is_built(self):
         with self.assertRaises(ai_analysis.AnalysisError) as caught:
             ai_analysis.note_review_messages({'title': '测试视频', 'duration': 120},

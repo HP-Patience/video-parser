@@ -1,18 +1,16 @@
 import MathText from '../../components/MathText';
 import Icon from '../../components/Icon';
 import Markdown from '../../components/Markdown';
-import Select from '../../components/Select';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { Media } from '../../lib/api';
-import type { AnalysisRecord, TranscriptOption } from '../../lib/api';
+import type { AnalysisRecord } from '../../lib/api';
 import { workspaceUrl } from '../../lib/api-base';
 import { chapterTime } from '../analysis/chapters';
 import { backupKey, clearBackup, errorText, noteId, readBackup, studyPath, studyRequest, writeBackup } from './studyApi';
 import type { NoteDraft, PersonalNote } from './studyApi';
 import ImageTray from './ImageTray';
-import NoteCoach from './NoteCoach';
-import type { AgentTarget } from '../../lib/api';
+import type { AgentModelsState } from './useAgentModels';
 import { IMAGE_LIMIT, clipboardImages, uploadClipboard } from './pastedImages';
 import './study.css';
 
@@ -27,20 +25,20 @@ function NoteMenu({ label, trigger, children }: { label: string; trigger: ReactN
 }
 
 type Props = { projectId: string; media: Media; videoRef: RefObject<HTMLVideoElement | null>; onSeek: (time: number) => void;
-  onReviewNotes: (transcriptResource?: string) => void; reviewVersion: number; reviewing: boolean; reviewStatus: string; reviewError: boolean;
-  onAnalyzeNote: (noteId: string, transcriptResource?: string) => void;
-  coachAgent?: AgentTarget; coachBusy: boolean; coachStatus: string; coachError: boolean;
-  onCoachAsk: (conversationId: string, question: string, agent?: AgentTarget) => void };
+  models?: AgentModelsState;
+  onReviewNotes: () => void; reviewVersion: number; reviewing: boolean; reviewStatus: string; reviewError: boolean;
+  onQuoteNote?: (note: PersonalNote) => void;
+};
 export default function TimestampNotes({ projectId, media, videoRef, onSeek, onReviewNotes, reviewVersion, reviewing, reviewStatus, reviewError,
-  onAnalyzeNote, coachAgent, coachBusy, coachStatus, coachError, onCoachAsk }: Props) {
+  onQuoteNote, models }: Props) {
+  const advanced = !!models;
+  const aiBusy = reviewing;
   const [notes, setNotes] = useState<PersonalNote[]>([]), [draft, setDraft] = useState<NoteDraft | null>(null);
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('正在读取个人笔记…'), [error, setError] = useState('');
   const [pasting, setPasting] = useState(false), [imageError, setImageError] = useState('');
   const [review, setReview] = useState<AnalysisRecord | null>(null), [reviewLoading, setReviewLoading] = useState(false);
   const [reviewNotice, setReviewNotice] = useState('');
-  const [transcripts, setTranscripts] = useState<TranscriptOption[]>([]), [transcriptResource, setTranscriptResource] = useState('');
-  const [noteReports, setNoteReports] = useState<Record<string, AnalysisRecord>>({});
   const [deleteTarget, setDeleteTarget] = useState<PersonalNote | null>(null), [deleteError, setDeleteError] = useState('');
   const current = useRef<NoteDraft | null>(null), mounted = useRef(false), editor = useRef<HTMLTextAreaElement>(null);
   const confirmDialog = useRef<HTMLDialogElement>(null);
@@ -121,25 +119,19 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
     return () => { removeTimer(); leave(); mounted.current = false; controller.abort(); window.removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', visibility); };
   }, [path, key, media.resource]);
   useEffect(() => {
+    if (!advanced) return;
     const controller = new AbortController();
     setReview(null); setReviewNotice(''); setReviewLoading(true);
     Promise.all([
       studyRequest<{ records: AnalysisRecord[] }>(`/projects/${projectId}/analyses`, undefined, controller.signal),
-      studyRequest<{ transcripts: TranscriptOption[] }>(`/projects/${projectId}/analysis/context?resource=${encodeURIComponent(media.resource)}`, undefined, controller.signal),
-    ]).then(([result, context]) => {
+    ]).then(([result]) => {
         if (controller.signal.aborted) return;
         setReview(result.records.find(item => item.template === 'note_review' && item.video_resource === media.resource) || null);
-        const reports: Record<string, AnalysisRecord> = {};
-        result.records.filter(item => item.template === 'note_analysis' && item.video_resource === media.resource && item.note_id)
-          .forEach(item => { if (!reports[item.note_id as string]) reports[item.note_id as string] = item; });
-        setNoteReports(reports);
-        setTranscripts(context.transcripts);
-        setTranscriptResource(current => context.transcripts.some(item => item.resource === current) ? current : context.transcripts[0]?.resource || '');
       })
       .catch(reason => { if (!controller.signal.aborted) setReviewNotice(errorText(reason)); })
       .finally(() => { if (!controller.signal.aborted) setReviewLoading(false); });
     return () => controller.abort();
-  }, [projectId, media.resource, reviewVersion]);
+  }, [advanced, projectId, media.resource, reviewVersion]);
   useEffect(() => {
     if (reviewing) setReviewNotice(reviewStatus || '正在生成笔记复盘报告…');
     else if (reviewError) setReviewNotice(reviewStatus || '笔记复盘失败，请重试。');
@@ -149,11 +141,6 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
     if (!review) return;
     try { await navigator.clipboard.writeText(review.text); setReviewNotice('报告已复制'); }
     catch { setReviewNotice('浏览器不允许复制，请使用导出 Markdown'); }
-  }
-  function analyzeNote(note: PersonalNote) {
-    const selected = transcriptResource || transcripts[0]?.resource;
-    if (!selected) { setReviewNotice('当前视频没有可用字幕。'); return; }
-    onAnalyzeNote(note.id, selected);
   }
   // The box is always on screen, so the first keystroke opens a draft stamped with the current time.
   function begin(text: string) {
@@ -248,16 +235,14 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
   return <section className="timestamp-notes" aria-label="我的时间戳笔记">
     {!!notes.length && <div className="timestamp-notes-tools">
       <span>{`${notes.length} 条笔记`}</span>
-      <div className="timestamp-notes-ai-actions">
-        {review && <button type="button" onClick={() => setReview(review)}><Icon name="scan-eye" />查看复盘</button>}
-        {transcripts.length > 1 && <Select ariaLabel="笔记复盘使用的字幕" value={transcriptResource} disabled={reviewing || reviewLoading}
-          onChange={setTranscriptResource} options={transcripts.map(item => ({ value: item.resource, label: item.label }))} />}
-        <button type="button" className="primary" disabled={reviewing || reviewLoading || !transcriptResource} aria-busy={reviewing}
-          onClick={() => onReviewNotes(transcriptResource)}><Icon name="scan-eye" />{review ? '重新分析' : 'AI 分析笔记'}</button>
-      </div>
       <NoteMenu label="导出个人笔记" trigger={<><Icon name="download" />导出<Icon name="chevron-down" /></>}>
+        {advanced && review && <button type="button" onClick={() => setReview(review)}><Icon name="scan-eye" />查看复盘</button>}
+        {advanced && <><button type="button" disabled={aiBusy || reviewLoading || !models.configured} aria-busy={reviewing}
+          onClick={onReviewNotes}><Icon name="scan-eye" />{review ? '重新分析笔记' : 'AI 分析笔记'}</button>
+          <span className="timestamp-note-menu-divider" />
+          <strong className="timestamp-note-menu-heading">导出笔记</strong></>}
         {([['md', 'Markdown'], ['csv', 'CSV'], ['anki', 'Anki']] as const).map(([format, label]) =>
-          <a key={format} download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=${format}`)}>{label}</a>)}
+          <a key={format} download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=${format}`)}><Icon name="file-down" />{label}</a>)}
       </NoteMenu>
     </div>}
     {(reviewing || reviewLoading || reviewNotice) && <p className={reviewError ? 'error-text study-save-status' : 'study-save-status'} role="status">
@@ -280,17 +265,10 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
         <NoteMenu label={`更多操作 · ${chapterTime(note.time)}`} trigger={<Icon name="ellipsis" />}>
           <button type="button" disabled={saving || pasting} onClick={() => { void start(note); }} aria-label={`编辑 ${chapterTime(note.time)} 的笔记`}><Icon name="pencil" />编辑</button>
           <button type="button" disabled={saving} onClick={() => { setDeleteError(''); setDeleteTarget(note); }} aria-label={`删除 ${chapterTime(note.time)} 的笔记`}><Icon name="trash-2" />删除</button>
+          {onQuoteNote && <button type="button" onClick={() => onQuoteNote(note)}><Icon name="link-2" />引用到 AI 对话</button>}
         </NoteMenu></div>
       {!!note.text && <p><MathText text={note.text} /></p>}
-      <div className="timestamp-note-ai-actions">
-        <button type="button" disabled={reviewing || coachBusy} onClick={() => analyzeNote(note)}><Icon name="scan-eye" />{noteReports[note.id] ? '重新分析此条' : '分析此条'}</button>
-      </div>
-      {noteReports[note.id] && <section className="timestamp-note-inline-analysis" aria-label={`${chapterTime(note.time)} 的 AI 分析`}>
-        <Markdown text={noteReports[note.id].text} onSeek={onSeek} maxSeconds={media.duration} />
-      </section>}
       <ImageTray projectId={projectId} images={note.images ?? []} label={`${chapterTime(note.time)} 的笔记图片`} /></li>)}</ol>
-    <NoteCoach projectId={projectId} resource={media.resource} agent={coachAgent} version={reviewVersion}
-      busy={coachBusy} status={coachStatus} error={coachError} onAsk={onCoachAsk} onSeek={onSeek} duration={media.duration} />
     <div className="timestamp-note-composer">
       {draft && <div className="timestamp-note-draft">
         {draft.editing && <span>编辑笔记</span>}

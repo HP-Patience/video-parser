@@ -105,7 +105,7 @@ export interface ConversationMessage {
   context?: { frame_times?: number[]; subtitle_ranges?: number[][]; warning?: string };
 }
 export interface Conversation {
-  agent?: AgentTarget;
+  agent?: AgentTarget; note_id?: string | null;
   id: string; title: string; title_generated: boolean; created_at: string | null; updated_at: string | null;
   origin_record?: string | null; context_after?: string | null; video_resource: string | null; messages: ConversationMessage[];
 }

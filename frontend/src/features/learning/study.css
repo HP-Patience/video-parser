@@ -23,7 +23,7 @@
 .timestamp-notes-list li > p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: var(--font-size-sm); }
 
 .timestamp-notes-tools, .timestamp-note-draft { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-caption); color: var(--color-text-secondary); }
-.timestamp-notes-tools { justify-content: space-between; flex-wrap: wrap; padding: 0 0 6px 2px; border-bottom: 1px solid var(--color-border); }
+.timestamp-notes-tools { justify-content: space-between; padding: 0 0 6px 2px; border-bottom: 1px solid var(--color-border); }
 .timestamp-notes-ai-actions, .timestamp-note-review-heading, .timestamp-note-review-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .timestamp-notes-ai-actions { flex: 1 1 180px; justify-content: flex-end; min-width: 0; }
 .timestamp-note-review { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
@@ -32,10 +32,6 @@
 .timestamp-note-review .markdown { margin-top: 8px; font-size: var(--font-size-sm); line-height: 1.65; }
 .timestamp-note-review-actions { justify-content: flex-end; margin-top: 8px; }
 .timestamp-note-review-actions :is(button, a.button) { min-height: 30px; padding: 4px 8px; font-size: var(--font-size-caption); }
-.timestamp-note-ai-actions { margin-top: 6px; justify-content: flex-end; }
-.timestamp-note-ai-actions button { min-height: 28px; padding: 3px 7px; font-size: var(--font-size-caption); }
-.timestamp-note-inline-analysis { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--color-accent); background: var(--color-surface-sunken); }
-.timestamp-note-inline-analysis .markdown { font-size: var(--font-size-caption); line-height: 1.6; }
 .note-coach { margin-top: 12px; padding: 10px 12px; border-top: 1px solid var(--color-border); }
 .note-coach-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--color-text); font-size: var(--font-size-sm); }
 .note-coach-heading span { color: var(--color-text-secondary); font-size: var(--font-size-caption); }
@@ -43,9 +39,8 @@
 .note-coach-log li + li { border-top: 1px solid var(--color-border); margin-top: 8px; padding-top: 8px; }
 .note-coach-question { margin: 0 0 5px; color: var(--color-text); font-size: var(--font-size-sm); font-weight: 600; }
 .note-coach-log .markdown { font-size: var(--font-size-sm); line-height: 1.6; }
-.note-coach-form { display: flex; align-items: flex-end; gap: 6px; }
-.note-coach-form textarea { flex: 1; min-width: 0; min-height: 48px; resize: vertical; padding: 6px 8px; font-size: var(--font-size-sm); }
-.note-coach-form button { flex: none; width: 34px; min-width: 34px; min-height: 34px; padding: 7px; }
+.note-coach .ai-chat-actions { grid-template-columns: minmax(0, 1fr) auto; }
+.timestamp-notes-tools.ai-chat-actions { display: grid; margin-top: 0; }
 .timestamp-note-draft { padding-left: 5px; }
 .timestamp-note-draft button { margin-left: auto; }
 .modern-app .timestamp-notes :is(.timestamp-notes-tools, .timestamp-note-meta, .timestamp-note-draft, .timestamp-note-editor-actions) button,
@@ -69,6 +64,8 @@
 }
 .timestamp-note-menu:popover-open { display: grid; }
 .modern-app .timestamp-notes .timestamp-note-menu :is(button, a) { justify-content: flex-start; gap: 9px; color: var(--color-text); padding: 8px 12px; }
+.timestamp-note-menu-heading { display: block; padding: 7px 12px 3px; color: var(--color-text-secondary); font-size: var(--font-size-caption); font-weight: 500; }
+.timestamp-note-menu-divider { display: block; height: 1px; margin: 4px 0; background: var(--color-border); }
 
 .timestamp-note-confirm-dialog {
   width: min(420px, calc(100% - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 20px; box-sizing: border-box; overflow: auto;

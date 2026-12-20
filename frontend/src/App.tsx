@@ -26,11 +26,13 @@ import StudySidebar from './features/learning/StudySidebar';
 import StudySplitter from './features/learning/StudySplitter';
 import TaskSemanticSearch from './features/tasks/TaskSemanticSearch';
 import TodoPage from './features/todo/TodoPage';
+import NotesPage from './features/learning/NotesPage';
 import LearningProjectPicker from './features/learning/LearningProjectPicker';
 import SubtitleNaming from './features/naming/SubtitleNaming';
 import CoverStudio from './features/covers/CoverStudio';
 import type { NamingJob } from './features/naming/types';
 import type { LearningChat } from './features/learning/AIChat';
+import useAgentModels from './features/learning/useAgentModels';
 import MediaStage from './components/MediaStage';
 import SettingsPage from './features/settings/SettingsPage';
 import AnalysisPanel from './features/analysis/AnalysisPanel';
@@ -62,7 +64,7 @@ type Operation = 'prepare' | 'analyze';
 // analysisVersion changes when an analysis or follow-up finishes, so the panel reloads its records.
 type ProjectState = { parsed: ParsedVideo; quality: string; status: string; error: boolean; busy: Operation | null; analysisVersion: number; lastRecord?: string; task?: TaskInfo; learningPendingPart: number | null; learningError: string };
 type AnalysisRequest = { kind: 'analyze'; body: AnalysisBody } | { kind: 'review'; body: NoteReviewTaskBody }
-  | { kind: 'note'; noteId: string; transcriptResource?: string; agent?: AgentTarget }
+  | { kind: 'note'; noteId: string; agent?: AgentTarget }
   | { kind: 'coach'; conversationId: string; question: string; agent?: AgentTarget }
   | { kind: 'ask'; recordId: string; question: string; position: number; agent?: AgentTarget; images?: { name: string }[] };
 /** A Bilibili season (合集): separate BV ids, unlike the pages (分P) behind "解析视频集数". */
@@ -167,6 +169,7 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [analysisTimeline, setAnalysisTimeline] = useState<AnalysisTimeline | null>(null);
   const [learningChat, setLearningChat] = useState<LearningChat | null>(null);
+  const chatModels = useAgentModels(config?.ai ?? null, !!config?.ai_configured);
   const pendingSeek = useRef<{ video: HTMLVideoElement; go: () => void } | null>(null);
   useEffect(() => () => {
     if (pendingSeek.current) { pendingSeek.current.video.removeEventListener('loadedmetadata', pendingSeek.current.go); pendingSeek.current = null; }
@@ -633,7 +636,7 @@ export default function App() {
     const body = operation === 'prepare' ? { quality_id: selectedQuality }
       : analysis!.kind === 'ask' ? { consent: true, question: analysis!.question, position: analysis!.position, resource: archived!.resource, agent: analysis!.agent, images: analysis!.images ?? [] }
       : analysis!.kind === 'review' ? { ...analysis!.body, resource: archived!.resource, consent: true }
-      : analysis!.kind === 'note' ? { consent: true, resource: archived!.resource, note_id: analysis!.noteId, transcript_resource: analysis!.transcriptResource || null, agent: analysis!.agent }
+      : analysis!.kind === 'note' ? { consent: true, resource: archived!.resource, note_id: analysis!.noteId, agent: analysis!.agent }
       : analysis!.kind === 'coach' ? { consent: true, resource: archived!.resource, question: analysis!.question, agent: analysis!.agent }
       : { ...analysis!.body, consent: true, quality_id: selectedQuality };
     updateProject(id, current => ({ ...current, busy: operation, task: undefined, error: false,
@@ -817,7 +820,7 @@ export default function App() {
                 </div>
               </section>
               <section className="learning-notes-panel" aria-label={learning ? 'AI 学习材料' : 'AI 分析与材料管理'} hidden={activeTab !== 'AI 分析' || restoringLearning}>
-                <AnalysisPanel learning={learning} onManage={openAnalysis} onPrepare={openPreparation} onUseForLearning={openLearning} onTimelineChange={setAnalysisTimeline} onChatChange={setLearningChat} parsed={parsed} media={media} qualityId={quality} config={config} busy={busy} status={selected?.status || ''} error={!!selected?.error}
+                <AnalysisPanel learning={learning} chatModels={chatModels} onManage={openAnalysis} onPrepare={openPreparation} onUseForLearning={openLearning} onTimelineChange={setAnalysisTimeline} onChatChange={setLearningChat} parsed={parsed} media={media} qualityId={quality} config={config} busy={busy} status={selected?.status || ''} error={!!selected?.error}
                   task={selected?.task} version={selected?.analysisVersion || 0} lastRecord={selected?.lastRecord} cancelDisabled={cancelDisabled}
                   onCancel={() => { void cancelWorkflow(); }} onAnalyze={body => { void run('analyze', { kind: 'analyze', body }); }}
                   onAsk={(recordId, question, position, agent, images) => { void run('analyze', { kind: 'ask', recordId, question, position, agent, images }); }}
@@ -834,17 +837,11 @@ export default function App() {
                 subtitles={{ projectId: parsed.project.id, mediaKey: media.resource, videoRef, onSeek: seekVideo, onGenerate: generateSubtitles,
                   version: selected?.analysisVersion }}
                 onToggle={() => setStudyCollapsed(value => !value)} onSeek={seekVideo}
-                onReviewNotes={transcriptResource => { void run('analyze', { kind: 'review', body: { resource: media.resource, transcript_resource: transcriptResource || null, consent: true } }); }}
+                onReviewNotes={() => { void run('analyze', { kind: 'review', body: { resource: media.resource, consent: true, agent: chatModels.selected } }); }}
                 reviewVersion={selected?.analysisVersion || 0}
                 reviewing={busy === 'analyze' && selected?.task?.details?.mode === 'note_review'}
                 reviewStatus={selected?.status || ''}
                 reviewError={!!selected?.error && selected?.task?.details?.mode === 'note_review'}
-                onAnalyzeNote={(noteId, transcriptResource) => { void run('analyze', { kind: 'note', noteId, transcriptResource }); }}
-                coachAgent={currentChat?.models.selected}
-                coachBusy={busy === 'analyze' && selected?.task?.details?.mode === 'note_coach'}
-                coachStatus={selected?.status || ''}
-                coachError={!!selected?.error && selected?.task?.details?.mode === 'note_coach'}
-                onCoachAsk={(conversationId, question, agent) => { void run('analyze', { kind: 'coach', conversationId, question, agent }); }}
                 assistant={{ chat: currentChat, busy, status: selected?.status || '', error: !!selected?.error, task: selected?.task, cancelDisabled,
                   onAsk: (recordId, question, position, agent, images) => { void run('analyze', { kind: 'ask', recordId, question, position, agent, images }); },
                   onCancel: () => { void cancelWorkflow(); }, onOpenSettings: button => openSettings(button, true), onManage: openAnalysis, onGenerateSubtitles: generateSubtitles }} />}
@@ -959,6 +956,9 @@ export default function App() {
         </WorkbenchPage>
         <WorkbenchPage page="books" activePage={page}>
           {page === 'books' && <BooksPage />}
+        </WorkbenchPage>
+        <WorkbenchPage page="notes" activePage={page}>
+          <NotesPage visible={page === 'notes'} models={chatModels} />
         </WorkbenchPage>
         <WorkbenchPage page="tasks" activePage={page}>
           <TaskCenter onActivityChange={setActiveCount} onOpenWorkspace={() => navigate('workspace', true)} />

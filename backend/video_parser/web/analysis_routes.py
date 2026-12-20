@@ -1,5 +1,6 @@
 """AI 分析：模型设置、分析素材、画面预览，以及分析记录（历史、追问、导出）。"""
 from typing import Annotated, Literal
+import re
 from urllib.parse import quote
 
 from fastapi import APIRouter, Body, Depends, HTTPException
@@ -150,6 +151,7 @@ class NoteCoachBody(BaseModel):
     model_config = {'extra': 'forbid'}
     agent: AgentTargetBody | None = None
     resource: str = Field(min_length=1, max_length=1000)
+    note_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
 
 
 class NoteCoachAskBody(NoteCoachBody):
@@ -561,16 +563,18 @@ def note_analysis_task(project_id: str, body: NoteAnalysisTaskBody):
 
 
 @router.get('/projects/{project_id}/note-coach')
-def note_coach(project_id: str, resource: str):
-    sessions = [item for item in handled(conversations.list_sessions, project_id)
-                if item.get('kind') == 'note_coach' and item.get('video_resource') == resource]
+def note_coach(project_id: str, resource: str, note_id: str | None = None):
+    if note_id is not None and not re.fullmatch(r'[a-f0-9]{32}', note_id):
+        raise HTTPException(422, '笔记引用无效，请刷新后重试。')
+    sessions = [item for item in handled(conversations.list_sessions, project_id, 'note_coach')
+                if item.get('video_resource') == resource and item.get('note_id') == note_id]
     return {'conversation': sessions[0] if sessions else None}
 
 
 @router.post('/projects/{project_id}/note-coach')
 def create_note_coach(project_id: str, body: NoteCoachBody):
     agent = selected_agent(body.agent)
-    return {'conversation': handled(conversations.create_note_coach, project_id, body.resource, agent)}
+    return {'conversation': handled(conversations.create_note_coach, project_id, body.resource, agent, body.note_id)}
 
 
 @router.post('/projects/{project_id}/note-coach/{conversation_id}/ask-task', status_code=202)
@@ -578,11 +582,13 @@ def ask_note_coach(project_id: str, conversation_id: str, body: NoteCoachAskBody
     session = handled(conversations.get, project_id, conversation_id)
     if session.get('kind') != 'note_coach':
         raise HTTPException(400, '这不是笔记学习教练会话。')
+    if session.get('note_id') != body.note_id:
+        raise HTTPException(409, '当前会话的笔记引用已变化，请重新打开单个笔记分析。')
     agent = selected_agent(body.agent, session.get('agent'))
     handled(model_calls.consent, agent)
     project = handled(library.get, project_id)
     payload = {'mode': 'note_coach', 'conversation': conversation_id, 'resource': body.resource,
-               'question': body.question, 'consent': True, 'agent': agent}
+               'question': body.question, 'consent': True, 'agent': agent, 'note_id': body.note_id}
     return handled(workflows.start, 'analysis', project_id, project['title'], payload)
 
 

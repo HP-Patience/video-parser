@@ -21,6 +21,7 @@ import QuizView from './Quiz';
 import { chapterMaterial, matchesLearningMedia, readChapterChoice, readMaterialChoice, saveChapterChoice, saveMaterialChoice } from './learningMaterials';
 
 type Props = {
+  chatModels: LearningChat['models'];
   learning: boolean; onManage: () => void; onPrepare: () => void; onUseForLearning: () => void;
   parsed: ParsedVideo | null; media: Media | null; qualityId: string; config: Configuration | null;
   busy: 'prepare' | 'analyze' | null; status: string; error: boolean; task?: TaskInfo;
@@ -130,7 +131,7 @@ export default function AnalysisPanel(props: Props) {
   }, []);
 
   const models = useAgentModels(ai, !!config?.ai_configured);
-  const chatModels = useAgentModels(ai, !!config?.ai_configured);
+  const { chatModels } = props;
   const configured = models.configured;
   const selectedAI = models.apiSettings;
   const needsConsent = models.native || (!!selectedAI && !selectedAI.consented);

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from video_parser.services import ai_analysis, ai_settings, conversations, library, workflows, local_agents, model_calls
+from video_parser.services import ai_analysis, ai_settings, conversations, library, workflows, local_agents, model_calls, study
 from video_parser.web.app import app
 from video_parser.services.local_agents.types import Result
 
@@ -39,6 +39,45 @@ class ConversationTests(unittest.TestCase):
         patch.object(ai_analysis, 'extract_frames', side_effect=frames).start()
         self.work = self.root / 'work'; self.work.mkdir()
         self.client = TestClient(app, base_url='http://127.0.0.1:15001', client=('127.0.0.1', 1234))
+
+    def test_note_coach_keeps_selected_model_and_is_separate_from_video_chat(self):
+        study.save_note(self.pid, self.video, 'a' * 32, 5, '学习笔记', 0)
+        agent = {'engine': 'codex', 'model': 'codex-fixture', 'effort': 'high'}
+        coach = conversations.create_note_coach(self.pid, self.video, agent)
+        self.assertEqual(coach['kind'], 'note_coach')
+        with patch.object(model_calls, 'call', return_value=Result('练习建议', model='codex-fixture')) as call:
+            conversations.note_coach_ask(self.pid, coach['id'], '如何练习？', self.video, self.work, agent)
+        self.assertEqual(call.call_args.args[2], agent)
+        response = self.client.get(f'/api/workspace/projects/{self.pid}/note-coach', params={'resource': self.video})
+        saved = response.json()['conversation']
+        self.assertEqual(saved['agent'], agent)
+        self.assertEqual(saved['messages'][0]['answer'], '练习建议')
+        self.assertEqual(conversations.list_sessions(self.pid), [])
+
+    def test_single_note_coach_keeps_only_selected_note_in_model_context(self):
+        first = 'a' * 32
+        second = 'b' * 32
+        study.save_note(self.pid, self.video, first, 5, '第一条理解', 0)
+        study.save_note(self.pid, self.video, second, 65, '第二条理解', 0)
+        agent = {'engine': 'codex', 'model': 'codex-fixture', 'effort': 'high'}
+        coach = conversations.create_note_coach(self.pid, self.video, agent, first)
+        with patch.object(model_calls, 'call', return_value=Result('单条建议', model='codex-fixture')) as call:
+            conversations.note_coach_ask(self.pid, coach['id'], '如何修正？', self.video, self.work, agent, first)
+        content = json.dumps(call.call_args.args[0], ensure_ascii=False)
+        self.assertIn('第一条理解', content)
+        self.assertNotIn('第二条理解', content)
+        self.assertEqual(conversations.get(self.pid, coach['id'])['note_id'], first)
+
+    def test_single_note_coach_rejects_a_different_note_context(self):
+        first = 'a' * 32
+        second = 'b' * 32
+        study.save_note(self.pid, self.video, first, 5, '第一条理解', 0)
+        study.save_note(self.pid, self.video, second, 65, '第二条理解', 0)
+        coach = conversations.create_note_coach(self.pid, self.video, note_id=first)
+        with patch.object(model_calls, 'call') as call:
+            with self.assertRaises(ValueError):
+                conversations.note_coach_ask(self.pid, coach['id'], '问题', self.video, self.work, note_id=second)
+        call.assert_not_called()
 
     def test_english_transcription_is_valid_for_conversation_context(self):
         library.remove(self.pid, [self.sub])

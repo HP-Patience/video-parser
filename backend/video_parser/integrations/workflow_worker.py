@@ -28,7 +28,8 @@ def execute(payload):
     if payload.get('mode') == 'note_coach':
         from video_parser.services import conversations
         session = conversations.note_coach_ask(project_id, payload['conversation'], payload['question'],
-                                               payload['resource'], directory, agent=payload.get('agent'))
+                                               payload['resource'], directory, agent=payload.get('agent'),
+                                               note_id=payload.get('note_id'))
         return {'text': session['messages'][-1]['answer'], 'conversation': session, 'mode': 'note_coach',
                 'project': library.public(library.get(project_id))}
     if payload.get('mode')=='ask':

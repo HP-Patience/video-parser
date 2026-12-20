@@ -10,7 +10,6 @@ import type { AIChatProps } from './AIChat';
 import './study-sidebar.css';
 import SubtitlePanel from './SubtitlePanel';
 import type { SubtitlePanelProps } from './SubtitlePanel';
-import type { AgentTarget } from '../../lib/api';
 
 type Props = {
   projectId: string; media: Media; videoRef: RefObject<HTMLVideoElement | null>;
@@ -18,11 +17,8 @@ type Props = {
   onToggle: () => void; onSeek: (time: number) => void; assistant: AIChatProps;
   /** alignTo is the playback bar whose bottom the sidebar matches. */
   subtitles?: SubtitlePanelProps;
-  active: boolean; alignTo: RefObject<HTMLElement | null>; onReviewNotes: (transcriptResource?: string) => void; reviewVersion: number;
+  active: boolean; alignTo: RefObject<HTMLElement | null>; onReviewNotes: () => void; reviewVersion: number;
   reviewing: boolean; reviewStatus: string; reviewError: boolean;
-  onAnalyzeNote: (noteId: string, transcriptResource?: string) => void;
-  coachAgent?: AgentTarget; coachBusy: boolean; coachStatus: string; coachError: boolean;
-  onCoachAsk: (conversationId: string, question: string, agent?: AgentTarget) => void;
 };
 const tabs = [{ id: 'chapters', label: '章节' }, { id: 'notes', label: '个人笔记' }, { id: 'chat', label: 'AI 对话' }, { id: 'subtitles', label: '字幕' }] as const;
 type Tab = typeof tabs[number]['id'];
@@ -42,7 +38,7 @@ function savedHeight() {
   } catch { return null; }
 }
 
-export default function StudySidebar({ projectId, media, videoRef, timeline, enabled, collapsed, onToggle, onSeek, assistant, alignTo, active, subtitles, onReviewNotes, reviewVersion, reviewing, reviewStatus, reviewError, onAnalyzeNote, coachAgent, coachBusy, coachStatus, coachError, onCoachAsk }: Props) {
+export default function StudySidebar({ projectId, media, videoRef, timeline, enabled, collapsed, onToggle, onSeek, assistant, alignTo, active, subtitles, onReviewNotes, reviewVersion, reviewing, reviewStatus, reviewError }: Props) {
   const [tab, setTab] = useState<Tab>('chapters');
   // Defer hidden editors until first use, then keep their drafts mounted for this video.
   const videoKey = `${projectId}:${media.resource}`;
@@ -171,7 +167,7 @@ export default function StudySidebar({ projectId, media, videoRef, timeline, ena
           {/* Hidden rather than unmounted: switching tabs or collapsing must not lose the editor/draft. */}
           {showEditor('notes') && <TimestampNotes key={videoKey} projectId={projectId} media={media} videoRef={videoRef} onSeek={onSeek}
             onReviewNotes={onReviewNotes} reviewVersion={reviewVersion} reviewing={reviewing} reviewStatus={reviewStatus} reviewError={reviewError}
-            onAnalyzeNote={onAnalyzeNote} coachAgent={coachAgent} coachBusy={coachBusy} coachStatus={coachStatus} coachError={coachError} onCoachAsk={onCoachAsk} />}
+            />}
         </div>
         <div id="study-panel-subtitles" role="tabpanel" aria-labelledby="study-tab-subtitles" hidden={tab !== 'subtitles'}>
           {subtitles && showEditor('subtitles') && <SubtitlePanel key={videoKey} {...subtitles} />}
