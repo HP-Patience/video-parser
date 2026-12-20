@@ -7,6 +7,14 @@ from .transport import Wire, AgentError, RpcError, upstream_failure
 from .types import Result, Progress, command_entries, image_files, valid_session
 
 
+def resolve_model(selected, available):
+    """Map a cached short model name to the current Codex protocol identifier."""
+    if selected in available:
+        return selected
+    matches = [model for model in available if model.rsplit('/', 1)[-1] == selected]
+    return matches[0] if len(matches) == 1 else selected
+
+
 class Runtime:
     def __init__(self, workspace):
         self.workspace = workspace
@@ -24,6 +32,11 @@ class Runtime:
     def close(self):
         self.wire.close()
 
+    def model_ids(self):
+        data = self.wire.request('model/list', {'limit': 100})
+        return [item.get('model') or item.get('id') for item in data.get('data', [])
+                if isinstance(item.get('model') or item.get('id'), str)]
+
     def catalog(self):
         models = []
         data = self.wire.request('model/list', {'limit': 100})
@@ -40,10 +53,13 @@ class Runtime:
 
     def run(self, turn, target, directory, session_id=None, rebuild=None):
         session_id = valid_session(session_id)
+        selected_model = target.get('model', '')
+        if selected_model and '/' not in selected_model:
+            selected_model = resolve_model(selected_model, self.model_ids())
         params = {'cwd': str(self.workspace), 'sandbox': 'read-only', 'approvalPolicy': 'never',
                   'baseInstructions': turn.instructions}
-        if target.get('model'):
-            params['model'] = target['model']
+        if selected_model:
+            params['model'] = selected_model
         if turn.purpose != 'chat':
             params['ephemeral'] = True
         if session_id:
@@ -107,8 +123,8 @@ class Runtime:
                             inputs.append({'type': 'skill', 'name': skill['name'], 'path': skill['path']})
         options = {'threadId': thread_id, 'input': inputs, 'approvalPolicy': 'never',
                    'sandboxPolicy': {'type': 'readOnly', 'networkAccess': False}}
-        if target.get('model'):
-            options['model'] = target['model']
+        if selected_model:
+            options['model'] = selected_model
         if target.get('effort'):
             options['effort'] = target['effort']
         # Only a method-not-found failure is safe to retry elsewhere; paid turns are never replayed.
@@ -131,4 +147,4 @@ class Runtime:
         text = '\n\n'.join(segments[key] for key in (final_keys or list(segments))).strip()
         if not text:
             raise AgentError('本地 agent 没有返回可保存的回答，请检查模型能力。')
-        return Result(text, thread_id, usage, model)
+        return Result(text, thread_id, usage, model or selected_model)

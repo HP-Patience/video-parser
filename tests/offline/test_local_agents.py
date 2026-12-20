@@ -271,6 +271,37 @@ class LocalAgentTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, category)
                 self.assertNotIn('do-not-print', str(caught.exception))
 
+    def test_codex_resolves_legacy_short_model_to_current_protocol_id(self):
+        self.assertEqual(
+            codex.resolve_model('gpt-6.3-astra', ['ccs-gpt/gpt-6.3-astra', 'ccs-gpt/gpt-6.2-astra']),
+            'ccs-gpt/gpt-6.3-astra')
+        self.assertEqual(codex.resolve_model('ccs-gpt/gpt-6.3-astra', ['ccs-gpt/gpt-6.3-astra']),
+                         'ccs-gpt/gpt-6.3-astra')
+
+    def test_codex_uses_resolved_model_for_thread_and_turn(self):
+        runtime = object.__new__(codex.Runtime)
+        runtime.workspace = self.root
+        runtime.wire = Mock()
+        runtime.model_ids = Mock(return_value=['ccs-gpt/gpt-6.3-astra'])
+        runtime.wire.request.side_effect = [
+            {'thread': {'id': 'thread-1'}, 'model': 'ccs-gpt/gpt-6.3-astra'},
+            {'turn': {'id': 'turn-1'}}]
+        runtime.wire.read.side_effect = [
+            {'method': 'item/completed', 'params': {'threadId': 'thread-1',
+                'item': {'type': 'agentMessage', 'id': 'answer-1', 'phase': 'final_answer', 'text': 'ok'}}},
+            {'method': 'turn/completed', 'params': {'threadId': 'thread-1',
+                'turn': {'id': 'turn-1', 'status': 'completed'}}}]
+        runtime.wire.dispatch.side_effect = lambda value: runtime.wire.on_event(value)
+
+        result = runtime.run(prepare([{'role': 'user', 'content': 'fixture'}]),
+                             {'model': 'gpt-6.3-astra'}, self.root)
+
+        self.assertEqual(result.model, 'ccs-gpt/gpt-6.3-astra')
+        self.assertEqual(runtime.wire.request.call_args_list[0].args,
+                         ('thread/start', unittest.mock.ANY))
+        self.assertEqual(runtime.wire.request.call_args_list[0].args[1]['model'], 'ccs-gpt/gpt-6.3-astra')
+        self.assertEqual(runtime.wire.request.call_args_list[1].args[1]['model'], 'ccs-gpt/gpt-6.3-astra')
+
     def test_native_binding_matches_course_engine_and_saved_history(self):
         history=[{'role':'user','content':'saved-question'},{'role':'assistant','content':'saved-answer'}]
         model_calls.bind_session(self.root,'codex',history,'owned-session')
