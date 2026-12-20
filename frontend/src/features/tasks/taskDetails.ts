@@ -5,5 +5,6 @@ export const engines: Record<string, string> = { api: 'API', claude: 'Claude Cod
 export const modes: Record<string, string> = { scene: '镜头检测＋均匀补足', uniform: '时间均分', ai: 'AI 字幕选帧' };
 export function taskDescription(job: TaskInfo) {
   const d = job.details;
-  return d ? [templates[d.template || ''] || d.template, engines[d.engine || ''] || d.engine, d.model || (d.engine ? '跟随工具默认模型' : ''), sources[d.source || ''], modes[d.frame_mode || ''], d.count ? `${d.count} 张` : ''].filter(Boolean).join(' · ') : '';
+  const template = d?.templates?.length ? d.templates.map(item => templates[item] || item).join('、') : templates[d?.template || ''] || d?.template;
+  return d ? [template, engines[d.engine || ''] || d.engine, d.model || (d.engine ? '跟随工具默认模型' : ''), sources[d.source || ''], modes[d.frame_mode || ''], d.count ? `${d.count} 张` : ''].filter(Boolean).join(' · ') : '';
 }

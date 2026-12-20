@@ -64,7 +64,7 @@ export default function AnalysisPanel(props: Props) {
   const [learningRecord, setLearningRecord] = useState<string | null>(null);
   const [chapterChoice, setChapterChoice] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
-  const [template, setTemplate] = useState('summary');
+  const [selectedTemplates, setSelectedTemplates] = useState<string[]>(['summary']);
   const [source, setSource] = useState<AnalysisSource>('both');
   const [transcript, setTranscript] = useState('');
   const [frameMode, setFrameMode] = useState<'scene' | 'uniform' | 'ai'>('scene');
@@ -136,7 +136,8 @@ export default function AnalysisPanel(props: Props) {
   const needsConsent = models.native || (!!selectedAI && !selectedAI.consented);
   useEffect(() => { setConsent(false); }, [models.key]);
   const templates = context?.templates || [];
-  const spec = templates.find(item => item.id === template);
+  const selectedTemplate = selectedTemplates[0] || templates[0]?.id || 'summary';
+  const spec = templates.find(item => item.id === selectedTemplate);
   const transcripts = context?.transcripts || [];
   const chosen = transcripts.find(item => item.resource === transcript) || transcripts[0];
   const effective: AnalysisSource = source;
@@ -204,19 +205,19 @@ export default function AnalysisPanel(props: Props) {
   const blocker = !parsed ? '先解析链接并选择视频。'
     : !context ? (loadError || '正在读取分析信息…')
     : missingTranscript ? '这个视频还没有字幕，先生成字幕再分析。'
-    : template === 'custom' && !prompt.trim() ? '自定义分析需要写下分析要求。'
+    : selectedTemplates.includes('custom') && !prompt.trim() ? '自定义分析需要写下分析要求。'
     : usesFrames && preview && !kept.size ? '至少保留一张画面。'
     : !configured ? (models.native ? '未找到所选本地 agent，请检查安装后刷新。' : '尚未配置 AI 模型。')
     : needsConsent && !consent ? '请先勾选同意发送。' : '';
 
   function chooseTemplate(id: string) {
-    setTemplate(id);
-    const next = templates.find(item => item.id === id);
-    if (next) setSource(next.source);
+    setSelectedTemplates(current => current.includes(id)
+      ? current.length > 1 ? current.filter(item => item !== id) : current
+      : [...current, id]);
   }
   function body(): AnalysisBody {
     return {
-      agent: models.selected, template, source: effective, transcript_resource: usesTranscript || frameMode === 'ai' ? chosen?.resource || null : null, frame_mode: frameMode,
+      agent: models.selected, templates: selectedTemplates, source: effective, transcript_resource: usesTranscript || frameMode === 'ai' ? chosen?.resource || null : null, frame_mode: frameMode,
       count: usesFrames && frameMode !== 'ai' ? count : 0, preview_token: usesFrames && preview ? preview.token : null,
       frames: usesFrames && preview ? preview.frames.filter(frame => kept.has(frame.name)).map(frame => frame.name) : null, prompt: prompt.trim(),
     };
@@ -287,11 +288,11 @@ export default function AnalysisPanel(props: Props) {
         <button type="button" className="link-button" onClick={event => props.onOpenSettings(event.currentTarget)}>打开设置</button></p>}
 
       <div className="analysis-block">
-        <span className="analysis-label" id="analysis-template-label">分析模板</span>
+        <span className="analysis-label" id="analysis-template-label">分析模板（可多选）</span>
         <div className="analysis-templates" role="group" aria-labelledby="analysis-template-label">
-          {templates.map(item => <button key={item.id} type="button" className="chip" aria-pressed={template === item.id} disabled={running} onClick={() => chooseTemplate(item.id)}>{item.name}</button>)}
+          {templates.map(item => <button key={item.id} type="button" className="chip" aria-pressed={selectedTemplates.includes(item.id)} disabled={running} onClick={() => chooseTemplate(item.id)}>{item.name}</button>)}
         </div>
-        {spec && <p className="analysis-hint">{spec.description}</p>}
+        {spec && <p className="analysis-hint">{selectedTemplates.length > 1 ? `将按选择顺序生成 ${selectedTemplates.length} 份材料。` : spec.description}</p>}
       </div>
 
       <fieldset className="analysis-block analysis-source" disabled={running}>
@@ -344,8 +345,8 @@ export default function AnalysisPanel(props: Props) {
       </div>}
 
       <div className="analysis-block">
-        <label className="analysis-label" htmlFor="prompt">{template === 'custom' ? '分析要求' : <>补充要求 <span className="optional">（选填）</span></>}</label>
-        <textarea id="prompt" disabled={running} value={prompt} maxLength={4000} rows={2} placeholder={PLACEHOLDERS[template] || '例如：用英文输出 / 重点关注配色'} onChange={event => setPrompt(event.target.value)} />
+        <label className="analysis-label" htmlFor="prompt">{selectedTemplates.includes('custom') ? '分析要求' : <>补充要求 <span className="optional">（选填）</span></>}</label>
+        <textarea id="prompt" disabled={running} value={prompt} maxLength={4000} rows={2} placeholder={PLACEHOLDERS[selectedTemplate] || '例如：用英文输出 / 重点关注配色'} onChange={event => setPrompt(event.target.value)} />
       </div>
 
       {estimate && <p className="analysis-estimate">{estimate}。{price}</p>}

@@ -910,6 +910,7 @@ export default function App() {
         </section>
         <section id="cover-workpanel" role="tabpanel" aria-labelledby="tab-5" hidden={learning || tab !== '图像生成'}>
           {parsed && media ? <CoverStudio key={`${parsed.project.id}:${media.resource}`} parsed={parsed} media={media}
+            config={config}
             visible={page === 'workspace' && tab === '图像生成'}
             onSettings={target => { setSettingsFocusTarget(target); setSettingsFocusRequest(value => value + 1); navigate('settings', true); }}
             onApply={url => {

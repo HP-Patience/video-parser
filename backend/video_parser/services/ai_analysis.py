@@ -453,18 +453,22 @@ def validate_material(project_id, source, transcript_resource=None, frame_mode='
 
 
 def run(project_id, payload, directory):
-    """One analysis: gather material, call the model, archive frames and the report."""
+    """Prepare shared material once, then archive one report per selected template."""
     from video_parser.services import model_calls
     selected = model_calls.target(payload.get('agent'))
     settings = ai_settings.resolve(selected) if selected['engine'] == 'api' else {'model': selected['model'], 'provider': 'custom'}
     project = library.get(project_id)
     resource = payload['resource']
     info = video_info(project, resource)
-    template = payload.get('template') if payload.get('template') in TEMPLATES else 'summary'
-    spec = TEMPLATES[template]
-    source = payload.get('source') if payload.get('source') in SOURCES else spec['source']
+    templates = payload.get('templates') or [payload.get('template') or 'summary']
+    if not isinstance(templates, list) or not templates or any(template not in TEMPLATES for template in templates):
+        raise AnalysisError('分析模板无效，请重新选择。')
+    if len(templates) != len(set(templates)):
+        raise AnalysisError('分析模板不能重复选择。')
+    specs = [TEMPLATES[template] for template in templates]
+    source = payload.get('source') if payload.get('source') in SOURCES else specs[0]['source']
     extra = (payload.get('prompt') or '').strip()
-    if template == 'custom' and not extra:
+    if 'custom' in templates and not extra:
         raise AnalysisError('自定义分析需要写下分析要求。')
     transcript = None
     if source in ('both', 'transcript'):
@@ -473,7 +477,7 @@ def run(project_id, payload, directory):
             transcript = load_transcript(project, chosen)
         else:
             raise AnalysisError('当前视频暂无可用字幕，请先获取平台字幕或生成转写字幕。不会自动切换为只用画面。')
-    if spec.get('requires') == 'transcript' and not transcript:
+    if any(spec.get('requires') == 'transcript' for spec in specs) and not transcript:
         raise AnalysisError('提取口播文案需要字幕，请先生成字幕。')
     planning_usage = {}
     frame_mode = payload.get('frame_mode') or 'scene'
@@ -504,24 +508,28 @@ def run(project_id, payload, directory):
             frames = extract_frames(video, times, frames_dir)
         if not frames:
             raise AnalysisError('没能从视频里截取画面，请检查 ffmpeg。', 'operation_failed')
-    elif spec.get('requires') == 'frames':
+    elif any(spec.get('requires') == 'frames' for spec in specs):
         raise AnalysisError('分镜表需要画面，请把分析依据改为包含画面。')
     meta = {'title': project['title'], 'platform': project['platform'], 'duration': info['duration']}
-    messages = build_messages(meta, template, extra, transcript, [{'path': frames_dir / frame['name'], 'time': frame['time']} for frame in frames])
-    _progress('analyzing', f"正在等待模型（{settings['model']}）返回结果；不会自动重试…")
-    reply = model_calls.call(messages, settings, selected, directory, purpose='material', question=task_text(template, extra))
-    text, usage = reply.text, reply.usage
-    _progress('archiving', '正在归档分析结果与画面…')
     paths = library.import_frames(project_id, frames_dir) if frames else []
-    details = {'template': template, 'source': source, 'prompt': extra, 'video_resource': resource,
-               'quality_id': payload.get('quality_id'), 'transcript_resource': transcript and transcript['resource'],
-               'transcript_label': transcript and transcript['label'], 'transcript_merged': bool(transcript and transcript['merged']),
-               'frames': [{'path': path, 'time': frame['time']} for path, frame in zip(paths, frames)],
-               'frame_count': len(frames), 'frame_mode': frame_mode, 'planning_usage': planning_usage, 'model': reply.model or settings['model'],
-               'provider': model_calls.provider(selected, settings), 'agent': selected,
-               'usage': usage, 'created_at': now()}
-    report = library.save_text(project_id, 'analysis', text, details)
-    return record(project_id, Path(report).stem)
+    shared_frames = [{'path': path, 'time': frame['time']} for path, frame in zip(paths, frames)]
+    reports = []
+    for index, template in enumerate(templates, 1):
+        messages = build_messages(meta, template, extra, transcript,
+                                  [{'path': frames_dir / frame['name'], 'time': frame['time']} for frame in frames])
+        _progress('analyzing', f"正在生成第 {index}/{len(templates)} 份材料：{TEMPLATES[template]['name']}（不会自动重试）…")
+        reply = model_calls.call(messages, settings, selected, directory, purpose='material', question=task_text(template, extra))
+        _progress('archiving', f"正在归档第 {index}/{len(templates)} 份材料：{TEMPLATES[template]['name']}…")
+        details = {'template': template, 'source': source, 'prompt': extra, 'video_resource': resource,
+                   'quality_id': payload.get('quality_id'), 'transcript_resource': transcript and transcript['resource'],
+                   'transcript_label': transcript and transcript['label'], 'transcript_merged': bool(transcript and transcript['merged']),
+                   'frames': shared_frames, 'frame_count': len(frames), 'frame_mode': frame_mode,
+                   'planning_usage': planning_usage, 'model': reply.model or settings['model'],
+                   'provider': model_calls.provider(selected, settings), 'agent': selected,
+                   'usage': reply.usage, 'created_at': now()}
+        report = library.save_text(project_id, 'analysis', reply.text, details)
+        reports.append(record(project_id, Path(report).stem))
+    return reports[0] if len(reports) == 1 else {'records': reports, 'record': reports[-1]}
 
 
 def _report(project, record_id):
@@ -661,7 +669,11 @@ def delete(project_id, record_id):
     conversations.migrate(project_id)
     project = library.get(project_id)
     name, item = _report(project, record_id)
-    names = [name, *[frame['path'] for frame in item.get('frames') or []],
+    frame_names = [frame['path'] for frame in item.get('frames') or []]
+    shared = {frame['path'] for other_name, other in project['resources'].items()
+              if other_name != name and other.get('kind') == 'analysis'
+              for frame in other.get('frames') or []}
+    names = [name, *[path for path in frame_names if path not in shared],
              *[path for path, info in project['resources'].items() if info['kind'] == 'analysis-followup' and info.get('record') == record_id]]
     library.remove(project_id, names)
 

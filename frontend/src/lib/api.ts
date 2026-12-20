@@ -94,10 +94,10 @@ export interface AnalysisRecord {
 }
 export interface AnalysisBody {
   agent?: AgentTarget;
-  template: string; source: AnalysisSource; transcript_resource: string | null; frame_mode: 'scene' | 'uniform' | 'ai';
+  template?: string; templates: string[]; source: AnalysisSource; transcript_resource: string | null; frame_mode: 'scene' | 'uniform' | 'ai';
   count: number; preview_token: string | null; frames: string[] | null; prompt: string;
 }
-export interface AnalysisResult { text: string; record?: AnalysisRecord; conversation?: Conversation; mode: 'analyze' | 'ask' | 'conversation'; project: VideoProject }
+export interface AnalysisResult { text: string; record?: AnalysisRecord; records?: AnalysisRecord[]; conversation?: Conversation; mode: 'analyze' | 'ask' | 'conversation'; project: VideoProject }
 
 export interface ConversationMessage {
   id: string; question: string; answer: string; created_at: string | null; position?: number;

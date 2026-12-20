@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from video_parser.services import ai_analysis, conversations, ai_settings, ai_startup, ai_runtime, ai_files, docx_export, library, task_runtime, workflows, local_agents, model_calls, subtitle_edits, scrub_frames
 from video_parser.web import routes
@@ -87,6 +87,7 @@ class AnalysisTaskBody(routes.PrepareBody):
     agent: AgentTargetBody | None = None
     consent: Literal[True]
     template: Literal[tuple(ai_analysis.TEMPLATES)] = 'summary'
+    templates: list[Literal[tuple(ai_analysis.TEMPLATES)]] | None = Field(default=None, min_length=1, max_length=8)
     source: Literal['both', 'transcript', 'frames'] = 'both'
     transcript_resource: str | None = Field(default=None, max_length=500)
     frame_mode: Literal['scene', 'uniform', 'ai'] = 'scene'
@@ -99,6 +100,17 @@ class AnalysisTaskBody(routes.PrepareBody):
     @classmethod
     def explicit_consent(cls, value):
         return explicit(value)
+
+    @model_validator(mode='after')
+    def normalize_templates(self):
+        selected = list(self.templates or [self.template])
+        if len(selected) != len(set(selected)):
+            raise ValueError('分析模板不能重复选择。')
+        if 'custom' in selected and not self.prompt.strip():
+            raise ValueError('自定义分析需要写下分析要求。')
+        self.templates = selected
+        self.template = selected[0]
+        return self
 
 
 class PreviewBody(routes.PrepareBody):
@@ -166,10 +178,9 @@ def archived_video(identifier, quality_id):
 def start_analysis(entry, choice, body):
     handled(ai_analysis.validate_material, entry.project_id, body.source, body.transcript_resource, body.frame_mode)
     agent = selected_agent(body.agent)
-    if body.template == 'custom' and not body.prompt.strip():
-        raise HTTPException(400, '自定义分析需要写下分析要求。')
     handled(model_calls.consent, agent)
-    payload = {'resource': choice['media']['resource'], 'quality_id': choice['id'], 'template': body.template, 'source': body.source,
+    payload = {'resource': choice['media']['resource'], 'quality_id': choice['id'], 'template': body.template, 'templates': body.templates,
+               'source': body.source,
                'transcript_resource': body.transcript_resource, 'frame_mode': body.frame_mode, 'count': body.count,
                'preview_token': body.preview_token, 'frames': body.frames, 'prompt': body.prompt.strip(), 'consent': True}
     if agent['engine'] != 'api' or agent.get('provider_id'):
@@ -234,6 +245,7 @@ def cover_references(project_id: str, resource: str):
 
 class CoverPlanBody(BaseModel):
     model_config = {'extra': 'forbid'}
+    agent: AgentTargetBody | None = None
     resource: str = Field(min_length=1, max_length=1000)
     source: Literal['summary', 'transcript', 'frames']
     consent: bool = Field(strict=True)
@@ -243,7 +255,8 @@ class CoverPlanBody(BaseModel):
 
 @router.post('/projects/{project_id}/cover/plan')
 def plan_cover(project_id: str, body: CoverPlanBody):
-    return handled(covers.plan, project_id, body.resource, body.source, body.consent, body.base_url, body.model)
+    agent = selected_agent(body.agent) if body.agent else None
+    return handled(covers.plan, project_id, body.resource, body.source, body.consent, body.base_url, body.model, agent)
 
 
 @router.post('/projects/{project_id}/cover/generate')
