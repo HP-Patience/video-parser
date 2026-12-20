@@ -50,7 +50,7 @@ def main():
         elif path.endswith('/embedding/search'):
             assert state['indexed'] and body['consent']; data = {'results': [{'text': cues[1]['text'], 'time': 12, 'score': .91, 'title': project['title'], 'part': 1, 'resource': source['resource']}]}
         elif path == '/tasks': data = {'jobs': jobs}
-        elif path == '/projects': data = {'projects': []}
+        elif path == '/projects': data = {'projects': [{**project, 'archived': True}]}
         elif path == '/folders': data = {'folders': []}
         elif path == '/accounts': data = {'platforms': [], 'storage': 'fixture'}
         elif path == '/transcriptions/sources': data = {'sources': []}
@@ -90,7 +90,7 @@ def main():
         try:
             page.goto(base + '/?project=' + PID)
             worktabs = page.get_by_role('tablist', name='内容类型')
-            expect(worktabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析'])
+            expect(worktabs.get_by_role('tab')).to_have_text(['视频', '字幕与转写', 'AI 分析', '文件重命名', '图像生成', '字幕检索'])
             expect(page.locator('.preview-panel [aria-label="滚动字幕"]')).to_have_count(0)
             worktabs.get_by_role('tab', name='视频', exact=True).focus()
             page.keyboard.press('ArrowRight')
@@ -135,6 +135,8 @@ def main():
             video_box = video.bounding_box()
             assert subtitle_box['x'] >= video_box['x'] + video_box['width'], (subtitle_box, video_box)
             page.screenshot(path=str(ART/'04-subtitle-sidebar.png'), full_page=True)
+            page.get_by_role('button', name='视频工作台', exact=True).click()
+            page.get_by_role('tab', name='字幕检索', exact=True).click()
             semantic = page.locator('details').filter(has=page.get_by_text('语义检索 · 当前视频字幕', exact=True))
             semantic.locator('summary').click(); semantic.get_by_role('checkbox').check()
             semantic.get_by_role('button', name='建立 / 重建索引').click(); expect(semantic.get_by_text('已索引 3 个字幕片段。')).to_be_visible()

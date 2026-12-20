@@ -1,6 +1,6 @@
 """Every new math display path, using synthetic media/APIs only; no paid/model calls."""
 import unittest
-import re,json
+import json
 from urllib.parse import parse_qs,urlsplit
 from playwright.sync_api import expect
 from tests.browser import browser_markdown_math as harness
@@ -86,16 +86,38 @@ class MathSurfacesBrowserTests(unittest.TestCase):
         self.shot('conversation-math-title')
     def test_semantic_result_title_and_excerpt_math(self):
         self.page.route('**/api/workspace/embedding/settings',lambda route:route.fulfill(json={'base_url':'http://fixture.invalid/v1','model':'fixture','configured':True,'key_saved':False}))
+        self.page.route('**/embedding/index',lambda route:route.fulfill(json={'count':3}))
         self.page.route('**/embedding/search',lambda route:route.fulfill(json={'results':[{'time':2,'score':.9,'part':3,'title':r'求解 \(Ax=b\)','text':r'答案包括 \(x_1\)。','resource':'subtitles/fixture.srt'}]}))
-        self.learn();self.page.get_by_role('button',name=re.compile(r'^任务中心')).click()
-        area=self.page.locator('.task-semantic-search')
-        area.get_by_label('检索项目',exact=True).select_option(self.f.project()['id'])
-        area.locator('details > summary').click();area.get_by_role('checkbox').check()
+        self.learn()
+        search=self.page.get_by_role('region',name='字幕语义检索',exact=True)
+        expect(search).not_to_be_visible()
+        self.page.get_by_role('button',name='视频工作台',exact=True).click()
+        tabs=self.page.get_by_role('tablist',name='内容类型')
+        expect(tabs.get_by_role('tab').last).to_have_text('字幕检索')
+        tabs.get_by_role('tab',name='字幕检索').click()
+        area=self.page.get_by_role('tabpanel',name='字幕检索')
+        expect(area.get_by_role('combobox',name='检索项目')).to_be_enabled()
+        expect(self.page.locator('#workpanel')).to_be_hidden()
+        area.locator('details > summary').click()
+        index=area.get_by_role('button',name='建立 / 重建索引')
+        expect(index).to_be_disabled()
+        area.get_by_role('checkbox').check();index.click()
+        expect(area).to_contain_text('已索引 3 个字幕片段。')
         area.get_by_label('语义检索问题').fill('合成查询')
         area.get_by_role('button',name='语义检索',exact=True).click()
         expect(area.locator('ol .katex')).to_have_count(2)
         expect(area.locator('ol button button,ol a')).to_have_count(0)
         self.shot('semantic-math-result')
+        self.page.set_viewport_size({'width':390,'height':844})
+        self.page.wait_for_function('document.documentElement.scrollWidth <= innerWidth + 1')
+        self.assertTrue(area.evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+        self.page.set_viewport_size({'width':1440,'height':1000})
+        area.locator('ol button').first.click()
+        expect(self.page.get_by_role('heading',name='视频学习',exact=True)).to_be_visible()
+        expect(search).not_to_be_visible()
+        self.page.wait_for_function('Math.abs(document.querySelector("video").currentTime - 2) < .5')
+        self.page.get_by_role('button',name='视频工作台',exact=True).click()
+        expect(area.locator('ol button')).to_be_visible()
 
 class SubtitleMathReadingTests(unittest.TestCase):
     @classmethod

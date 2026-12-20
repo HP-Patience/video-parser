@@ -50,11 +50,12 @@ import { pageFromSearch, type Page } from './features/navigation/navigation';
 import type { AgentTarget, AISettings, AnalysisBody, AnalysisResult, Configuration, LearningEpisode, LocalVideoImport, Media, ParsedVideo, VideoProject, VideoProjectSummary } from './lib/api';
 
 const tabs = [
-  { name: '视频', id: 0, icon: 'circle-play' },
-  { name: '字幕与转写', id: 3, icon: 'captions' },
-  { name: 'AI 分析', id: 2, icon: 'scan-eye' },
-  { name: '文件重命名', id: 4, icon: 'list-checks' },
-  { name: '图像生成', id: 5, icon: 'image' },
+  { name: '视频', id: 0, icon: 'circle-play', panel: 'workpanel' },
+  { name: '字幕与转写', id: 3, icon: 'captions', panel: 'subtitle-workpanel' },
+  { name: 'AI 分析', id: 2, icon: 'scan-eye', panel: 'workpanel' },
+  { name: '文件重命名', id: 4, icon: 'list-checks', panel: 'naming-workpanel' },
+  { name: '图像生成', id: 5, icon: 'image', panel: 'cover-workpanel' },
+  { name: '字幕检索', id: 6, icon: 'search', panel: 'search-workpanel' },
 ] as const;
 type Tab = typeof tabs[number]['name'];
 type Operation = 'prepare' | 'analyze';
@@ -129,20 +130,24 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(() => {
     const query = new URLSearchParams(location.search);
     if (query.get('page') === 'transcription') return '字幕与转写';
+    if (query.get('tab') === 'search') return '字幕检索';
     return query.get('tab') === 'cover' ? '图像生成' : '视频';
   });
   useEffect(() => {
     if (page !== 'workspace') return;
     const url = new URL(location.href);
     if (tab === '图像生成') url.searchParams.set('tab', 'cover');
-    else if (url.searchParams.get('tab') === 'cover') url.searchParams.delete('tab');
+    else if (tab === '字幕检索') url.searchParams.set('tab', 'search');
+    else if (url.searchParams.get('tab') === 'cover' || url.searchParams.get('tab') === 'search') url.searchParams.delete('tab');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }, [page, tab]);
   // Both entry points share mounted content; the workbench keeps its own selected tab.
   const activeTab: Tab = page === 'learning' ? 'AI 分析' : tab;
   const learning = page === 'learning';
   const managing = !learning && activeTab === 'AI 分析';
-  const separatePanel = tab === '字幕与转写' || tab === '文件重命名' || tab === '图像生成';
+  const selectedTab = tabs.find(item => item.name === tab)!;
+  const separatePanel = selectedTab.panel !== 'workpanel';
+  const searching = page === 'workspace' && tab === '字幕检索';
   // 生成字幕 → 字幕与转写 with the current video selected; B站 login from the quality notice.
   const [subtitleFocus, setSubtitleFocus] = useState(0);
   const [qualityLogin, setQualityLogin] = useState<'closed' | 'open' | 'done'>('closed');
@@ -751,11 +756,11 @@ export default function App() {
         <WorkbenchPage page={page === 'learning' ? 'learning' : 'workspace'} activePage={page}>
         {(page === 'workspace' || page === 'learning') && config && !config.media_ready && <p className="error-text media-setup-error" role="alert">未检测到 ffmpeg 或 ffprobe，请安装并加入 PATH 后重启服务。</p>}
           <div className="workspace-toolbar" hidden={learning}>
-              <div className="tabs" hidden={page === 'learning'} role="tablist" aria-label="内容类型">{tabs.map((item, index) => <button key={item.id} ref={element => { tabButtons.current[index] = element; }} id={'tab-' + item.id} role="tab" aria-selected={tab === item.name} aria-controls={item.name === '字幕与转写' ? 'subtitle-workpanel' : item.name === '文件重命名' ? 'naming-workpanel' : item.name === '图像生成' ? 'cover-workpanel' : 'workpanel'} tabIndex={tab === item.name ? 0 : -1} onClick={() => setTab(item.name)} onKeyDown={event => moveTab(event, index)}>
+              <div className="tabs" hidden={page === 'learning'} role="tablist" aria-label="内容类型">{tabs.map((item, index) => <button key={item.id} ref={element => { tabButtons.current[index] = element; }} id={'tab-' + item.id} role="tab" aria-selected={tab === item.name} aria-controls={item.panel} tabIndex={tab === item.name ? 0 : -1} onClick={() => setTab(item.name)} onKeyDown={event => moveTab(event, index)}>
           <Icon name={item.icon} />{item.name}
           </button>)}
           </div>
-          {!learning && projectPicker}
+          {!learning && tab !== '字幕检索' && projectPicker}
           </div>
           <div hidden={!learning && !(parsed && (managing || activeTab === '文件重命名'))} className={learning ? `learning-context-header${!parsed && !restoringLearning ? ' is-empty' : ''}` : 'workspace-context-header'}>
           {learning && <div className="learning-header-completion">{restoringLearning ? <div className="learning-toggle-placeholder" /> : episodeToggle}</div>}
@@ -769,17 +774,11 @@ export default function App() {
                 : <span translate="no">{[parsed?.project.part ? `P${parsed.project.part}` : '', projectTitle !== videoTitle ? projectTitle : ''].filter(Boolean).join(' · ')}</span>}</div>
           </div>}
           </div>
-          {learning && <TaskSemanticSearch visible={page === 'learning'} version={libraryVersion} currentProjectId={parsed?.project.id} onSeek={async (id, time) => {
-            videoRef.current?.pause();
-            const restored = await restoreProject(id, '', false);
-            if (!restored) throw new Error('无法打开检索结果对应的视频，请刷新项目列表。');
-            navigate('learning', true); requestAnimationFrame(() => seekVideo(time));
-          }} />}
           {!learning && !parsed && !separatePanel && <WorkspaceStart>
             <Panel className="source-panel" aria-labelledby="source-label">{sourceEntry}</Panel>
           </WorkspaceStart>}
           {fullInspector && parsed && <Panel className="source-panel" aria-labelledby="source-label">{sourceEntry}</Panel>}
-          <div key="workpanel" id="workpanel" hidden={!learning && (!parsed || separatePanel)} role={page === 'learning' ? 'region' : 'tabpanel'} aria-labelledby={page === 'learning' ? 'page-title-learning' : 'tab-' + tabs.find(item => item.name === tab)?.id} className={`work-grid study-workspace${!fullInspector ? ' compact-context' : ''}${learning && media && studyCollapsed ? ' study-workspace-collapsed' : ''}${managing || (learning && !parsed && !restoringLearning) ? ' study-single-column' : ''}`}>
+          <div key="workpanel" id="workpanel" hidden={!learning && (!parsed || separatePanel)} role={page === 'learning' ? 'region' : 'tabpanel'} aria-labelledby={page === 'learning' ? 'page-title-learning' : 'tab-' + selectedTab.id} className={`work-grid study-workspace${!fullInspector ? ' compact-context' : ''}${learning && media && studyCollapsed ? ' study-workspace-collapsed' : ''}${managing || (learning && !parsed && !restoringLearning) ? ' study-single-column' : ''}`}>
             <div className="study-main-column">
               <section className="preview-panel" aria-labelledby="content-heading" hidden={managing || (!parsed && !restoringLearning)}>
                 <h2 id="content-heading" className="sr-only">项目内容</h2>
@@ -917,6 +916,14 @@ export default function App() {
               updateProject(parsed.project.id, current => ({ ...current, parsed: { ...current.parsed, cover_url: url, cover_download_url: url + '?download=true' } }));
               setCoverError(false); setLibraryVersion(value => value + 1);
             }} /> : <p>{restoringId ? '正在读取归档视频…' : '请选择已归档视频'}</p>}
+        </section>
+        <section id="search-workpanel" role="tabpanel" aria-labelledby="tab-6" hidden={!searching}>
+          <TaskSemanticSearch visible={searching} version={libraryVersion} currentProjectId={parsed?.project.id} onSeek={async (id, time) => {
+            videoRef.current?.pause();
+            const restored = await restoreProject(id, '', false, true);
+            if (!restored) throw new Error('无法打开检索结果对应的视频，请刷新项目列表。');
+            navigate('learning', true); requestAnimationFrame(() => seekVideo(time));
+          }} />
         </section>
         <section id="naming-workpanel" role="tabpanel" aria-labelledby="tab-4" hidden={learning || tab !== '文件重命名'}>
           {parsed ? namingVisited && <SubtitleNaming key={parsed.project.id} projectId={parsed.project.id} config={config}

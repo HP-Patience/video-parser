@@ -1,6 +1,7 @@
 // Icons come from Iconify and are bundled locally so rendering never needs an icon API request.
 // Lucide license: public/assets/lucide.LICENSE.txt. GitHub mark: simple-icons (CC0 1.0).
 const shapes = {
+  'search': <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></g>,
   'ellipsis': <g fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></g>,
   'plus': <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M5 12h14M12 5v14" />,
   'arrow-up': <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m5 12 7-7 7 7M12 19V5" />,

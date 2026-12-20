@@ -1,6 +1,7 @@
 {
  "exact": {
    "图像生成": "Image generation",
+   "字幕检索": "Subtitle search",
    "请选择已归档视频": "Select an archived video",
    "生图模型": "Image model",
    "配置生图模型": "Configure image model",
