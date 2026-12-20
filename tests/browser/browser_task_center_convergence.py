@@ -34,6 +34,8 @@ def main():
                 route.fulfill(json={'jobs': jobs})
             elif path == '/projects':
                 route.fulfill(json={'projects': []})
+            elif path == '/transcriptions/sources':
+                route.fulfill(json={'sources': []})
             elif path == '/accounts':
                 route.fulfill(json={'storage': '', 'platforms': []})
             elif path == '/folders':
