@@ -19,6 +19,7 @@ def execute(payload):
     if payload['kind']!='analysis' or payload.get('consent') is not True:raise ValueError('Explicit consent required')
     from video_parser.services import ai_analysis
     agent_options = {'agent': payload['agent']} if payload.get('agent') else {}
+    result = None
     if payload.get('mode')=='conversation':
         from video_parser.services import conversations
         session=conversations.ask(project_id,payload['conversation'],payload['question'],payload['resource'],payload['position'],directory,images=payload.get('images'),**agent_options)
@@ -28,10 +29,14 @@ def execute(payload):
         record=ai_analysis.ask(project_id,payload['record'],payload['question'],directory,**agent_options)
     else:
         if project['resources'][payload['resource']]['kind']!='video':raise ValueError('Not video')
-        record=ai_analysis.run(project_id,payload,directory)
-    return {'text':record['text'],'record':record,'mode':payload.get('mode') or 'analyze','frame_count':record['frame_count'],
+        result=ai_analysis.run(project_id,payload,directory)
+        record=result.get('record') if isinstance(result, dict) and 'record' in result else result
+    output={'text':record['text'],'record':record,'mode':payload.get('mode') or 'analyze','frame_count':record['frame_count'],
             'report_url':f"/api/workspace/projects/{project_id}/files/analysis/{record['id']}.md",
             'project':library.public(library.get(project_id))}
+    if isinstance(result, dict) and result.get('records'):
+        output['records']=result['records']
+    return output
 
 
 def main():

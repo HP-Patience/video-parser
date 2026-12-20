@@ -2,15 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { Segmented, Switch } from '../../components/ChoiceControls';
 import { request, type Media, type ParsedVideo } from '../../lib/api';
+import type { AISettings, Configuration } from '../../lib/api';
 import { workspaceUrl } from '../../lib/api-base';
 import { videoDisplayTitle } from '../../lib/projectTitles';
 import { formatClock } from '../../lib/format';
+import useAgentModels from '../learning/useAgentModels';
+import AgentModelPicker from '../learning/AgentModelPicker';
 import type { ImageConfig } from './ImageSettings';
 import { coverArtwork } from './coverArtwork';
 import loader from './ai-generating.html?raw';
 import './cover-studio.css';
 
-type Props = { parsed: ParsedVideo; media: Media; visible: boolean; onSettings: (target: 'api' | 'image') => void; onApply: (url: string) => void };
+type Props = { parsed: ParsedVideo; media: Media; config: Configuration | null; visible: boolean; onSettings: (target: 'api' | 'image') => void; onApply: (url: string) => void };
 type Mode = 'local' | 'ai';
 type Reference = { time: number; caption: string };
 type Plan = Reference & { title: string; crop: number };
@@ -19,7 +22,7 @@ const sources = { summary: '内容摘要', transcript: '全片字幕', frames: '
 type Result = Reference & { image: string };
 type Preview = { image: HTMLImageElement; time: number; crop: number };
 
-export default function CoverStudio({ parsed, media, visible, onSettings, onApply }: Props) {
+export default function CoverStudio({ parsed, media, config: workspaceConfig, visible, onSettings, onApply }: Props) {
   const [mode, setMode] = useState<Mode>('local');
   const [config, setConfig] = useState<ImageConfig | null>(null);
   const [manualTitle, setManualTitle] = useState(() => videoDisplayTitle(parsed.project).slice(0, 200));
@@ -27,21 +30,27 @@ export default function CoverStudio({ parsed, media, visible, onSettings, onAppl
   const [plan, setPlan] = useState<Plan | null>(null);
   const [manual, setManual] = useState(false);
   const [planConsent, setPlanConsent] = useState(false);
-  const auto = planner?.configured && !manual;
-  const needsPlan = auto && !plan;
-  const title = auto ? plan?.title || '' : manualTitle;
   const [frames, setFrames] = useState<Reference[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [referenceError, setReferenceError] = useState('');
   const [reload, setReload] = useState(0);
-  const frame = auto ? plan : frames.find(item => item.time === selected);
-  const caption = frame?.caption || '';
   const [previews, setPreviews] = useState<Record<string, Preview>>({});
-  const previewKey = `${mode}:${auto ? 'auto' : 'manual'}`;
-  const result = previews[previewKey];
   const [busy, setBusy] = useState<'generate' | 'apply' | null>(null);
   const [error, setError] = useState(''), [applied, setApplied] = useState('');
   const [consent, setConsent] = useState(false);
+  const [plannerAI, setPlannerAI] = useState<AISettings | null>(workspaceConfig?.ai || null);
+  const plannerModels = useAgentModels(plannerAI, !!workspaceConfig?.ai_configured);
+  const hasLocalPlanner = !!plannerModels.catalog?.engines.some(entry => entry.installed && entry.enabled !== false && entry.models.length > 0);
+  const plannerReady = !!planner && (planner.configured || plannerModels.configured || hasLocalPlanner);
+  const auto = plannerReady && !manual;
+  const plannerIsLocal = !!planner && (planner.local || plannerModels.native
+    || (!!plannerModels.apiSettings?.local && plannerModels.apiSettings.base_url === planner.base_url));
+  const needsPlan = auto && !plan;
+  const title = auto ? plan?.title || '' : manualTitle;
+  const frame = auto ? plan : frames.find(item => item.time === selected);
+  const caption = frame?.caption || '';
+  const previewKey = `${mode}:${auto ? 'auto' : 'manual'}`;
+  const result = previews[previewKey];
   const active = useRef<AbortController | null>(null);
   const project = `/projects/${parsed.project.id}`;
   const path = project + '/cover';
@@ -49,6 +58,7 @@ export default function CoverStudio({ parsed, media, visible, onSettings, onAppl
   const artwork = useMemo(() => result && result.time === frame?.time ? coverArtwork(result.image, title.trim(), caption.trim(), parsed.project.part, result.crop) : '',
     [result, frame?.time, title, caption, parsed.project.part]);
   useEffect(() => () => active.current?.abort(), []);
+  useEffect(() => { if (workspaceConfig?.ai) setPlannerAI(workspaceConfig.ai); }, [workspaceConfig?.ai]);
   useEffect(() => {
     if (!visible) return;
     const controller = new AbortController();
@@ -83,8 +93,9 @@ export default function CoverStudio({ parsed, media, visible, onSettings, onAppl
         let material = auto ? plan : frame && { time: frame.time, title, caption, crop: .5 };
         if (needsPlan && planner) {
           material = await request<Plan>(path + '/plan', controller.signal, {
-            resource: media.resource, source: planner.source, consent: planner.local || planConsent,
-            model: planner.model, base_url: planner.base_url,
+            resource: media.resource, source: planner.source, consent: plannerIsLocal || planConsent,
+            model: plannerModels.apiSettings?.model || planner.model, base_url: plannerModels.apiSettings?.base_url || planner.base_url,
+            agent: plannerModels.selected,
           });
           if (controller.signal.aborted) return;
           setPlan(material);
@@ -129,19 +140,20 @@ export default function CoverStudio({ parsed, media, visible, onSettings, onAppl
       {referenceError ? <div role="alert" className="error-text">{referenceError} <button type="button" onClick={() => setReload(n => n + 1)}>重试</button></div>
         : !frames.length ? <small role="status">正在读取视频素材…</small> : <>
       <div className="cover-heading">
-      {planner?.configured ? <Switch label="AI 自动取材" checked={!!auto} disabled={!!busy}
+      {plannerReady ? <Switch label="AI 自动取材" checked={!!auto} disabled={!!busy}
         onChange={next => { setManual(!next); setConsent(false); setError(''); }} />
         : <small>未配置分析模型，当前为手动取材。</small>}
         <button type="button" disabled={!!busy} aria-label="配置分析模型" title="配置分析模型" onClick={() => onSettings('api')}><Icon name="settings" /></button>
       </div>
+      {auto && <AgentModelPicker state={plannerModels} disabled={!!busy} />}
       {auto && planner && <div className="cover-reference">
-        <div className="cover-heading"><span>{sources[planner.source]}</span><small translate="no" title={planner.model}>{planner.model}</small></div>
+        <div className="cover-heading"><span>{sources[planner.source]}</span><small translate="no" title={plannerModels.apiSettings?.model || plannerModels.selected.model || planner.model}>{plannerModels.apiSettings?.model || plannerModels.selected.model || planner.model}</small></div>
         {plan ? <div className="cover-heading"><span>AI 选图 · <time>{formatClock(plan.time)}</time></span>
           <button type="button" disabled={!!busy} onClick={() => { setPlan(null); setPlanConsent(false); setConsent(false); setError('');
             setPreviews(previous => Object.fromEntries(Object.entries(previous).filter(([key]) => !key.endsWith(':auto')))); }}>重新取材</button></div>
           : <small>全片选图 · 最多 9 张候选画面</small>}
       </div>}
-      {needsPlan && planner && !planner.local && <label className="cover-consent"><input type="checkbox" checked={planConsent} disabled={!!busy} onChange={e => setPlanConsent(e.target.checked)} />
+      {needsPlan && planner && !plannerIsLocal && <label className="cover-consent"><input type="checkbox" checked={planConsent} disabled={!!busy} onChange={e => setPlanConsent(e.target.checked)} />
         <span>同意发送标题、上述材料和候选画面至 <b translate="no">{planner.base_url}</b>，长字幕会分段调用，可能产生费用。</span></label>}
       {!needsPlan && <label>封面标题<textarea rows={auto ? 2 : 3} maxLength={200} disabled={!!busy} value={title}
         onChange={e => auto && plan ? setPlan({ ...plan, title: e.target.value }) : setManualTitle(e.target.value)} /></label>}
@@ -165,7 +177,7 @@ export default function CoverStudio({ parsed, media, visible, onSettings, onAppl
         {config?.configured && <label className="cover-consent"><input type="checkbox" checked={consent} disabled={!!busy} onChange={e => setConsent(e.target.checked)} />
           <span>同意发送封面文案和一张视频帧至 <b translate="no">{config.base_url}</b>，可能产生费用。</span></label>}
       </>}
-      <button type="button" className="primary" disabled={!!referenceError || !!busy || (needsPlan ? !planner?.local && !planConsent : !frame || !title.trim()) || (mode === 'ai' && (!consent || !config?.configured))} onClick={() => void run('generate')}>
+      <button type="button" className="primary" disabled={!!referenceError || !!busy || (needsPlan ? !plannerIsLocal && !planConsent : !frame || !title.trim()) || (mode === 'ai' && (!consent || !config?.configured))} onClick={() => void run('generate')}>
         <Icon name="image" />{busy === 'generate' ? needsPlan ? '正在分析内容并选图…' : '正在生成封面' : '生成封面'}</button>
       {error && <p role="alert" className="error-text">{error}</p>}
     </div>

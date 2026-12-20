@@ -59,7 +59,7 @@ def start(kind,project_id,title,payload):
         job.payload = {**payload, 'agent': agent}
         if settings is not None:
             job.payload['api_binding'] = model_calls.api_binding(settings)
-        job.details = {key: payload.get(key) for key in ('template', 'source', 'frame_mode', 'count')}
+        job.details = {key: payload.get(key) for key in ('template', 'templates', 'source', 'frame_mode', 'count')}
         job.details.update(engine=agent.get('engine', 'api'), model=agent.get('model') or (settings.get('model', '') if settings else ''))
     with lock:
         # Avoid duplicate downloads/paid requests caused by a second click or another browser tab.

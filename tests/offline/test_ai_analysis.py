@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from video_parser.services import ai_analysis, ai_settings, docx_export, library, task_runtime, workflows
 from video_parser.web.app import app
+from video_parser.web.analysis_routes import AnalysisTaskBody, CoverPlanBody
 
 SRT = """1
 00:00:00,500 --> 00:00:02,000
@@ -357,6 +358,28 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(record['usage']['prompt_tokens'], 123)
         self.assertEqual(ai_analysis.records(self.pid)[0]['id'], record['id'])
 
+    def test_multiple_templates_share_prepared_material(self):
+        result = ai_analysis.run(self.pid, self.payload(templates=['summary', 'chapters']), self.work)
+        self.assertEqual([item['template'] for item in result['records']], ['summary', 'chapters'])
+        self.assertEqual(result['record']['template'], 'chapters')
+        self.assertEqual(len(self.calls), 2)
+        self.assertIn('结论型摘要', self.calls[0]['messages'][1]['content'][0]['text'])
+        self.assertIn('章节时间轴', self.calls[1]['messages'][1]['content'][0]['text'])
+        self.assertEqual(result['records'][0]['frames'], result['records'][1]['frames'])
+        self.assertEqual(len(ai_analysis.records(self.pid)), 2)
+
+    def test_deleting_one_shared_material_keeps_frames_for_the_other(self):
+        result = ai_analysis.run(self.pid, self.payload(templates=['summary', 'chapters']), self.work)
+        first, second = result['records']
+        ai_analysis.delete(self.pid, first['id'])
+        self.assertEqual(len(ai_analysis.records(self.pid)), 1)
+        self.assertEqual(len(ai_analysis.record(self.pid, second['id'])['frames']), 3)
+
+    def test_single_template_keeps_legacy_result(self):
+        record = ai_analysis.run(self.pid, self.payload(), self.work)
+        self.assertNotIn('records', record)
+        self.assertEqual(record['template'], 'summary')
+
     def test_transcript_only_sends_no_images_and_missing_subtitles_are_explained(self):
         ai_analysis.run(self.pid, self.payload(template='script', source='transcript'), self.work)
         self.assertIsInstance(self.calls[0]['messages'][1]['content'], str)
@@ -464,6 +487,23 @@ class RecordTests(unittest.TestCase):
                          {'consent': True, 'preview_token': '../../x'}, {'consent': True, 'frames': []}):
                 self.assertEqual(client.post('/api/workspace/videos/missing/analyze-task', json=body).status_code, 422, body)
             start.assert_not_called()
+
+    def test_task_body_accepts_multiple_templates_in_order(self):
+        body = AnalysisTaskBody(consent=True, templates=['summary', 'chapters'], source='both')
+        self.assertEqual(body.templates, ['summary', 'chapters'])
+        self.assertEqual(body.template, 'summary')
+
+    def test_task_body_rejects_invalid_template_batches(self):
+        for templates, prompt in (([], ''), (['summary', 'summary'], ''), (['summary', 'unknown'], ''), (['custom', 'summary'], '')):
+            with self.subTest(templates=templates):
+                with self.assertRaises(ValueError):
+                    AnalysisTaskBody(consent=True, templates=templates, prompt=prompt)
+
+    def test_cover_plan_accepts_shared_agent_target(self):
+        body = CoverPlanBody(resource='video.mp4', source='summary', consent=True,
+                             base_url='https://model.example/v1', model='vision',
+                             agent={'engine': 'codex', 'model': 'gpt-5', 'effort': 'high'})
+        self.assertEqual(body.agent.engine, 'codex')
 
 
 if __name__ == '__main__':
