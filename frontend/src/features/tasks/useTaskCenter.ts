@@ -3,6 +3,7 @@ import { request } from '../../lib/api';
 import { cancelTask, isActive, type TaskInfo } from '../../lib/jobs';
 import useTaskHistory from './useTaskHistory';
 import { taskDescription } from './taskDetails';
+import { hasTaskCenterStatus, type TaskCenterFilter } from './taskCenterModel';
 
 export const STATUSES = ['all','active','completed','unfinished'] as const;
 export function hasStatus(job: TaskInfo, key: string) {
@@ -18,7 +19,7 @@ export default function useTaskCenter(onActivityChange?: (count: number | null) 
   const dead = jobs.filter(job => ['failed','cancelled','interrupted'].includes(job.state));
   const [clearing,setClearing] = useState(false);
   const [notice,setNotice] = useState('');
-  const [filter,setFilter] = useState('all');
+  const [filter,setFilter] = useState<TaskCenterFilter>('all');
   // Type filter (video / subtitles / transcriptions / analysis), combined with the status filter.
   const [kind,setKind] = useState('all');
   const [query,setQuery] = useState('');
@@ -52,9 +53,18 @@ export default function useTaskCenter(onActivityChange?: (count: number | null) 
   const searched = needle ? matched.filter(job => [...(job.subjects || []).flatMap(item => [item.title, item.part ? 'P' + item.part : '']), ...(job.file_details || []).map(item => item.name), ...(job.video_names || []), ...(job.file_names || []), job.project_title, job.title, job.part ? 'P' + job.part : '', job.id, job.message, taskDescription(job)]
     .some(value => !!value && value.toLowerCase().includes(needle))) : matched;
   const ofKind = (job: TaskInfo, key: string) => key === 'all' || job.kind === key;
-  const visible = searched.filter(job => ofKind(job, kind) && hasStatus(job, filter));
-  const statusCounts = Object.fromEntries(STATUSES.map(key => [key, searched.filter(job => ofKind(job, kind) && hasStatus(job, key)).length]));
-  const kindCount = (key: string) => searched.filter(job => ofKind(job, key) && hasStatus(job, filter)).length;
+  const matchedByKind = searched.filter(job => ofKind(job, kind));
+  const actionable = matchedByKind.filter(job => hasTaskCenterStatus(job, 'running') || hasTaskCenterStatus(job, 'attention'));
+  const recentHistory = matchedByKind.filter(job => hasTaskCenterStatus(job, 'history')).slice(0, 3);
+  const visible = filter === 'all' ? [...actionable, ...recentHistory]
+    : matchedByKind.filter(job => hasTaskCenterStatus(job, filter));
+  const statusCounts = {
+    all: actionable.length + recentHistory.length,
+    running: matchedByKind.filter(job => hasTaskCenterStatus(job, 'running')).length,
+    attention: matchedByKind.filter(job => hasTaskCenterStatus(job, 'attention')).length,
+    history: matchedByKind.filter(job => hasTaskCenterStatus(job, 'history')).length,
+  };
+  const kindCount = (key: string) => searched.filter(job => ofKind(job, key) && (filter === 'all' ? true : hasTaskCenterStatus(job, filter))).length;
   async function clearDead() {
     if (clearing) return;
     const ids = dead.map(job => job.id);

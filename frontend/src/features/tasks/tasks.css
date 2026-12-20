@@ -7,6 +7,22 @@
 .task-empty p { max-width: 560px; font-size: var(--font-size-sm); }
 .task-empty button { margin-top: 6px; }
 .task-center .notice { margin: 12px 0; }
+.task-filter-tool { display: flex; align-items: center; gap: 10px; margin: 12px 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
+.task-filter-tool .task-filters { flex: 1; min-width: 0; margin: 0; border-bottom: 0; }
+.task-filter-menu { position: relative; flex: none; }
+.task-filter-menu > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-secondary); cursor: pointer; font-size: var(--font-size-control); list-style: none; }
+.task-filter-menu > summary::-webkit-details-marker { display: none; }
+.task-filter-menu[open] > summary { border-color: var(--color-border-strong); color: var(--color-text); background: var(--color-surface-sunken); }
+.task-filter-menu-body { position: absolute; z-index: 10; top: calc(100% + 8px); right: 0; width: min(720px, calc(100vw - 48px)); padding: 14px 16px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-raised); box-shadow: var(--shadow-md); }
+.task-filter-menu .task-kinds { padding: 0 0 12px; border-bottom: 1px solid var(--color-border); }
+.task-filter-menu .task-advanced-filters { padding: 12px 0 0; }
+.task-filter-menu-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.task-filter-menu-actions .task-clear { margin-left: 0; }
+.task-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 12px; }
+.task-summary-item { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 8px 12px; min-width: 0; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); color: var(--color-text-secondary); text-align: left; }
+.task-summary-item strong { color: var(--color-text); font-size: var(--font-size-section); font-variant-numeric: tabular-nums; }
+.task-summary-item span { overflow-wrap: anywhere; }
+.task-summary-item[aria-pressed=true] { border-color: var(--color-border-strong); background: var(--color-surface-raised); color: var(--color-text); }
 .task-list { padding: 0; list-style: none; max-height: 420px; overflow: auto; }
 .task-list > li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); box-shadow: none; }
 .task-list strong { overflow-wrap: anywhere; }
@@ -15,12 +31,19 @@
 .cache-preview { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .cache-preview p { margin: 10px 0; }
 .task-inline-actions { display: flex; gap: 10px; margin: 10px 0; }
-@media (max-width: 600px) { .task-list > li { align-items: flex-start; flex-direction: column; gap: 10px; } }
+@media (max-width: 600px) { .task-list > li { align-items: flex-start; flex-direction: column; gap: 10px; } .task-summary { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .task-filter-tool { align-items: stretch; flex-direction: column; } .task-filter-menu-body { position: static; width: auto; margin-top: 8px; box-shadow: none; } }
 
 .task-description { min-width: 0; flex: 1; }
 /* The row title (operation prefix + name) shares the one title size. */
 .task-description strong { font-size: var(--project-title-size); line-height: 1.5; }
 .task-description p, .task-description small { overflow-wrap: anywhere; }
+.task-list-region { min-width: 0; }
+.task-section + .task-section { margin-top: 22px; }
+.task-section > h2 { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 600; }
+.task-section > h2 .chip-count { font-size: var(--font-size-xs, 12px); font-weight: 400; }
+.task-section:first-child > h2 { margin-top: 0; }
+.task-primary-action { background: var(--color-surface-raised); border-color: var(--color-border-strong); color: var(--color-text); }
 .task-actions button, .task-actions .button,
 .task-center > button, .task-inline-actions button { box-shadow: none; }
 .cache-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }

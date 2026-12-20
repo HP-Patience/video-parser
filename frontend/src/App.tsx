@@ -769,6 +769,12 @@ export default function App() {
                 : <span translate="no">{[parsed?.project.part ? `P${parsed.project.part}` : '', projectTitle !== videoTitle ? projectTitle : ''].filter(Boolean).join(' · ')}</span>}</div>
           </div>}
           </div>
+          {learning && <TaskSemanticSearch visible={page === 'learning'} version={libraryVersion} currentProjectId={parsed?.project.id} onSeek={async (id, time) => {
+            videoRef.current?.pause();
+            const restored = await restoreProject(id, '', false);
+            if (!restored) throw new Error('无法打开检索结果对应的视频，请刷新项目列表。');
+            navigate('learning', true); requestAnimationFrame(() => seekVideo(time));
+          }} />}
           {!learning && !parsed && !separatePanel && <WorkspaceStart>
             <Panel className="source-panel" aria-labelledby="source-label">{sourceEntry}</Panel>
           </WorkspaceStart>}
@@ -925,12 +931,6 @@ export default function App() {
           {page === 'books' && <BooksPage />}
         </WorkbenchPage>
         <WorkbenchPage page="tasks" activePage={page}>
-          <TaskSemanticSearch visible={page === 'tasks'} version={libraryVersion} currentProjectId={parsed?.project.id} onSeek={async (id, time) => {
-            videoRef.current?.pause();
-            const restored = await restoreProject(id, '', false);
-            if (!restored) throw new Error('无法打开检索结果对应的视频，请刷新项目列表。');
-            navigate('learning', true); requestAnimationFrame(() => seekVideo(time));
-          }} />
           <TaskCenter onActivityChange={setActiveCount} onOpenWorkspace={() => navigate('workspace', true)} />
           </WorkbenchPage>
         <WorkbenchPage page="todo" activePage={page}>
