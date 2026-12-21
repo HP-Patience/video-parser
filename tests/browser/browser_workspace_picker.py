@@ -62,6 +62,27 @@ class WorkspacePickerTests(unittest.TestCase):
         expect(self.page.get_by_role('combobox',name='已归档视频',exact=True)).to_be_enabled()
         expect(self.page.locator('.info-title')).to_have_text('第一讲')
     def picker(self):return self.page.get_by_role('combobox',name='已归档视频',exact=True)
+    def test_picker_is_anchored_on_first_frame_after_reload(self):
+        self.page.route('**/note-coach?*', lambda route: route.fulfill(json={'conversation': None}))
+        self.page.route('**/study/notes?*', lambda route: route.fulfill(json={'notes': []}))
+        for view in ('workspace', 'learning', 'notes'):
+            with self.subTest(view=view):
+                self.page.goto(f'{self.f.url}/?page={view}&project={FIRST}')
+                picker = self.page.get_by_role('combobox', name='学习项目' if view == 'learning' else '已归档视频', exact=True)
+                expect(picker).to_be_enabled()
+                # Open within a frame and measure before the browser can paint it.
+                first = picker.evaluate('''button => new Promise(resolve => requestAnimationFrame(() => {
+                    button.click();
+                    queueMicrotask(() => {
+                        const rect = document.querySelector('.project-picker-popup').getBoundingClientRect();
+                        resolve([rect.left, rect.top]);
+                    });
+                }))''')
+                box = picker.bounding_box()
+                popup = self.page.locator('.project-picker-popup').bounding_box()
+                self.assertAlmostEqual(first[0], box['x'] if view == 'notes' else box['x'] + box['width'] - popup['width'], delta=1)
+                self.assertAlmostEqual(first[1], box['y'] + box['height'] + 6, delta=1)
+
     def test_switch_shows_target_without_shifting_the_player(self):
         self.page.emulate_media(reduced_motion='reduce')
         self.open()

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon';
 import type { VideoProject, VideoProjectSummary } from '../../lib/api';
@@ -59,7 +59,7 @@ export default function ProjectPickerMenu({ items, current, pending, label, alig
     const next = key === 'Home' ? 0 : key === 'End' ? enabled.length - 1 : key === 'ArrowUp' ? (index <= 0 ? enabled.length : index) - 1 : (index + 1) % enabled.length;
     setActive(enabled[next].id);
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     function place() {
       const box = trigger.current!.getBoundingClientRect(), width = Math.min(420, innerWidth - 32);

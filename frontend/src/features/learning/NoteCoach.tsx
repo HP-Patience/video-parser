@@ -46,7 +46,6 @@ export default function NoteCoach({ projectId, resource, noteId, models, version
   const single = !!noteId;
   return <section className="note-coach" aria-label={single ? '单个笔记分析' : '笔记学习教练'}>
     <div className="note-coach-heading"><strong>{single ? '单个笔记分析' : '学习教练'}</strong><span>{single ? '基于当前笔记和完整字幕' : '基于全部笔记和完整字幕'}</span></div>
-    {loading && <p className="study-save-status" role="status">正在读取教练会话…</p>}
     {failure && <p className="error-text" role="alert">{failure}</p>}
     <ol className="note-coach-log">{conversation?.messages.map(item => <li key={item.id}>
       <p className="note-coach-question">{item.question}</p><Markdown text={item.answer} onSeek={onSeek} maxSeconds={duration} />

@@ -22,7 +22,6 @@ export default function NotesPage({ visible, picker, models, projectId, media, l
   useEffect(() => { if (visible) setVisited(videoKey); }, [visible, videoKey]);
   return <div className="notes-page">
     {visible && picker}
-    {loading && !media && <p className="notes-page-status" role="status">正在读取笔记…</p>}
     {!loading && !media && <Panel className="notes-empty"><Icon name="pencil" /><h2>{projectId ? '所选画质尚未归档' : '请选择已归档视频'}</h2></Panel>}
     {projectId && media && (visible || visited === videoKey) && (
       <VideoNotes key={videoKey} projectId={projectId} media={media} models={models} />
