@@ -10,6 +10,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-wrap: nowrap;
   overflow-wrap: normal;
   /* One size for every inline occurrence; the overview headline keeps its display size. */
   font-size: var(--project-title-size);
@@ -18,6 +19,7 @@
   line-height: 1.35;
   color: inherit;
 }
+.modern-app .project-title { text-wrap: nowrap !important; }
 
 .project-title.is-editable { cursor: text; border-radius: 4px; }
 .project-title.is-editable:hover { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
