@@ -111,6 +111,41 @@ class WorkspacePickerTests(unittest.TestCase):
         self.assertIn('project=' + FIRST, self.page.url)
         self.assertEqual(self.page.evaluate("localStorage.getItem('video-parser:last-project')"), FIRST)
 
+    def test_notes_follow_the_shared_video_in_both_directions(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.page.route('**/note-coach?*', lambda route: route.fulfill(json={'conversation': None}))
+        def notes_for_project(route):
+            text = '第一讲的笔记' if FIRST in route.request.url else '第二讲的笔记'
+            route.fulfill(json={'notes': [{'id': 'a' * 32, 'time': 0, 'text': text, 'revision': 1}]})
+        self.page.route('**/study/notes?*', notes_for_project)
+        self.page.goto(self.f.url + '/?page=notes&project=' + SECOND)
+        notes = self.page.locator('.notes-page')
+        picker = notes.get_by_role('combobox', name='已归档视频', exact=True)
+        expect(notes).to_contain_text('第二讲的笔记')
+        self.assertAlmostEqual(picker.bounding_box()['x'], notes.locator('.notes-list-rail').bounding_box()['x'], delta=1)
+        picker.click()
+        self.page.get_by_role('searchbox', name='筛选视频列表').fill('P001')
+        self.assertAlmostEqual(self.page.locator('.project-picker-popup').bounding_box()['x'], picker.bounding_box()['x'], delta=1)
+        self.page.get_by_role('option', name='P1 第一讲').click()
+        expect(notes).to_contain_text('第一讲的笔记')
+        self.assertIn('project=' + FIRST, self.page.url)
+        self.page.get_by_role('button', name='视频工作台', exact=True).click()
+        expect(self.picker()).to_have_attribute('data-value', FIRST)
+        self.page.get_by_role('button', name='视频学习', exact=True).click()
+        learning = self.page.get_by_role('combobox', name='学习项目', exact=True)
+        select_project(learning, SECOND)
+        expect(learning).to_have_attribute('data-value', SECOND)
+        self.page.get_by_role('button', name='个人笔记', exact=True).click()
+        expect(picker).to_have_attribute('data-value', SECOND)
+        expect(notes).to_contain_text('第二讲的笔记')
+        self.f.fail_resume = True
+        select_project(picker, FIRST)
+        expect(notes).to_contain_text('第一讲的笔记')
+        select_project(picker, SECOND)
+        expect(self.page.get_by_role('alert').filter(has_text='模拟归档读取失败')).to_be_visible()
+        expect(picker).to_have_attribute('data-value', FIRST)
+        expect(notes).to_contain_text('第一讲的笔记')
+
     def test_last_overview_click_wins_and_survives_back_and_reload(self):
         self.page.emulate_media(reduced_motion='reduce')
         self.open()

@@ -4,13 +4,13 @@ import { cachedProjects, loadProjects } from '../../lib/projectCatalog';
 import './learning-project-picker.css';
 import ProjectPickerMenu, { projectSearch } from './ProjectPickerMenu';
 
-type Props = { context?: 'learning' | 'workspace'; current: VideoProject | null; version?: number; compact?: boolean; disabled: boolean; loadingId: string | null; onSelect: (id: string) => void };
+type Props = { context?: 'learning' | 'workspace' | 'notes'; current: VideoProject | null; version?: number; compact?: boolean; disabled: boolean; loadingId: string | null; onSelect: (id: string) => void };
 type LearningOption = VideoProject | VideoProjectSummary;
 
 
 export default function LearningProjectPicker({ context = 'learning', current, version = 0, compact = false, disabled, loadingId, onSelect }: Props) {
   const loading = !!loadingId;
-  const workspace = context === 'workspace';
+  const workspace = context !== 'learning';
   const selectLabel = workspace ? '已归档视频' : '学习项目';
   const [projects, setProjects] = useState<VideoProjectSummary[]>(() => cachedProjects(version) || []);
   const [query, setQuery] = useState('');
@@ -37,7 +37,7 @@ export default function LearningProjectPicker({ context = 'learning', current, v
   return <div className={'learning-project-picker' + (compact ? ' is-compact' : '')} role="group" aria-label={workspace ? '已归档视频' : '学习项目切换'} aria-busy={reading || loading}>
     <div className="learning-project-select"><span className={compact ? 'sr-only' : undefined}>{selectLabel}</span>
       <ProjectPickerMenu label={selectLabel} current={current} pending={projects.find(item => item.id === loadingId)} items={options} query={query} setQuery={setQuery}
-        disabled={disabled || reading || available.length === 0} onSelect={onSelect} />
+        alignStart={context === 'notes'} disabled={disabled || reading || available.length === 0} onSelect={onSelect} />
     </div>
     {/* Stays outside the popup: an empty or failed list disables the picker, and refresh must still be reachable. */}
     <button type="button" className="learning-project-refresh" disabled={reading || loading} onClick={() => setReload(value => value + 1)}>刷新</button>

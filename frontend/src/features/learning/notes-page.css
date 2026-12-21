@@ -1,17 +1,9 @@
 .notes-page { width: min(100% - 32px, 1080px); margin: 0 auto; padding: 34px 0 56px; }
-.notes-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.notes-page-kicker { margin: 0 0 6px; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
-.notes-page-subtitle { margin: 7px 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-.notes-video-picker { display: grid; gap: 6px; min-width: min(320px, 45%); color: var(--color-text-secondary); font-size: var(--font-size-caption); }
-.notes-video-context { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-raised); }
-.notes-video-context h2 { margin: 3px 0 0; font-size: var(--font-size-section); }
-.notes-video-context > span { color: var(--color-text-secondary); font-size: var(--font-size-caption); }
-.notes-video-platform { color: var(--color-text-secondary); font-size: var(--font-size-caption); }
-.notes-page-panel { padding: 0; }
+.notes-page > .learning-project-picker { width: min(336px, 100%); margin: 0 0 16px; }
+.modern-app .notes-layout > .notes-page-panel { padding: 0; }
 .notes-page-panel .timestamp-notes { margin: 0; border: 0; box-shadow: none; }
 .notes-page-status { color: var(--color-text-secondary); }
 .notes-empty { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; text-align: center; }
 .notes-empty > .icon { width: 30px; height: 30px; color: var(--color-text-secondary); }
-.notes-empty h2, .notes-empty p { margin: 0; }
-.notes-empty p { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-@media(max-width: 700px) { .notes-page { width: min(100% - 24px, 1080px); padding-top: 22px; } .notes-page-heading { display: grid; align-items: start; } .notes-video-picker { min-width: 0; width: 100%; } }
+.notes-empty h2 { margin: 0; }
+@media(max-width: 700px) { .notes-page { width: min(100% - 24px, 1080px); padding-top: 22px; } .notes-page > .learning-project-picker { width: 100%; } }

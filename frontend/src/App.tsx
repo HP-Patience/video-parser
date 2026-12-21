@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import type { KeyboardEvent } from 'react';
 import { request } from './lib/api';
 import { getApiBaseUrl } from './lib/api-base';
-import { cachedProjects } from './lib/projectCatalog';
+import { cachedProjects, loadProjects } from './lib/projectCatalog';
 import { platformOpensExternally, platformPlayerURL } from './lib/platform-player';
 import { projectDisplayTitle, videoDisplayTitle } from './lib/projectTitles';
 import { useLanguage } from './lib/i18n';
@@ -290,7 +290,7 @@ export default function App() {
         const message = reason instanceof Error ? reason.message : '无法恢复视频项目。';
         if (focus) { setParseStatus(message); setParseError(true); notify(message); navigate('workspace', true); }
         else if (pageRef.current === 'learning') setLearningNavigationError(message);
-        else if (pageRef.current === 'workspace' || pageRef.current === 'overview') notify(message);
+        else if (pageRef.current === 'workspace' || pageRef.current === 'overview' || pageRef.current === 'notes') notify(message);
       }
     } finally {
       restoreRequests.current.delete(controller);
@@ -518,6 +518,15 @@ export default function App() {
     videoRef.current?.pause();
     return restoreProject(id, '', false, preserveTab);
   }
+  // Direct entry without a current video keeps the notes page's first-archive default.
+  useEffect(() => {
+    if (page !== 'notes' || selectedRef.current || restoringRequest.current || parsingRequest.current) return;
+    let active = true;
+    loadProjects(libraryVersion).then(([first]) => {
+      if (active && first && !selectedRef.current && !restoringRequest.current) void openLearningProject(first.id, true);
+    }, () => { /* The picker shows the catalog error and retry button. */ });
+    return () => { active = false; };
+  }, [page, libraryVersion]);
   async function selectSubtitleSource(id: string, resource: string) {
     if (parsingRequest.current) return false;
     const current = selectedRef.current ? projects.current[selectedRef.current] : undefined;
@@ -752,7 +761,7 @@ export default function App() {
     savingPart={selected?.learningPendingPart ?? null} error={selected?.learningError || ''}
     onSelectEpisode={part => { void selectEpisode(part); }}
     onSetLearned={(part, learned) => { void setEpisodeLearned(part, learned); }} />;
-  const projectPicker = <LearningProjectPicker context={learning ? 'learning' : 'workspace'} compact={!!parsed || restoringLearning || !learning} current={parsed?.project || null} version={libraryVersion} disabled={parsing || !!restoringId}
+  const projectPicker = <LearningProjectPicker context={learning ? 'learning' : page === 'notes' ? 'notes' : 'workspace'} compact={!!parsed || restoringLearning || !learning} current={parsed?.project || null} version={libraryVersion} disabled={parsing || !!restoringId}
     loadingId={restoringId} onSelect={id => { void openLearningProject(id, !learning); }} />;
   return <WorkbenchLayout page={page} mobile={mobile} menuOpen={menuOpen} activeCount={activeCount}
     sidebarRef={sidebar} menuButtonRef={menuButton} onNavigate={navigate}
@@ -774,7 +783,7 @@ export default function App() {
           <Icon name={item.icon} />{item.name}
           </button>)}
           </div>
-          {!learning && tab !== '字幕检索' && projectPicker}
+          {!learning && page !== 'notes' && tab !== '字幕检索' && projectPicker}
           </div>
           <div hidden={!learning && !(parsed && (managing || activeTab === '文件重命名'))} className={learning ? `learning-context-header${!parsed && !restoringLearning ? ' is-empty' : ''}` : 'workspace-context-header'}>
           {learning && <div className="learning-header-completion">{restoringLearning ? <div className="learning-toggle-placeholder" /> : episodeToggle}</div>}
@@ -958,7 +967,8 @@ export default function App() {
           {page === 'books' && <BooksPage />}
         </WorkbenchPage>
         <WorkbenchPage page="notes" activePage={page}>
-          <NotesPage visible={page === 'notes'} models={chatModels} />
+          <NotesPage visible={page === 'notes'} picker={projectPicker} models={chatModels}
+            projectId={selectedId} media={media} loading={!!restoringId} />
         </WorkbenchPage>
         <WorkbenchPage page="tasks" activePage={page}>
           <TaskCenter onActivityChange={setActiveCount} onOpenWorkspace={() => navigate('workspace', true)} />

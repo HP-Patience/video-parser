@@ -12,8 +12,8 @@ const courseName = (p: Item) => p.display_title || projectDisplayTitle(p).replac
 
 const keyOf = (p: Item) => single(p) ? 'single' : `${p.location?.split('/')[0] || p.platform}:${p.video_id || p.id}`;
 
-type Props = { items: Item[]; current: Item | null; pending?: Item; label: string; disabled: boolean; query: string; setQuery: (v: string) => void; onSelect: (id: string) => void };
-export default function ProjectPickerMenu({ items, current, pending, label, disabled, query, setQuery, onSelect }: Props) {
+type Props = { items: Item[]; current: Item | null; pending?: Item; label: string; alignStart: boolean; disabled: boolean; query: string; setQuery: (v: string) => void; onSelect: (id: string) => void };
+export default function ProjectPickerMenu({ items, current, pending, label, alignStart, disabled, query, setQuery, onSelect }: Props) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null), popup = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   const pendingFocus = useRef(false);
@@ -65,7 +65,8 @@ export default function ProjectPickerMenu({ items, current, pending, label, disa
       const box = trigger.current!.getBoundingClientRect(), width = Math.min(420, innerWidth - 32);
       const below = innerHeight - box.bottom - 16, above = box.top - 16;
       const flip = below < 220 && above > below, height = Math.min(460, Math.max(120, flip ? above : below));
-      setPosition({ left: Math.max(16, Math.min(box.right - width, innerWidth - width - 16)), top: flip ? Math.max(16, box.top - height - 6) : box.bottom + 6, width, maxHeight: height });
+      const left = alignStart ? box.left : box.right - width;
+      setPosition({ left: Math.max(16, Math.min(left, innerWidth - width - 16)), top: flip ? Math.max(16, box.top - height - 6) : box.bottom + 6, width, maxHeight: height });
     }
     place(); input.current?.focus();
     function outside(event: PointerEvent) { if (!popup.current?.contains(event.target as Node) && !trigger.current?.contains(event.target as Node)) close(false); }
@@ -73,7 +74,7 @@ export default function ProjectPickerMenu({ items, current, pending, label, disa
     document.addEventListener('pointerdown', outside); document.addEventListener('focusin', focusOutside);
     window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', focusOutside); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
-  }, [open]);
+  }, [open, alignStart]);
   useEffect(() => {
     if (disabled) setOpen(false);
     else if (pendingFocus.current) {
