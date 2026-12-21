@@ -73,7 +73,7 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
       if (abort.signal.aborted) return;
       setShown(next); setDraft(null);
       onRenamed?.(project);
-      notify('已重命名归档文件。');
+      notify('已同步重命名视频和字幕文件。');
     } catch (reason) {
       if (abort.signal.aborted) return;
       setDraft(null);
@@ -83,10 +83,10 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
     }
   }
   return <Tag id={id} className={classes} translate="no" aria-busy={saving || undefined}
-    title={editable ? `${tip || value}（双击改文件名）` : tip || undefined}
+    title={editable ? `${tip || value}（双击同步重命名视频和字幕文件）` : tip || undefined}
     onDoubleClick={editable ? begin : undefined}>
     {draft === null ? value : <input ref={field} className="project-title-field" value={draft} maxLength={100}
-      aria-label="新的文件名" spellCheck={false} disabled={saving}
+      aria-label="新的视频和字幕文件名" spellCheck={false} disabled={saving}
       onChange={event => setDraft(event.target.value)}
       onKeyDown={event => {
         if (event.key === 'Enter') { event.preventDefault(); void commit(); }

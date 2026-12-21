@@ -171,6 +171,7 @@
 .project-folder-naming p { margin:0; }
 .project-folder-naming .naming-hint { font-size: var(--font-size-caption); line-height:1.7; color:var(--color-text-secondary); }
 .folder-current { font-size: var(--font-size-sm); display:grid; gap:6px; }
+.folder-current > span { color:var(--color-text-tertiary); font-size:var(--font-size-caption); }
 .folder-title-label { display:grid; gap:8px; font-size: var(--font-size-sm); }
 .folder-title-label input { min-width:0; width:100%; }
 .project-folder-naming > button { justify-self:start; white-space:normal; max-width:100%; }
