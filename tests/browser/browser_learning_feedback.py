@@ -140,6 +140,18 @@ class LearningFeedbackBrowserTests(unittest.TestCase):
         self.assertFalse(any(method == 'POST' and (path.startswith('/ai/') or path.endswith('/analysis-task'))
                              for method, path, _ in self.f.requests))
 
+    def test_wheel_over_empty_chat_scrolls_page(self):
+        self.page.set_viewport_size({'width': 1440, 'height': 740})
+        self.learn()
+        self.page.get_by_role('tab', name='AI 对话', exact=True).click()
+        panel = self.page.locator('#study-panel-chat')
+        expect(panel.locator('.ai-chat-session-heading')).to_contain_text('新对话')
+        panel.hover()
+        start = self.page.evaluate('scrollY')
+        self.assertGreater(self.page.evaluate('document.documentElement.scrollHeight - innerHeight'), start)
+        self.page.mouse.wheel(0, 150)
+        self.page.wait_for_function('y => scrollY > y', arg=start, timeout=2000)
+
     def test_first_question_from_empty_chat_uses_chapters_without_summary(self):
         self.learn()
         self.page.get_by_role('tab', name='AI 对话', exact=True).click()

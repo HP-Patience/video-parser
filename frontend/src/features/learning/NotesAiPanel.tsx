@@ -34,9 +34,10 @@ export default function NotesAiPanel({ projectId, media, models, version, busy, 
         {quotedNote ? <><Icon name="link-2" /><span>{quotedNote.text.trim() || '无文字笔记'} · {Math.floor(quotedNote.time / 60)}:{String(Math.floor(quotedNote.time) % 60).padStart(2, '0')}</span>
           <button type="button" onClick={onClearQuote} aria-label="清除当前引用" title="清除当前引用"><Icon name="x" /></button></> : <p>请从笔记的更多菜单中引用一条笔记。</p>}
       </div>}
-      {quotedNote || mode === 'coach' ? <NoteCoach key={`${projectId}:${media.resource}:${mode}:${noteId || 'all'}:${panelVersion}`} projectId={projectId} resource={media.resource}
+      <NoteCoach key={`${projectId}:${media.resource}:${mode}:${noteId || 'all'}:${panelVersion}`} projectId={projectId} resource={media.resource}
+        single={mode === 'note'}
         noteId={noteId} models={models} version={version} busy={busy} status={status} error={error}
-        onAsk={(conversationId, question, agent) => onAsk(conversationId, question, agent, noteId)} onSeek={onSeek} duration={media.duration} /> : null}
+        onAsk={(conversationId, question, agent) => onAsk(conversationId, question, agent, noteId)} onSeek={onSeek} duration={media.duration} />
     </div>
   </aside>;
 }

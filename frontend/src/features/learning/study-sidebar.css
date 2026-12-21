@@ -50,9 +50,10 @@ body.is-resizing-study-sidebar, body.is-resizing-study-sidebar * { cursor: row-r
    positioning (that used to cover the tail of a short log and swallow clicks). */
 .study-sidebar .ai-chat-form { margin: 10px -12px -12px; padding: 8px 12px 12px; background: var(--color-surface-raised); }
 /* Chat fills the rail: the message list is the only scroll owner and the composer stays below it. */
+.study-sidebar-body[data-tab=chat] { overscroll-behavior-y: auto; }
 #study-panel-chat { display: flex; flex-direction: column; height: 100%; }
 #study-panel-chat > .ai-chat { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.study-sidebar .ai-chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.study-sidebar .ai-chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .study-sidebar .ai-chat-form { margin-top: auto; }
 /* A single fixed frame for cover -> download/merge/archive -> player. Tiny screens retain readable progress. */
 .modern-app .unified-media-stage { position: relative; min-height: 240px; box-sizing: border-box; }
