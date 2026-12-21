@@ -27,12 +27,16 @@
 /* Inside dense detail lists the name is supporting text, not a heading. */
 .project-title.is-compact { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); }
 
-/* Scoped through the title so it beats the global .modern-app input rule, which would
-   otherwise bring its own padding, radius and 14px font into a 24px headline. */
+.project-title.is-editing { width: 100%; }
 .project-title .project-title-field {
   display: block;
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  field-sizing: content;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
   box-sizing: border-box;
   margin: 0;
   padding: 0 4px;
