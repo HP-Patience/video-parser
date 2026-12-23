@@ -44,6 +44,24 @@ def main(stage, ffmpeg_zip, ffmpeg_url):
     ]
     width = max(len(name) for name, _, _ in rows)
     lines += [f'  {name.ljust(width)}  {version:<14} {license_}' for name, version, license_ in rows]
+    lines += [
+        '',
+        'Bundled local applications (each keeps its own LICENSE file):',
+        '  Todo list app — todo_app/LICENSE, MIT License, Copyright (c) 2026 Celyn-number3',
+        '    AppestInter fonts — todo_app/public/fonts; source comment says taken from dida365 web assets for local use',
+        '  Vibe Learning — vibe-learning/LICENSE, MIT License, Copyright (c) 2026 Tasihi89',
+        '    Deep Agent Composer bundle — vibe-learning/vendor/vl-original-composer.js,',
+        '      MIT + Commons Clause License Condition v1.0, Copyright (c) 2026 David Haz (notice embedded in the file)',
+        '',
+        'Vibe Learning page libraries (vibe-learning/vendor/; full license texts beside each file):',
+        '  Mermaid 13.0.0 — MIT (mermaid.LICENSE)',
+        '  Dagre 3.1.5 with Graphlib 4.1.0 — MIT (dagre.min.js.LEGAL.txt)',
+        '  marked 15.0.6 — MIT (marked.LICENSE.md)',
+        '  DOMPurify 3.2.3 — Apache-2.0 or MPL-2.0 (dompurify.LICENSE)',
+        '  KaTeX 0.16.11 — MIT (katex/LICENSE)',
+        '  Morphicons — MIT (morphicons.LICENSE)',
+        '  Lucide icons — ISC (lucide.LICENSE)',
+    ]
     lines += ['', 'Microsoft Edge WebView2 and Microsoft Edge are provided by the operating system and are not redistributed.', '']
     (stage / 'THIRD-PARTY-NOTICES.txt').write_text('\n'.join(lines), encoding='utf-8')
     print(f'THIRD-PARTY-NOTICES.txt: {len(rows)} Python packages')
