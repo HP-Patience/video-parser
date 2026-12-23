@@ -74,7 +74,7 @@ export default function ProjectFolderNaming({ projectId, models, onBusyChange, i
     <div className="folder-naming-heading"><h2 id="project-folder-title">项目文件夹重命名</h2>
       {canCollapse && <button type="button" aria-expanded={folderOpen} aria-controls="folder-naming-body" onClick={() => setExpanded(!folderOpen)}>{folderOpen ? '收起文件夹编辑' : '编辑文件夹名称'}</button>}
     </div>
-    {inventory && <p className="folder-current">当前文件夹 <code translate="no">{inventory.location}</code></p>}
+    {inventory && <p className="folder-current">当前文件夹 <code translate="no">{inventory.location}</code><span>仅修改文件夹，不改视频和字幕文件名</span></p>}
     {!folderOpen && <p className="naming-hint" role="status">项目文件夹已重命名。</p>}
     <div id="folder-naming-body" className="folder-naming-body" hidden={!folderOpen}>
     <p className="sr-only">为整个项目生成简短、直观的名称。修改主文件夹并同步界面项目名称；原始来源标题、分集名称、视频与字幕文件名保持不变。</p>

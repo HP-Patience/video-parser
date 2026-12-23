@@ -35,7 +35,7 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
   const aiBusy = reviewing;
   const [notes, setNotes] = useState<PersonalNote[]>([]), [draft, setDraft] = useState<NoteDraft | null>(null);
   const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState('正在读取个人笔记…'), [error, setError] = useState('');
+  const [status, setStatus] = useState(''), [error, setError] = useState('');
   const [pasting, setPasting] = useState(false), [imageError, setImageError] = useState('');
   const [review, setReview] = useState<AnalysisRecord | null>(null), [reviewLoading, setReviewLoading] = useState(false);
   const [reviewNotice, setReviewNotice] = useState('');
@@ -245,8 +245,8 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
           <a key={format} download href={workspaceUrl(`/projects/${projectId}/study/notes/export?resource=${encodeURIComponent(media.resource)}&format=${format}`)}><Icon name="file-down" />{label}</a>)}
       </NoteMenu>
     </div>}
-    {(reviewing || reviewLoading || reviewNotice) && <p className={reviewError ? 'error-text study-save-status' : 'study-save-status'} role="status">
-      {reviewing ? reviewStatus || '正在生成笔记复盘报告…' : reviewLoading ? '正在读取笔记复盘…' : reviewNotice}</p>}
+    {(reviewing || (!reviewLoading && reviewNotice)) && <p className={reviewError ? 'error-text study-save-status' : 'study-save-status'} role="status">
+      {reviewing ? reviewStatus || '正在生成笔记复盘报告…' : reviewNotice}</p>}
     {review && !reviewing && <section className="timestamp-note-review" aria-label="AI 笔记复盘">
       <div className="timestamp-note-review-heading"><strong>AI 笔记复盘</strong><span>{review.transcript_label || '完整字幕'}</span></div>
       <Markdown text={review.text} onSeek={onSeek} maxSeconds={media.duration} className="analysis-markdown" />
@@ -255,7 +255,7 @@ export default function TimestampNotes({ projectId, media, videoRef, onSeek, onR
         <a className="button" href={workspaceUrl(`/projects/${projectId}/analyses/${review.id}/export?format=md`)} download><Icon name="file-down" />导出 Markdown</a>
       </div>
     </section>}
-    {(loading || error) && <p className="study-save-status" role="status">{status}</p>}
+    {status && (loading || error) && <p className="study-save-status" role="status">{status}</p>}
     {error && <div className="study-error" role="alert"><p>{error}</p>
       {draft && <><button type="button" disabled={saving} onClick={() => { void flush(); }}>重试保存笔记</button>
         <button type="button" disabled={saving || !draft.text.trim()} onClick={copyAsNew}>另存为新笔记</button></>}

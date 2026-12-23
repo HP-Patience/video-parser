@@ -62,6 +62,27 @@ class WorkspacePickerTests(unittest.TestCase):
         expect(self.page.get_by_role('combobox',name='已归档视频',exact=True)).to_be_enabled()
         expect(self.page.locator('.info-title')).to_have_text('第一讲')
     def picker(self):return self.page.get_by_role('combobox',name='已归档视频',exact=True)
+    def test_picker_is_anchored_on_first_frame_after_reload(self):
+        self.page.route('**/note-coach?*', lambda route: route.fulfill(json={'conversation': None}))
+        self.page.route('**/study/notes?*', lambda route: route.fulfill(json={'notes': []}))
+        for view in ('workspace', 'learning', 'notes'):
+            with self.subTest(view=view):
+                self.page.goto(f'{self.f.url}/?page={view}&project={FIRST}')
+                picker = self.page.get_by_role('combobox', name='学习项目' if view == 'learning' else '已归档视频', exact=True)
+                expect(picker).to_be_enabled()
+                # Open within a frame and measure before the browser can paint it.
+                first = picker.evaluate('''button => new Promise(resolve => requestAnimationFrame(() => {
+                    button.click();
+                    queueMicrotask(() => {
+                        const rect = document.querySelector('.project-picker-popup').getBoundingClientRect();
+                        resolve([rect.left, rect.top]);
+                    });
+                }))''')
+                box = picker.bounding_box()
+                popup = self.page.locator('.project-picker-popup').bounding_box()
+                self.assertAlmostEqual(first[0], box['x'] if view == 'notes' else box['x'] + box['width'] - popup['width'], delta=1)
+                self.assertAlmostEqual(first[1], box['y'] + box['height'] + 6, delta=1)
+
     def test_switch_shows_target_without_shifting_the_player(self):
         self.page.emulate_media(reduced_motion='reduce')
         self.open()
@@ -188,7 +209,7 @@ class WorkspacePickerTests(unittest.TestCase):
             if width == 390:
                 self.page.get_by_role('button', name='打开导航菜单').click()
             expect(nav.get_by_role('group', name='视频处理').get_by_role('button')).to_have_text(['视频工作台', '视频总览', '任务中心'])
-            expect(nav.get_by_role('group', name='学习与计划').get_by_role('button')).to_have_text(['视频学习', '书籍阅读', '待办清单'])
+            expect(nav.get_by_role('group', name='学习与计划').get_by_role('button')).to_have_text(['视频学习', '个人笔记', '书籍阅读', '待办清单', 'Vibe Learning'])
         nav.get_by_role('button', name='任务中心').click()
         expect(self.page.get_by_role('heading', name='任务中心', level=1)).to_be_visible()
     def test_grouped_popup_keyboard_search_width_and_single_identity(self):
@@ -303,7 +324,7 @@ class WorkspacePickerTests(unittest.TestCase):
         self.page.screenshot(path=str(self.f.output/'general-aligned.png'),full_page=True)
         self.page.locator('.language-switch label',has_text='English').click()
         expect(self.page.get_by_role('group', name='Video processing').get_by_role('button')).to_have_text(['Video workbench', 'Video overview', 'Task center'])
-        expect(self.page.get_by_role('group', name='Study & planning').get_by_role('button')).to_have_text(['Video learning', 'Book reader', 'To-do list'])
+        expect(self.page.get_by_role('group', name='Study & planning').get_by_role('button')).to_have_text(['Video learning', 'Personal notes', 'Book reader', 'To-do list', 'Vibe Learning'])
         expect(self.page.locator('#default-quality option[value="1080p"]')).to_have_text('1080P HD')
         expect(self.page.locator('#default-quality option[value="720p"]')).to_have_text('720P HD Ready')
         self.page.goto(self.f.url+'/?project='+FIRST)

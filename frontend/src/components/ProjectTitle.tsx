@@ -31,7 +31,7 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
   const [draft, setDraft] = useState<string | null>(null);
   const [shown, setShown] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const cancelled = useRef(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
@@ -52,8 +52,6 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
       const input = field.current;
       if (!input) return;
       input.focus(); input.select();
-      // Long titles scroll to the caret end; start at the head so the name reads normally.
-      input.scrollLeft = 0;
     });
   }
   function stop() {
@@ -73,7 +71,7 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
       if (abort.signal.aborted) return;
       setShown(next); setDraft(null);
       onRenamed?.(project);
-      notify('已重命名归档文件。');
+      notify('已同步重命名视频和字幕文件。');
     } catch (reason) {
       if (abort.signal.aborted) return;
       setDraft(null);
@@ -83,12 +81,13 @@ export default function ProjectTitle({ text, id, full, projectId, onRenamed, dis
     }
   }
   return <Tag id={id} className={classes} translate="no" aria-busy={saving || undefined}
-    title={editable ? `${tip || value}（双击改文件名）` : tip || undefined}
+    title={editable ? `${tip || value}（双击同步重命名视频和字幕文件）` : tip || undefined}
     onDoubleClick={editable ? begin : undefined}>
-    {draft === null ? value : <input ref={field} className="project-title-field" value={draft} maxLength={100}
-      aria-label="新的文件名" spellCheck={false} disabled={saving}
+    {draft === null ? value : <textarea ref={field} className="project-title-field" rows={1} value={draft} maxLength={100}
+      aria-label="新的视频和字幕文件名" spellCheck={false} disabled={saving}
       onChange={event => setDraft(event.target.value)}
       onKeyDown={event => {
+        if (event.nativeEvent.isComposing) return;
         if (event.key === 'Enter') { event.preventDefault(); void commit(); }
         else if (event.key === 'Escape') {
           event.preventDefault();

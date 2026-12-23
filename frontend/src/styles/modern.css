@@ -369,7 +369,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,t
   line-height:1.65;
   color:var(--color-text);
   margin-bottom:13px;
-  overflow-wrap:anywhere
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow-wrap:normal
 }
 .platform-mark {
   display:inline-block;

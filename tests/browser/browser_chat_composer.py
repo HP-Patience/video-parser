@@ -86,6 +86,20 @@ class ChatComposerLayoutTests(unittest.TestCase):
             self.assertGreaterEqual(data['form']['top'], data['body']['top'] - 1, (width, data))
         self.page.set_viewport_size({'width': 1440, 'height': 1000})
 
+    def test_wheel_scrolls_messages_then_page_at_bottom(self):
+        self.page.set_viewport_size({'width': 1440, 'height': 740})
+        log = self.page.locator('#study-panel-chat .ai-chat-log')
+        log.hover()
+        log.evaluate('e => { e.scrollTop = 0; }')
+        start = self.page.evaluate('scrollY')
+        self.assertGreater(self.page.evaluate('document.documentElement.scrollHeight - innerHeight'), start)
+        self.page.mouse.wheel(0, 150)
+        self.page.wait_for_function("document.querySelector('.ai-chat-log').scrollTop > 0", timeout=2000)
+        self.assertEqual(self.page.evaluate('scrollY'), start)
+        log.evaluate('e => { e.scrollTop = e.scrollHeight; }')
+        self.page.mouse.wheel(0, 150)
+        self.page.wait_for_function('y => scrollY > y', arg=start, timeout=2000)
+
     def test_composer_tools_and_counter_are_contextual(self):
         form = self.page.locator('#study-panel-chat .ai-chat-form')
         field = form.locator('textarea')

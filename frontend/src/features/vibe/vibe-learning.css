@@ -1,0 +1,28 @@
+.vibe-learning-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--soft-shell-inset) * 2 - var(--topbar-height) - var(--page-top-gap) - 34px);
+  min-height: 620px;
+}
+.vibe-learning-frame {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.vibe-learning-status {
+  display: grid;
+  min-height: 320px;
+  place-items: center;
+  color: var(--color-text-secondary);
+}
+.vibe-learning-status.is-error { color: var(--color-danger); }
+@media (max-width: 760px) {
+  .vibe-learning-page {
+    height: calc(100dvh - env(safe-area-inset-top) - var(--topbar-height) - var(--soft-shell-inset) * 2 - 46px);
+    min-height: 520px;
+  }
+}

@@ -1,0 +1,166 @@
+@import './theme-toggle.css';
+/* 首页：开新项目的输入框，下面是学过的项目。颜色、字体和学习页一样 */
+:root {
+  color-scheme: light;
+  --paper: #F2F4F7;
+  --sheet: #FFFFFF;
+  --ink: #16202B;
+  --ink-2: #465363;
+  --ink-3: #7A8491;
+  --rule: #DCE1E7;
+  --accent: #2E44C6;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E8EBFB;
+  --marker: #FFE07A;
+  --marker-ink: #352A00;
+  --sel: rgba(46, 68, 198, .18);
+  --ok: #1C7A51;
+  --ok-soft: #DDF1E6;
+  --code-bg: #EDF0F4;
+  --r-contains: #2E44C6;
+  --r-isa: #6B4FBB;
+  --r-needs: #0F7B8A;
+  --r-causes: #B4590A;
+  --r-contrast: #B3261E;
+  --r-extends: #1C7A51;
+  --r-example: #7A8491;
+  --shadow: 0 1px 2px rgba(22, 32, 43, .05), 0 8px 28px rgba(22, 32, 43, .07);
+  --f-display: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --f-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 10px;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0F141A; --sheet: #161C24; --ink: #E3E8EE; --ink-2: #A8B2BE; --ink-3: #737E8A; --rule: #27303B;
+    --accent: #8D9CFF; --accent-ink: #0F141A; --accent-soft: #222A4D;
+    --marker: #D8B43F; --marker-ink: #171200; --sel: rgba(141, 156, 255, .32);
+    --ok: #5BC693; --ok-soft: #163126;
+    --code-bg: #1C242E;
+    --r-contains: #8D9CFF; --r-isa: #B9A4F5; --r-needs: #5CC3D1; --r-causes: #F0A35E; --r-contrast: #F2867C; --r-extends: #5BC693; --r-example: #9AA4B0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .35);
+}
+html, body { margin: 0; min-height: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
+button, textarea { font: inherit; color: inherit; }
+/* 窗口比 1440 宽时整页等比放大，最多 1.3 倍，和学习页一样。放大的区域里 vh 也会放大，除回去 */
+.home { --z: clamp(1, 100vw / 1440px, 1.3); zoom: var(--z); max-width: 820px; margin: 0 auto; padding: calc(14vh / var(--z)) 24px 80px; }
+.home.has-list { padding-top: calc(9vh / var(--z)); }
+h1 { margin: 0 0 22px; text-align: center; font: 600 30px/1.3 var(--f-display); letter-spacing: .02em; }
+.status { margin: 10px 4px 0; color: var(--ink-3); font-size: 13px; }
+/* 学过的项目：一张一张的卡片，最近问过的在前 */
+.list-h { margin: 52px 4px 12px; color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 12px; }
+.proj { display: flex; flex-direction: column; gap: 6px; min-height: 118px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.proj:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--rule)); box-shadow: var(--shadow); transform: translateY(-1px); }
+.proj b { font-size: 15.5px; font-weight: 600; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.proj p { margin: 0; flex: 1; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.proj span { color: var(--ink-3); font-size: 12.5px; }
+/* 一门课：几集收成一张卡片，底下露出后面一张卡片的边，像一叠。
+   后面那张比前面窄过圆角（左右各缩 14px），前面的圆角处不会露出它的角；只放一张，两张会在角上出「耳朵」，显得乱（2026-11-08）。
+   它放在卡片底下（z-index -1），所以悬停时卡片不位移（位移会把它罩进卡片里） */
+.proj.stack { position: relative; }
+.proj.stack:hover { transform: none; }
+.proj.stack::before { content: ''; position: absolute; z-index: -1; left: 14px; right: 14px; top: 12px; bottom: -9px; border: 1px solid var(--rule); border-radius: 12px; background: color-mix(in srgb, var(--sheet) 45%, var(--paper)); }
+.proj small { color: var(--ink-3); font-size: 12.5px; font-weight: 500; }
+/* 删除：平时不露，鼠标移到卡片上才出来，在卡片右下角；点击后用弹窗确认。 */
+.pw { position: relative; display: grid; }
+.pdel { position: absolute; right: 12px; bottom: 13px; border: 0; background: var(--sheet); padding: 2px 4px; cursor: pointer; color: var(--ink-3); font: inherit; font-size: 12.5px; line-height: 1.2; white-space: nowrap; visibility: hidden; }
+.pdel:hover { color: var(--r-contrast); }
+.pw:hover .pdel, .pdel:focus-visible { visibility: visible; }
+.pw:hover .pdel { transform: translateY(-1px); }
+.pdel:disabled { cursor: default; color: var(--ink-3); }
+.home:not(.course-view) #projects { width: 100%; margin: 52px auto 0; }
+.project-head .list-h { margin: 0 0 18px; color: var(--ink); font-size: 16px; line-height: 20px; }
+.project-layouts { display: grid; grid-template-columns: minmax(0, 100fr) minmax(0, 108fr) minmax(0, 110fr); gap: 10px; max-width: 338px; }
+.project-layouts > * { grid-row: 1; }
+.project-layouts button { position: relative; min-width: 0; height: 32px; padding: 0; border: 0; border-radius: 18px; background: none; color: var(--ink-2); font-size: 14px; cursor: pointer; }
+.project-layouts button:hover, .project-layouts button[aria-selected="true"] { color: var(--ink); }
+.project-layouts button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.project-layouts button:nth-of-type(1) { grid-column: 1; }
+.project-layouts button:nth-of-type(2) { grid-column: 2; }
+.project-layouts button:nth-of-type(3) { grid-column: 3; }
+.project-pill { grid-column: var(--project-tab, 1); border-radius: 18px; background: var(--accent-soft); pointer-events: none; }
+.project-divider { margin: 18px 0 40px; height: 1px; background: var(--rule); }
+#projects:has(#list[data-layout="row"]) .project-divider { opacity: 0; }
+#list[data-layout] { isolation: isolate; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#list[data-layout] .pw { min-width: 0; z-index: var(--card-order); }
+#list[data-layout] .proj { position: relative; display: grid; grid-template: 'face title meta' 1fr 'face detail meta' 1fr / 76px minmax(0, 1fr) minmax(0, 36%); align-items: center; column-gap: 16px; row-gap: 3px; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; transition: none; }
+#list[data-layout] .proj:hover { transform: none; box-shadow: none; }
+#list[data-layout] .proj::before { content: none; }
+#list[data-layout] .project-face { grid-area: face; display: block; width: 100%; aspect-ratio: 1; color: var(--ink); font-size: inherit; }
+#list[data-layout] .project-tile { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--rule); border-radius: 5px; background: var(--tile-fill, var(--sheet)); color: var(--ink); font: 600 28px/1 var(--f-display); }
+#list[data-layout] .pw:nth-child(3n + 1) { --tile-fill: color-mix(in srgb, var(--r-causes) 14%, var(--sheet)); }
+#list[data-layout] .pw:nth-child(3n + 2) { --tile-fill: color-mix(in srgb, var(--accent) 14%, var(--sheet)); }
+#list[data-layout] .proj:hover .project-tile { border-color: var(--accent); }
+#list[data-layout] .proj b, #list[data-layout] .proj p, #list[data-layout] .project-meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#list[data-layout] .proj b { grid-area: title; align-self: end; }
+#list[data-layout] .proj p { grid-area: detail; align-self: start; }
+#list[data-layout] .project-meta { grid-area: meta; text-align: end; }
+#list[data-layout="list"] .project-meta { padding-right: 48px; }
+#list[data-layout="list"] .pdel { top: 50%; right: 0; bottom: auto; transform: translateY(-50%); }
+#list[data-layout="list"] .pw:hover .pdel { transform: translateY(calc(-50% - 1px)); }
+#list[data-layout="row"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 20px; }
+#list[data-layout="row"] .proj { grid-template: 'face face' auto 'title title' auto 'detail meta' auto / minmax(0, 1fr) minmax(0, 48%); column-gap: 6px; }
+#list[data-layout="row"] .proj b { margin-top: 7px; }
+#list[data-layout="row"] .project-tile { border-radius: 10px; font-size: 42px; }
+#list[data-layout="row"] .pdel { top: 8px; bottom: auto; }
+#list[data-layout="stack"] { grid-auto-rows: 92px; gap: 12px; }
+#list[data-layout="stack"] .pw { grid-area: var(--pack-row) / 1; width: 76px; align-self: start; justify-self: center; left: var(--fan-x); top: var(--fan-y); pointer-events: none; }
+#list[data-layout="stack"] .proj { display: block; }
+#list[data-layout="stack"] .project-tile { rotate: var(--fan-angle); border-radius: 12px; pointer-events: auto; }
+#list[data-layout="stack"] .proj b, #list[data-layout="stack"] .proj p, #list[data-layout="stack"] .project-meta { position: absolute; inset: auto 0 0; opacity: 0; pointer-events: none; }
+#list[data-layout="stack"] .pdel { top: 100%; bottom: auto; right: 0; z-index: 1; pointer-events: auto; }
+#list[data-layout="stack"] .pw:focus-within:has(.pdel:focus) { z-index: 1000000; }
+.delete-dialog { width: min(360px, calc(100% - 32px)); padding: 0; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow); }
+.delete-dialog::backdrop { background: rgba(10, 15, 22, .52); }
+.delete-dialog h2 { margin: 0; padding: 18px 20px 6px; font-size: 16px; line-height: 1.4; }
+.delete-dialog p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.delete-dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--rule); }
+.delete-dialog button { min-width: 72px; padding: 7px 12px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; font: inherit; font-size: 13px; }
+.delete-dialog button:hover { border-color: var(--accent); color: var(--ink); }
+.delete-dialog .delete-confirm { border-color: var(--r-contrast); background: var(--r-contrast); color: #fff; }
+.delete-dialog .delete-confirm:hover { filter: brightness(1.08); }
+.project-pack-meta { height: 0; opacity: 0; overflow: clip; color: var(--ink-2); text-align: center; pointer-events: none; }
+.project-pack-meta b, .project-pack-meta small { display: block; }
+.project-pack-meta small { margin-top: 3px; color: var(--ink-3); font-size: 12.5px; }
+#list[data-layout="stack"] + .project-pack-meta { height: auto; opacity: 1; margin-top: 10px; }
+@media (max-width: 400px) {
+  #list[data-layout="list"] .proj { column-gap: 10px; }
+  #list[data-layout="row"] { column-gap: 12px; }
+  #list[data-layout="row"] .proj { grid-template: 'face' auto 'title' auto 'detail' auto 'meta' auto / minmax(0, 1fr); }
+  #list[data-layout="row"] .project-meta { text-align: start; }
+}
+/* 一门课的页：返回首页、课名，下面按顺序一集一张卡片 */
+.home.course-view { padding-top: calc(7vh / var(--z)); }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 14px; text-decoration: none; padding: 4px 8px; margin-left: -8px; border-radius: 8px; }
+.back:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.settings-link { position: absolute; top: 16px; right: 20px; margin: 0; }
+.home .theme-toggle { position: absolute; top: 13px; right: 62px; }
+.course-head { margin: 0 0 26px; }
+.course-head h1 { text-align: left; margin: 14px 0 6px; }
+.course-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+/* 思维模型：在复述页里收进来的图，所有项目的，最近收的在前。点一张回到它在复述页里的那个回答 */
+.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.recall { margin: 0 0 18px; }
+.recall-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--rule)); border-radius: 10px; background: var(--accent-soft); color: inherit; text-decoration: none; }
+.recall-card:hover { border-color: var(--accent); }
+.recall-card span { color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.recall-card b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.recall-card small { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; }
+.model { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.model:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--rule)); box-shadow: var(--shadow); transform: translateY(-1px); }
+.model b { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.model span { color: var(--ink-3); font-size: 12.5px; }
+.dw { min-height: 0; }
+/* 一个项目都还没有时，输入框下面三个能点的问题（新用户不知道从哪问起）；开过一个项目就不出现 */
+.starters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 2px 0; }
+.starters button { padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, color .15s; }
+.starters button:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); color: var(--ink); }
+.dw svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; fill: var(--ink); font-family: var(--f-body); font-size: 14px; }
+@media (max-width: 620px) {
+  .recall-card { grid-template-columns: auto minmax(0, 1fr); }
+  .recall-card small { grid-column: 2; }
+}

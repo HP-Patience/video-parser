@@ -3,7 +3,15 @@
    and the double-click affordance are shared, so the same name never looks like two
    different things across pages. */
 .project-title {
+  display: inline-block;
   min-width: 0;
+  max-width: 100%;
+  vertical-align: bottom;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  overflow-wrap: normal;
   /* One size for every inline occurrence; the overview headline keeps its display size. */
   font-size: var(--project-title-size);
   font-weight: var(--font-weight-semibold);
@@ -11,6 +19,7 @@
   line-height: 1.35;
   color: inherit;
 }
+.modern-app .project-title { text-wrap: nowrap !important; }
 
 .project-title.is-editable { cursor: text; border-radius: 4px; }
 .project-title.is-editable:hover { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -18,12 +27,16 @@
 /* Inside dense detail lists the name is supporting text, not a heading. */
 .project-title.is-compact { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); }
 
-/* Scoped through the title so it beats the global .modern-app input rule, which would
-   otherwise bring its own padding, radius and 14px font into a 24px headline. */
+.project-title.is-editing { width: 100%; }
 .project-title .project-title-field {
   display: block;
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  field-sizing: content;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
   box-sizing: border-box;
   margin: 0;
   padding: 0 4px;

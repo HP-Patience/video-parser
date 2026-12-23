@@ -124,7 +124,10 @@ Checked 'uv' @('pip', 'install', '--python', $Python, '--target', $SitePackages,
     '--index-url', $IndexUrl)
 
 # 5. Application files
-$Count = Copy-Listed @('backend', 'configs', 'pyproject.toml', 'LICENSE', 'README.md')
+# todo_app/data 是开发时保存的本机待办快照，不随发布包分发；运行数据写到 cache/todo-app。
+$Count = Copy-Listed @('backend', 'configs', 'vibe-learning', 'todo_app/LICENSE', 'todo_app/commands.mjs',
+        'todo_app/lib', 'todo_app/public', 'todo_app/seed-store.json', 'todo_app/server.js',
+        'pyproject.toml', 'LICENSE', 'README.md')
 Copy-Item -Recurse -LiteralPath (Join-Path $Root 'frontend\dist') -Destination (Join-Path $Stage 'frontend\dist')
 Write-Host "Copied $Count repository files and frontend/dist"
 

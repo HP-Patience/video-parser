@@ -1,0 +1,41 @@
+{
+  "../node_modules/morphicons/dist/region.js": {
+    "file": "assets/region-0Q1n-0Pw.js",
+    "name": "region",
+    "src": "../node_modules/morphicons/dist/region.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "learning-theme.js"
+    ]
+  },
+  "home.css": {
+    "file": "assets/home-BBzC4zxM.css",
+    "src": "home.css",
+    "isEntry": true
+  },
+  "learning-theme.js": {
+    "file": "assets/learning-theme-DQbF9eQe.js",
+    "name": "learning-theme",
+    "src": "learning-theme.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "../node_modules/morphicons/dist/region.js"
+    ]
+  },
+  "settings.css": {
+    "file": "assets/settings-M5BYH278.css",
+    "src": "settings.css",
+    "isEntry": true
+  },
+  "settings.jsx": {
+    "file": "assets/settings-C2cQUNuT.js",
+    "name": "settings",
+    "src": "settings.jsx",
+    "isEntry": true
+  },
+  "template.css": {
+    "file": "assets/template-ClLWlJQW.css",
+    "src": "template.css",
+    "isEntry": true
+  }
+}

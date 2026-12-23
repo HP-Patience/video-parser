@@ -2,7 +2,6 @@
 .notes-page > .learning-project-picker { width: min(336px, 100%); margin: 0 0 16px; }
 .modern-app .notes-layout > .notes-page-panel { padding: 0; }
 .notes-page-panel .timestamp-notes { margin: 0; border: 0; box-shadow: none; }
-.notes-page-status { color: var(--color-text-secondary); }
 .notes-empty { display: grid; justify-items: center; gap: 8px; padding: 48px 20px; text-align: center; }
 .notes-empty > .icon { width: 30px; height: 30px; color: var(--color-text-secondary); }
 .notes-empty h2 { margin: 0; }

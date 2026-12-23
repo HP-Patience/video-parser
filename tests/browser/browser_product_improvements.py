@@ -267,6 +267,27 @@ class ProductImprovementsBrowserTests(unittest.TestCase):
         self.page.get_by_role('button', name='解析视频', exact=True).click()
         expect(self.page.get_by_role('heading', name=self.title, exact=True)).to_be_visible()
 
+    def test_inline_title_shows_full_text_only_while_editing(self):
+        self.with_media = True
+        self.title = '从10个用户到100万，每个方框为何存在 - Zachary Huang'
+        self.parse()
+        title = self.page.locator('#project-context .info-title')
+        field = title.get_by_role('textbox')
+        for width in (1440, 390):
+            self.page.set_viewport_size({'width': width, 'height': 950})
+            expect(title).to_have_css('white-space', 'nowrap')
+            title.dblclick()
+            expect(field).to_be_focused()
+            expect(field).to_have_value(self.title)
+            for text in (self.title, '长标题' * 30, '短标题'):
+                if text != self.title:
+                    field.fill(text)
+                overflow = field.evaluate('e => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight]')
+                self.assertEqual(overflow, [0, 0], f'Clipped title at {width}px')
+            field.press('Escape')
+            expect(title).to_have_text(self.title)
+            expect(title).to_have_css('white-space', 'nowrap')
+
     def test_video_details_are_hidden_until_opened_and_wrap_long_text(self):
         description = '课程资料\n\nhttps://example.test/' + 'a' * 240 + '\n章节内容' * 90
         self.with_media = True

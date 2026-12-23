@@ -18,9 +18,15 @@ import { setLanguage, useLanguage } from '../../lib/i18n';
 import { getApiBaseUrl, setApiBaseUrl } from '../../lib/api-base';
 import type { Language } from '../../lib/i18n';
 import Select from '../../components/Select';
+import { Switch } from '../../components/ChoiceControls';
+import Icon from '../../components/Icon';
 import './settings-page.css';
 
-const groups = { general: '常用设置', ai: 'AI 模型', usage: '用量看板' } as const;
+const groups = {
+  general: { label: '常用设置', icon: 'settings' },
+  ai: { label: 'AI 模型', icon: 'scan-eye' },
+  usage: { label: '用量看板', icon: 'layout-dashboard' },
+} as const;
 const LANGUAGES: [Language, string, string][] = [['zh', '中文', 'zh-CN'], ['en', 'English', 'en']];
 type Group = keyof typeof groups;
 function groupFromURL(): Group {
@@ -83,8 +89,8 @@ export default function SettingsPage({ settings, onChange, config, configError, 
     }
   }
   return <div className="settings-page">
-    <nav className="settings-section-nav" aria-label="设置分类">{Object.entries(groups).map(([name, label]) => <button type="button" key={name}
-      aria-current={group === name ? 'page' : undefined} onClick={() => choose(name as Group)}>{label}</button>)}</nav>
+    <nav className="settings-section-nav" aria-label="设置分类">{Object.entries(groups).map(([name, item]) => <button type="button" key={name}
+      aria-current={group === name ? 'page' : undefined} onClick={() => choose(name as Group)}><Icon name={item.icon} />{item.label}</button>)}</nav>
     <div hidden={group !== 'general'}>
       <h2 className="settings-group-title" id="settings-group-general" tabIndex={-1}>常用设置</h2>
       <div className="settings-card-grid settings-general-grid">
@@ -111,11 +117,13 @@ export default function SettingsPage({ settings, onChange, config, configError, 
               { value: '480p', label: '480P 标清' },
               { value: '360p', label: '360P 流畅' },
             ]} />
-          <label className="settings-check"><input type="checkbox" checked={settings.completionReminder} onChange={event => onChange({ ...settings, completionReminder: event.target.checked })} />归档完成提醒</label>
+          <Switch className="settings-check" label="归档完成提醒" checked={settings.completionReminder}
+            onChange={checked => onChange({ ...settings, completionReminder: checked })} />
           {saveStatus && <p role="status" className="settings-save-status" aria-live="polite">{saveStatus}</p>}
         </section>
         <section className="settings-card" aria-labelledby="settings-transcription"><h3 id="settings-transcription">本地转写</h3>
-          <label className="settings-check"><input type="checkbox" checked={settings.reuseTranscriptionModel} onChange={event => onChange({ ...settings, reuseTranscriptionModel: event.target.checked })} />连续任务复用模型</label>
+          <Switch className="settings-check" label="连续任务复用模型" checked={settings.reuseTranscriptionModel}
+            onChange={checked => onChange({ ...settings, reuseTranscriptionModel: checked })} />
           <p className="settings-hint">本机 CUDA 模型（large-v3-turbo）空闲 60 秒后释放，不会切换到 CPU 或云端。</p>
         </section>
       </div>
