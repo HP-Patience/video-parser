@@ -48,6 +48,8 @@ from video_parser.web.youtube_auth_routes import router as youtube_auth_router
 app.include_router(youtube_auth_router)
 from video_parser.web.todo_routes import router as todo_router
 app.include_router(todo_router)
+from video_parser.web.vibe_learning_routes import router as vibe_learning_router
+app.include_router(vibe_learning_router)
 
 # The cookie-bridge extension lives on chrome-extension://, a different origin from the workspace.
 # Only that scheme is allowed, and only for the extension's JSON POST. allow_private_network covers
@@ -117,9 +119,10 @@ def restore_task_history():
 @app.on_event('shutdown')
 def stop_owned_workers():
     from video_parser.services import task_runtime,whisper_pool,cloud_sync
-    from video_parser.services import todo_app
+    from video_parser.services import todo_app, vibe_learning
     cloud_sync.stop()
     todo_app.stop()
+    vibe_learning.stop()
     stopped=task_runtime.shutdown()
     if stopped:whisper_pool.close()
 

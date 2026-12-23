@@ -209,7 +209,7 @@ class WorkspacePickerTests(unittest.TestCase):
             if width == 390:
                 self.page.get_by_role('button', name='打开导航菜单').click()
             expect(nav.get_by_role('group', name='视频处理').get_by_role('button')).to_have_text(['视频工作台', '视频总览', '任务中心'])
-            expect(nav.get_by_role('group', name='学习与计划').get_by_role('button')).to_have_text(['视频学习', '书籍阅读', '待办清单'])
+            expect(nav.get_by_role('group', name='学习与计划').get_by_role('button')).to_have_text(['视频学习', '个人笔记', '书籍阅读', '待办清单', 'Vibe Learning'])
         nav.get_by_role('button', name='任务中心').click()
         expect(self.page.get_by_role('heading', name='任务中心', level=1)).to_be_visible()
     def test_grouped_popup_keyboard_search_width_and_single_identity(self):
@@ -324,7 +324,7 @@ class WorkspacePickerTests(unittest.TestCase):
         self.page.screenshot(path=str(self.f.output/'general-aligned.png'),full_page=True)
         self.page.locator('.language-switch label',has_text='English').click()
         expect(self.page.get_by_role('group', name='Video processing').get_by_role('button')).to_have_text(['Video workbench', 'Video overview', 'Task center'])
-        expect(self.page.get_by_role('group', name='Study & planning').get_by_role('button')).to_have_text(['Video learning', 'Book reader', 'To-do list'])
+        expect(self.page.get_by_role('group', name='Study & planning').get_by_role('button')).to_have_text(['Video learning', 'Personal notes', 'Book reader', 'To-do list', 'Vibe Learning'])
         expect(self.page.locator('#default-quality option[value="1080p"]')).to_have_text('1080P HD')
         expect(self.page.locator('#default-quality option[value="720p"]')).to_have_text('720P HD Ready')
         self.page.goto(self.f.url+'/?project='+FIRST)

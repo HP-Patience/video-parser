@@ -26,6 +26,7 @@ import StudySidebar from './features/learning/StudySidebar';
 import StudySplitter from './features/learning/StudySplitter';
 import TaskSemanticSearch from './features/tasks/TaskSemanticSearch';
 import TodoPage from './features/todo/TodoPage';
+import VibeLearningPage from './features/vibe/VibeLearningPage';
 import NotesPage from './features/learning/NotesPage';
 import LearningProjectPicker from './features/learning/LearningProjectPicker';
 import SubtitleNaming from './features/naming/SubtitleNaming';
@@ -975,6 +976,9 @@ export default function App() {
           </WorkbenchPage>
         <WorkbenchPage page="todo" activePage={page}>
           {page === 'todo' && <TodoPage />}
+        </WorkbenchPage>
+        <WorkbenchPage page="vibe-learning" activePage={page}>
+          {page === 'vibe-learning' && <VibeLearningPage />}
         </WorkbenchPage>
         <WorkbenchPage page="accounts" activePage={page}>
           <Accounts visible={page === 'accounts'} focusPlatform={accountFocus} />
