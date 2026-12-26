@@ -94,10 +94,12 @@ export default function LocalAIStartup({ value, defaults, model, command, disabl
       <div className="local-ai-fields">
         <label htmlFor="ai-launch-server">运行程序路径</label>
         <div className="local-ai-path-row"><input id="ai-launch-server" value={value.server_path} maxLength={2048} spellCheck={false} onChange={event => update({ server_path: event.target.value })} /><button type="button" onClick={() => { void pick('server_path'); }} aria-busy={picking === 'server_path'}>选择运行程序</button></div>
-        {fields.map(field => <div className="local-ai-field" key={field.key}>
-          <label htmlFor={'ai-launch-' + field.key}>{field.label}</label>
-          <input id={'ai-launch-' + field.key} type="number" min={field.min} max={field.max} value={value[field.key]} onChange={event => update({ [field.key]: event.target.value })} />
-        </div>)}
+        <div className="local-ai-number-grid">
+          {fields.map(field => <div className="local-ai-field" key={field.key}>
+            <label htmlFor={'ai-launch-' + field.key}>{field.label}</label>
+            <input id={'ai-launch-' + field.key} type="number" min={field.min} max={field.max} value={value[field.key]} onChange={event => update({ [field.key]: event.target.value })} />
+          </div>)}
+        </div>
         <label className="settings-check"><input type="checkbox" checked={value.flash_attention} onChange={event => update({ flash_attention: event.target.checked })} />启用 Flash Attention 显卡加速</label>
         <button type="button" onClick={() => onChange({ ...toLaunchDraft(defaults), model_path: value.model_path, vision_path: value.vision_path, server_path: value.server_path, port: value.port, show_console: value.show_console })}>恢复推荐性能参数</button>
       </div>

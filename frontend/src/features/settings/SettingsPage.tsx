@@ -172,6 +172,7 @@ export default function SettingsPage({ settings, onChange, config, configError, 
           <h3 id="settings-retrieval-title">检索模型</h3>
           <EmbeddingSettings />
         </section>
+        <div id="settings-ai-local-launch" className="settings-ai-local-launch-slot" />
       </div>}
     </div>
     <div hidden={group !== 'usage'}>

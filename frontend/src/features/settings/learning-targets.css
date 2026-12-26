@@ -37,9 +37,9 @@
 .ai-common-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
 .ai-field-wide { grid-column: 1 / -1; }
 .settings-page .model-source-config :is(input:not([type=checkbox]), select) { min-height: var(--control-height-md); }
-.settings-page .model-source-config .ai-runtime-card { margin: 20px 0; padding: 16px; border: 0; border-radius: var(--radius-sm); background: var(--color-surface-sunken); }
-.settings-page .model-source-config .local-ai-startup { margin-top: 20px; }
 .settings-page .model-source-config .settings-actions { margin-top: 16px; }
+.settings-page .ai-local-launch .ai-runtime-card { margin: 0 0 20px; padding: 0 0 20px; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.settings-page .ai-local-launch .local-ai-startup { margin: 0; padding: 0; }
 .ai-test-targets { min-width: 0; margin: 24px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--color-border); }
 .ai-test-targets legend { padding: 0 8px 0 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
 .ai-test-targets ul, .ai-test-results ul { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -57,6 +57,7 @@
 .ai-provider-list, .ai-provider-models ul, .ai-provider-discovery ul { list-style: none; padding: 0; margin: 0; }
 .ai-provider-card { padding: 16px 0; border-bottom: 1px solid var(--color-border); }
 .ai-provider-card:first-child { margin-top: 8px; }
+.ai-provider-card:last-child { border-bottom: 0; }
 .settings-page .ai-provider-card h4 { margin: 0; font-size: var(--font-size-md); }
 .settings-page .ai-provider-heading .model-source-copy { display: flex; gap: 12px; }
 .settings-page .ai-provider-editor { margin-top: 20px; padding: 20px 0 0; border-top: 1px solid var(--color-border); }

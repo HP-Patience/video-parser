@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { request } from '../../lib/api';
 import type { AIProvider, AISettings, AIRuntimeStatus, AITestTarget, AITestResult, AITestResponse } from '../../lib/api';
 import LocalAIStartup, { launchError, launchPayload, toLaunchDraft } from './LocalAIStartup';
@@ -29,6 +30,7 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
   const [saved, setSaved] = useState<AISettings | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [launchDraft, setLaunchDraft] = useState<LaunchDraft | null>(null);
+  const [localLaunchDraft, setLocalLaunchDraft] = useState<LaunchDraft | null>(null);
   const [manualModel, setManualModel] = useState('');
   const [discovered, setDiscovered] = useState<string[]>([]);
   const [discoverySelection, setDiscoverySelection] = useState<string[]>([]);
@@ -38,6 +40,8 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
   const [failed, setFailed] = useState(false);
   const [working, setWorking] = useState<'save' | 'batch-test' | 'start' | 'pick' | 'discover' | 'delete' | null>(null);
   const [testResults, setTestResults] = useState<(AITestResult & { label: string })[]>([]);
+  const [localLaunchHost, setLocalLaunchHost] = useState<HTMLElement | null>(null);
+  const [localLaunchOpen, setLocalLaunchOpen] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const testIds = useRef(new Map<string, string>());
@@ -52,13 +56,24 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
     request<AISettings>('/ai/settings', current.signal).then(value => {
       if (current.signal.aborted) return;
       setSaved(value); onLoad?.(value);
+      const local = (value.providers ?? [legacyProvider(value)]).find(item => item.provider === 'llamacpp');
+      const startup = local?.startup ?? value.startup_defaults;
+      setLocalLaunchDraft(startup ? toLaunchDraft(startup) : null);
       if (value.startup_error) { setFailed(true); setStatus(value.startup_error); }
     }).catch(reason => { if (!current.signal.aborted) { setFailed(true); setStatus(message(reason, '无法读取 AI 设置。')); } });
     return () => current.abort();
   }, []);
+  useEffect(() => {
+    setLocalLaunchHost(document.getElementById('settings-ai-local-launch'));
+  }, []);
   const providers = saved ? (saved.providers ?? [legacyProvider(saved)]) : [];
   const legacy = !!saved && !saved.providers;
+  const localProvider = providers.find(item => item.provider === 'llamacpp');
   const editing = draft?.id ? providers.find(item => item.id === draft.id) : undefined;
+  const localDraftOpen = draft?.provider === 'llamacpp';
+  const localPanelProvider = localDraftOpen ? editing : localProvider;
+  const localPanelDraft = localDraftOpen ? launchDraft : localLaunchDraft;
+  const localPanelModel = localDraftOpen ? draft?.model || '' : localProvider?.model || '';
   function editProvider(item?: AIProvider) {
     if (!saved) return;
     const template = saved.presets.custom ? 'custom' : Object.keys(saved.presets)[0] || 'custom';
@@ -128,6 +143,7 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
         || value.providers.find(item => !providers.some(previous => previous.id === item.id)) : legacyProvider(value);
       apply(value);
       if (item) { setDraft(toDraft(item)); setLaunchDraft(item.startup ? toLaunchDraft(item.startup) : value.startup_defaults ? toLaunchDraft(value.startup_defaults) : null); }
+      if (item?.provider === 'llamacpp') setLocalLaunchDraft(item.startup ? toLaunchDraft(item.startup) : value.startup_defaults ? toLaunchDraft(value.startup_defaults) : null);
       setDiscovered([]); setDiscoverySelection([]); setTestResults([]);
       setStatus(activate ? '已设为默认 API，供命令行启动和旧 API 调用使用。' : item?.configured ? '供应商已保存。' : '供应商已保存；尚未配置密钥，暂时不能分析。');
       return item || null;
@@ -154,6 +170,7 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
       const value = await request<AISettings>(`/ai/providers/${encodeURIComponent(id)}/delete`, controller.current.signal, {});
       if (controller.current.signal.aborted) return;
       apply(value); setDeleteId(null); if (draft?.id === id) setDraft(null);
+      if (localProvider?.id === id) setLocalLaunchDraft(null);
       setTestResults([]); setStatus('供应商已删除。');
     } catch (reason) { reportError(reason, '供应商删除失败。'); }
     finally { if (!controller.current?.signal.aborted) setWorking(null); }
@@ -171,8 +188,38 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
     } catch (reason) { reportError(reason, '模型测试失败。'); }
     finally { if (!controller.current?.signal.aborted) setWorking(null); }
   }
-  async function startModel(): Promise<AIRuntimeStatus | null> {
-    const item = dirty ? await save() : editing;
+  const localLaunchInvalid = !localPanelDraft || !!launchError(localPanelDraft);
+  const localLaunchDirty = localDraftOpen ? dirty : !!localProvider && !!localPanelDraft
+    && JSON.stringify(launchPayload(localPanelDraft)) !== JSON.stringify(localProvider.startup ?? saved.startup_defaults);
+  const localLaunchCommand = saved.startup_command && (!localPanelProvider || legacy || localPanelProvider.id === saved.active_provider_id)
+    ? saved.startup_command : '';
+  async function saveLocalLaunch(): Promise<AIProvider | null> {
+    if (localDraftOpen) return save();
+    if (!localProvider || !localPanelDraft || localLaunchInvalid || !controller.current) return null;
+    setWorking('save'); setStatus(''); setFailed(false);
+    const startup = launchPayload(localPanelDraft);
+    const body = legacy ? {
+      provider: 'llamacpp', base_url: `http://127.0.0.1:${startup.port}/v1`, model: localProvider.model,
+      api_key: null, clear_key: false, price_input: localProvider.price_input, price_output: localProvider.price_output, startup,
+    } : {
+      id: localProvider.id, name: localProvider.name, provider: localProvider.provider,
+      base_url: `http://127.0.0.1:${startup.port}/v1`, models: localProvider.models, model: localProvider.model,
+      api_key: null, clear_key: false, price_input: localProvider.price_input, price_output: localProvider.price_output,
+      startup, activate: false,
+    };
+    try {
+      const value = await request<AISettings>(legacy ? '/ai/settings' : '/ai/providers', controller.current.signal, body);
+      if (controller.current.signal.aborted) return null;
+      const item = value.providers?.find(entry => entry.id === localProvider.id) || legacyProvider(value);
+      apply(value);
+      setLocalLaunchDraft(item.startup ? toLaunchDraft(item.startup) : value.startup_defaults ? toLaunchDraft(value.startup_defaults) : null);
+      setStatus('本地模型启动配置已保存。');
+      return item;
+    } catch (reason) { reportError(reason, '本地模型启动配置保存失败。'); return null; }
+    finally { if (!controller.current?.signal.aborted) setWorking(null); }
+  }
+  async function startLocalModel(): Promise<AIRuntimeStatus | null> {
+    const item = localLaunchDirty ? await saveLocalLaunch() : localPanelProvider;
     if (!item || !controller.current) return null;
     setWorking('start'); setStatus('正在提交模型启动请求…'); setFailed(false);
     try {
@@ -192,6 +239,33 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
     if (option && !option.disabled) void runTests([option]);
   };
   const filteredModels = discovered.filter(model => model.toLowerCase().includes(search.toLowerCase()));
+  const localModelSettings = localPanelProvider || localDraftOpen ? <>
+    {localPanelProvider ? (
+      <LocalAIRuntime providerId={!legacy ? localPanelProvider.id : undefined}
+        saved={{ ...saved, ...localPanelProvider, provider_name: localPanelProvider.name }} visible={visible} busy={busy}
+        invalid={localDraftOpen ? !!invalid : localLaunchInvalid} dirty={localLaunchDirty} onStart={startLocalModel} />
+    ) : (
+      <p className="settings-hint">保存供应商后可启动本地模型。</p>
+    )}
+    {localPanelDraft && saved.startup_defaults && saved.startup_command ? (
+      <LocalAIStartup key={localDraftOpen ? draft?.id || 'new' : localPanelProvider?.id || 'local'}
+        onPicking={value => setWorking(value ? 'pick' : null)} value={localPanelDraft} defaults={saved.startup_defaults}
+        model={localPanelModel} command={localLaunchCommand} disabled={busy}
+        onChange={value => {
+          if (localDraftOpen) {
+            setLaunchDraft(value);
+            if (launchDraft && value.port !== launchDraft.port) update({ base_url: `http://127.0.0.1:${value.port}/v1` });
+          } else setLocalLaunchDraft(value);
+        }} />
+    ) : (
+      <p className="error-text" role="alert">工作台后端尚未加载启动配置功能，请关闭旧工作台终端后重新打开 start-web.cmd；模型终端不用关闭。</p>
+    )}
+    <div className="settings-actions ai-local-launch-footer">
+      <button type="button" className="primary" disabled={!localLaunchDirty || localLaunchInvalid || busy}
+        aria-busy={working === 'save'} onClick={() => { void saveLocalLaunch(); }}>保存启动配置</button>
+      {localLaunchDirty && <span className="model-source-state">未保存</span>}
+    </div>
+  </> : null;
   return <>
   <section aria-labelledby="settings-ai" className="settings-ai ai-providers model-source">
     <div className="model-source-row ai-provider-heading"><div className="model-source-copy"><h3 id="settings-ai">模型供应商</h3><span className="model-source-state">{providers.length} 家供应商</span></div>
@@ -245,18 +319,29 @@ export default function AISettingsSection({ onChange, onLoad, autoFocus = false,
       <div className="settings-actions ai-provider-footer"><button type="button" className="primary" disabled={!dirty || !!invalid || busy} aria-busy={working === 'save'} onClick={() => { void save(); }}>保存供应商</button>{dirty && <span className="model-source-state">未保存</span>}</div>
       </fieldset>
       {priceInvalid && <p className="error-text" role="alert">单价须在 0 到 10000 之间。</p>}
-      {draft.provider === 'llamacpp' && <>
-        {editing ? <LocalAIRuntime providerId={!legacy ? editing.id : undefined} saved={{ ...saved, ...editing, provider_name: editing.name }} visible={visible} busy={busy} invalid={!!invalid} dirty={dirty} onStart={startModel} />
-          : <p className="settings-hint">保存供应商后可启动本地模型。</p>}
-        {launchDraft && saved.startup_defaults && saved.startup_command ? <LocalAIStartup key={draft.id || 'new'} onPicking={value => setWorking(value ? 'pick' : null)} value={launchDraft} defaults={saved.startup_defaults} model={draft.model} command={legacy || editing?.id === saved.active_provider_id ? saved.startup_command : ''} disabled={busy}
-          onChange={value => { setLaunchDraft(value); update(value.port !== launchDraft.port ? { base_url: `http://127.0.0.1:${value.port}/v1` } : {}); }} />
-          : <p className="error-text" role="alert">工作台后端尚未加载启动配置功能，请关闭旧工作台终端后重新打开 start-web.cmd；模型终端不用关闭。</p>}
-      </>}
     </div>}
   </section>
   <section className="model-source todo-planner-settings" aria-labelledby="settings-todo-planner">
     <h3 id="settings-todo-planner">待办规划</h3>
     <TodoPlanner key={JSON.stringify([saved.base_url, saved.model])} entry={saved} />
   </section>
+  {localLaunchHost && localModelSettings && createPortal(
+    <section className="model-source ai-local-launch" aria-labelledby="ai-local-launch-title">
+      <div className="model-source-row">
+        <div className="model-source-copy">
+          <h3 id="ai-local-launch-title">本地模型启动</h3>
+          <span className="model-source-state">
+            {localPanelProvider?.name || '本机 llama.cpp'} · {localLaunchDirty ? '有未保存修改' : '已配置'}
+          </span>
+        </div>
+        <button type="button" aria-label="管理本地模型启动配置" aria-expanded={localLaunchOpen} aria-controls="ai-local-launch-config"
+          disabled={busy} onClick={() => setLocalLaunchOpen(open => !open)}>
+          {localLaunchOpen ? '收起配置' : '管理启动配置'}
+        </button>
+      </div>
+      <div id="ai-local-launch-config" className="model-source-config" hidden={!localLaunchOpen}>{localModelSettings}</div>
+    </section>,
+    localLaunchHost,
+  )}
   </>;
 }

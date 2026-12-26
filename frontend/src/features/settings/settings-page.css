@@ -35,6 +35,7 @@
 .settings-page .service-status dt { color: var(--color-text-secondary); }
 .settings-page .local-ai-startup { border: 0; margin: 0; padding: 0; }
 .settings-page .local-ai-startup legend { font-size: var(--font-size-subheading); margin-bottom: 8px; }
+.settings-ai-local-launch-slot:empty { display: none; }
 .settings-page .settings-price { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .settings-page .settings-price > span { grid-column: 1 / -1; color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .settings-page .ai-connection-card > h3 { margin-top: 0; }
@@ -42,7 +43,7 @@
 .ai-runtime-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .ai-runtime-heading h3 { margin: 0; }
 .ai-runtime-state { padding: 4px 9px; border-radius: 99px; background: var(--color-surface-sunken); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
-.ai-runtime-state.is-running { color: var(--color-text); font-weight: var(--font-weight-semibold); }
+.ai-runtime-state.is-running { border: 1px solid color-mix(in srgb, var(--color-accent) 72%, var(--color-border)); background: var(--color-accent); color: var(--color-on-primary); font-weight: var(--font-weight-semibold); }
 .settings-page details > summary { cursor: pointer; font-size: var(--font-size-control); color: var(--color-text-secondary); }
 .settings-page .ai-secondary-details { margin-top: 16px; }
 @media (max-width: 1100px) { .ai-settings-grid { grid-template-columns: minmax(0, 1fr); } }
